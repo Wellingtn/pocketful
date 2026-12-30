@@ -57,12 +57,12 @@ test('cancelar compra que ainda não foi paga', () => { const p = com({ itens: [
 test('pausar, retomar e encerrar uma conta fixa', () => {
   const p = com({ itens: [fixa('g', 'Academia', 90, '2026-10-05')] }), meses = () => [0, 1, 2].map((n) => desp(p, DEZ + n)), abre = (m) => { p.app.setState({ mes: m }); p.app.editarItem(p.app.state.itens[0]); p.tocar('Pausar ou excluir'); };
   abre(DEZ + 1); p.tocar('Pausar'); p.app.salvar(); mesmos(meses(), [90, 0, 0]); p.ir('fixas'); ok.match(p.texto('.paradas'), /AcademiaPausada desde janeiro/); reabre(p);
-  p.app.setState({ mes: DEZ + 2 }); p.tocar('Retomar'); ok.match(p.texto('.janela'), /Fevereiro em diante volta a entrar/); p.app.salvar(); mesmos(meses(), [90, 0, 90]);
+  p.app.setState({ mes: DEZ + 2 }); p.tocar('Retomar'); ok.match(p.texto('.janela'), /Janeiro em diante volta a entrar/, 'em Fixas não há mês escolhido: vale o da pausa'); p.app.fechar(); abre(DEZ + 2); ok.match(p.texto('.janela'), /Fevereiro em diante volta a entrar/); p.app.salvar(); mesmos(meses(), [90, 0, 90]);
   abre(DEZ + 2); p.tocar('Encerrar'); p.app.salvar(); mesmos(meses(), [90, 0, 0]); abre(DEZ); ok.match(p.texto('.janela'), /Janeiro em diante|Dezembro em diante/); p.app.salvar(); ok.ok(meses()[2] === 90 || meses()[1] === 90); reabre(p);
 });
 test('conta fixa que mudou de valor: retomar e excluir valem para a conta inteira, sem duplicar', () => {
   const p = com({ itens: [fixa('g', 'Academia', 90, '2026-10-05')] }), abre = (m, k = 0) => { p.app.setState({ mes: m }); p.app.editarItem(p.app.state.itens[k]); }; abre(DEZ + 1); p.campo('Descrição', 'Academia nova'); p.campo('Valor', '100'); p.salvar(); mesmos([desp(p), desp(p, DEZ + 1)], [90, 100]);
-  abre(DEZ - 1); p.tocar('Pausar ou excluir'); ok.ok(!p.texto('.janela').includes('Retomar')); p.tocar('Encerrar'); p.app.salvar(); mesmos([desp(p), desp(p, DEZ + 1)], [90, 0]); abre(DEZ); p.tocar('Pausar ou excluir'); p.app.salvar(); mesmos([desp(p), desp(p, DEZ + 1), desp(p, DEZ + 2)], [90, 100, 100]);
+  abre(DEZ - 1); p.tocar('Pausar ou excluir'); ok.ok(!p.texto('.janela').includes('Retomar')); p.tocar('Encerrar'); ok.match(p.texto('.janela'), /a partir de dezembro\. O valor marcado para janeiro é descartado/); p.app.salvar(); mesmos([desp(p), desp(p, DEZ + 1)], [0, 0]); abre(DEZ); p.tocar('Pausar ou excluir'); p.app.salvar(); mesmos([desp(p), desp(p, DEZ + 1), desp(p, DEZ + 2)], [90, 90, 90]);
   abre(DEZ); p.tocar('Pausar ou excluir'); p.tocar('Apagar tudo'); p.app.salvar(); mesmos([p.app.state.itens.length, p.app.state.movimentos.length, saldo(p)], [0, 0, 1000]);
   const v4 = com({ itens: [fixa('x', 'Luz', 80, '2026-10-05', 'pix', { fim: DEZ - 1 }), fixa('y', 'Luz', 95, '2026-12-05')] }); mesmos(v4.contas.cadeia(v4.app.state.itens[0]).map((i) => i.id), ['x', 'y'], 'reconhece os pedaços da versão antiga');
 });

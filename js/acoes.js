@@ -24,7 +24,10 @@ Object.assign(App.prototype, {
     const cats = this.categorias(f.k).includes(cat) ? s.cats : [...s.cats, { kind: f.k, nome: cat, ic: 'etiqueta' }], nome = f.k === 'renda' ? 'Renda' : 'Despesa';
     const recusa = f.id && this.recusaDaCompra(s.itens.find((x) => x.id === f.id), novo);
     if (recusa) return erro(recusa);
-    if (f.id) { const { itens, movimentos, aviso } = this.trocarItem(s.itens.find((x) => x.id === f.id), novo); return this.avisa(nome + ' atualizada' + (aviso ? '. ' + aviso : ''), { itens, movimentos, cats }, true); }
+    /* A mesma conta fixa duas vezes quase sempre é engano. Avisa uma vez, e quem quiser as duas confirma. */
+    const velho = f.id && s.itens.find((x) => x.id === f.id), chaveNome = semAcento(f.nome.trim()), igual = f.tipo === 'fixa' && f.repete !== chaveNome && !(velho && velho.tipo === 'fixa' && semAcento(velho.nome.trim()) === chaveNome) && this.calc.fixaIgual(f.k, f.nome, f.id);
+    if (igual) { const i = igual[igual.length - 1], parou = this.calc.pausadaDesde(igual); return this.setState({ f: { ...f, repete: chaveNome }, erro: 'Já existe ' + i.nome + ' como ' + (f.k === 'renda' ? 'renda' : 'despesa') + ' fixa, ' + (parou === null ? 'todo dia ' + +i.data.slice(8) + '.' : 'pausada desde ' + nomeMes(parou) + '. Você pode retomar em Fixas e parcelas.') + ' Se forem duas contas diferentes, salve mesmo assim.' }); }
+    if (f.id) { const { itens, movimentos, aviso } = this.trocarItem(s.itens.find((x) => x.id === f.id), novo, f.m); return this.avisa(nome + ' atualizada' + (aviso ? '. ' + aviso : ''), { itens, movimentos, cats }, true); }
     let movimentos = s.movimentos;
     if (f.k === 'despesa') {
       const pago = f.pago === undefined ? this.pagoPadrao(f) : f.pago, sozinho = this.pagoPadrao(f), chave = String(mk(f.data)), parte = this.calc.valorDaParcela(novo, 0), falta = pago ? this.calc.faltaNaCaixa(f.origem, parte) : '';
@@ -45,14 +48,14 @@ Object.assign(App.prototype, {
   },
   origemDe(f) { return { origem: f.origem, nota: f.origem === 'outros' ? f.nota.trim() : '' }; },
   /* Troca um item preservando o que já aconteceu. Compra única à vista é um fato só, então o pagamento acompanha a correção. */
-  trocarItem(velho, dados) {
+  trocarItem(velho, dados, visto = this.state.mes) {
     const s = this.state, meu = (v) => v.item === velho.id && v.tipo !== 'estorno', tem = s.movimentos.some((v) => meu(v) || (v.alvos || []).some((a) => a.item === velho.id)), refazer = (g) => s.movimentos.map((v) => (v.alvos ? { ...v, alvos: v.alvos.map((a) => (a.item === velho.id ? { ...a, ...g(a) } : a)) } : meu(v) ? { ...v, ...g(v) } : v));
     const novo = { ...velho, ...dados, id: velho.id, criado: velho.criado, fim: velho.fim, pausas: velho.pausas, pendentes: velho.pendentes, pagas: velho.pagas };
     /* Mudou de fixa para de momento, ou o contrário: é outra coisa. O que já aconteceu fica com o antigo. */
     if (velho.tipo !== novo.tipo) return { movimentos: s.movimentos, itens: [...(tem ? s.itens.map((x) => (x === velho ? { ...velho, arquivado: true } : x)) : s.itens.filter((x) => x !== velho)), { ...novo, id: tem ? novoId('i') : velho.id, criado: Date.now(), fim: null, pausas: [], pendentes: {}, pagas: {} }], aviso: tem ? 'O que já tinha acontecido continua no histórico.' : '' };
     if (velho.tipo === 'fixa') {
       /* Mudar algo fixo não reescreve o passado: o antigo termina e o novo começa na data escolhida, levando os movimentos dali em diante. */
-      const ini = Math.max(mk(novo.data), mk(velho.data)), dividir = ini > mk(velho.data) && s.mes > mk(velho.data), id = dividir ? novoId('i') : velho.id;
+      const ini = Math.max(mk(novo.data), mk(velho.data)), jaTeve = s.movimentos.some((v) => [v, ...(v.alvos || [])].some((a) => a.item === velho.id && +a.chave < ini)), dividir = ini > mk(velho.data) && (visto > mk(velho.data) || jaTeve), id = dividir ? novoId('i') : velho.id;
       const pronto = this.calc.feito(velho.id, String(ini)), aviso = pronto && pronto.valor !== novo.valor ? maiusc(nomeMes(ini)) + ' já estava ' + (novo.kind === 'renda' ? 'recebido' : 'pago') + ' por ' + dinheiro.formato.format(pronto.valor) + ' e não mudou.' : '';
       if (!dividir) return { itens: s.itens.map((x) => (x === velho ? novo : x)), movimentos: s.movimentos, aviso };
       const daqui = (k) => +k >= ini, parte = (o, g) => Object.fromEntries(Object.entries(o).filter(([k]) => g(k)));
@@ -148,12 +151,12 @@ Object.assign(App.prototype, {
       const c = s.caixas.find((x) => x.id === f.id), total = this.calc.totalCaixa(c, Infinity), saida = total > 0 ? [{ id: novoId('m'), tipo: 'retirada', caixa: c.id, valor: total, data: hoje(), destino: f.destino, nota: f.destino === 'outros' ? f.nota.trim() : '', em: Date.now() }] : [];
       return this.avisa('Caixinha excluída. O histórico dela continua.', { caixas: s.caixas.map((x) => (x === c ? { ...c, arquivada: true } : x)), movimentos: [...s.movimentos, ...saida], sub: '' }, true);
     }
-    const i = s.itens.find((x) => x.id === f.id), m = Math.max(s.mes, mk(i.data)), trocar = (x) => ({ itens: s.itens.map((y) => (y === i ? { ...i, ...x } : y)) }), nm = nomeMes(m);
-    if (f.opcao === 'pausar') return this.avisa('Pausada a partir de ' + nm, trocar({ pausas: [...i.pausas, { de: m, ate: null }] }), true);
-    if (f.opcao === 'encerrar') return this.avisa('Não entra mais a partir de ' + nm, trocar({ fim: m - 1 }), true);
+    const i = s.itens.find((x) => x.id === f.id), l = this.calc.cadeia(i), m = i.tipo === 'fixa' ? this.calc.inicioDaAcao(l, f.m) : 0, trocar = (x) => ({ itens: s.itens.map((y) => (y === i ? { ...i, ...x } : y)) }), nm = nomeMes(m);
+    if (f.opcao === 'pausar') return this.avisa('Pausada a partir de ' + nm, { itens: this.calc.pausarFixa(l, m) }, true);
+    if (f.opcao === 'encerrar') return this.avisa('Não entra mais a partir de ' + nm, { itens: this.calc.encerrarFixa(l, m) }, true);
     if (f.opcao === 'retomar') {
-      const de = Math.max(mk(hoje()), m), pausas = i.pausas.map((p) => (p.ate === null ? { ...p, ate: de - 1 } : p)).filter((p) => p.ate >= p.de);
-      return this.avisa('Retomada em ' + nomeMes(de), trocar({ fim: null, segue: undefined, pausas: i.fim !== null && i.fim < de - 1 ? [...pausas, { de: i.fim + 1, ate: de - 1 }] : pausas }), true);
+      const de = Math.max(mk(hoje()), m);
+      return this.avisa('Retomada em ' + nomeMes(de), { itens: this.calc.retomarFixa(l, de) }, true);
     }
     if (f.opcao === 'estornar') {
       const pago = this.pagoDoItem(i);
@@ -163,7 +166,7 @@ Object.assign(App.prototype, {
       const cartao = f.destino === 'fatura' && s.cartoes.find((c) => c.id === i.banco), volta = valor ? [{ id: novoId('m'), tipo: 'estorno', item: i.id, valor, data: f.data, destino: f.destino, nota: '', em: Date.now(), ...(cartao ? { cartao: cartao.id, mes: this.calc.mesDaFatura(cartao, mk(f.data), +f.data.slice(8)) } : {}) }] : [];
       return this.avisa(valor ? 'Compra estornada' : 'Compra cancelada', { ...trocar({ cancelada: f.data }), movimentos: [...s.movimentos, ...volta] }, true);
     }
-    this.avisa((i.kind === 'renda' ? 'Renda' : 'Despesa') + ' excluída', this.semItens(this.calc.cadeia(i).map((x) => x.id)), true);
+    this.avisa((i.kind === 'renda' ? 'Renda' : 'Despesa') + ' excluída', { ...this.semItens(l.map((x) => x.id)), sub: '' }, true);
   },
   /* Apaga o item e o que aconteceu com ele. Em fatura já paga, o pagamento continua valendo; só a compra sai da lista dela. */
   semItens(ids) { return { itens: this.state.itens.filter((x) => !ids.includes(x.id)), movimentos: this.state.movimentos.filter((v) => !ids.includes(v.item)).map((v) => (v.alvos ? { ...v, alvos: v.alvos.filter((a) => !ids.includes(a.item)) } : v)) }; },

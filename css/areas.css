@@ -88,6 +88,26 @@ main { container: tela / inline-size; }
 .fixas .selo, .paradas .selo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-campo); background: var(--nevoa); color: var(--elo); } .fixas b, .paradas b { display: block; font-weight: 600; overflow-wrap: anywhere; } .fixas small, .paradas small { color: var(--apoio); font-size: var(--l2); } .fixa-valor { text-align: right; } .fixa-valor small { font-size: var(--l1); }
 .paradas li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 10px 0; }
 
+.pilhas > button { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: var(--r-campo); } .pilhas > button:hover { background: var(--sobre-campo); }
+.parada { min-width: 0; padding: 4px 0; } .parada:hover b { text-decoration: underline; text-underline-offset: 3px; } .m-fixas > .elo, .paradas + .elo { margin-top: 8px; }
+
+/* ---------- Uma conta fixa ---------- */
+.titulo-acao:has(.botoes) { row-gap: 12px; } .vindouros { margin-top: 10px; } .vindouros li { display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 8px; } .vindouros li + li, .do-mes li + li { border-top: 1px solid var(--linha); } .vindouros li > .elo, .vindouros li > .situacao-pg { justify-self: stretch; justify-content: center; min-height: 44px; text-align: center; }
+.vindouro { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 12px; min-height: 58px; margin-left: -10px; padding: 8px 10px; border-radius: var(--r-campo); } button.vindouro:hover { background: var(--nevoa); } .vindouro b { font-weight: 600; } .vindouro > span > b { display: block; } .vindouro small { color: var(--apoio); font-size: var(--l2); } .vindouro .lapis { width: 16px; height: 16px; color: var(--apoio); }
+.vindouros .e-pausa .vindouro b { color: var(--apoio); font-weight: 400; } .vindouros .e-pausa .num { text-decoration: line-through; } .vindouros .e-atraso small { color: var(--vinho-texto); font-weight: 600; }
+.passadas button { grid-template-columns: minmax(0, 1fr) auto; min-height: 58px; } .vindouros ~ .elo, .passadas ~ .elo { margin-top: 10px; } .vindouros ~ .nota { margin-top: 12px; }
+.do-mes { margin-top: 2px; } .do-mes li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; } .do-mes b { display: block; font-weight: 600; } .do-mes small { color: var(--apoio); font-size: var(--l2); } .do-mes li > .num:first-child { color: var(--apoio); }
+
+/* ---------- Calendário ---------- */
+.visoes { flex: none; } .agenda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 20px; align-items: start; }
+.cal { width: 100%; border-collapse: collapse; table-layout: fixed; } .cal th { padding: 0 0 8px 8px; color: var(--apoio); font-size: var(--l2); font-weight: 500; text-align: left; } .cal td { height: 112px; padding: 0; border: 1px solid var(--linha); vertical-align: top; }
+.cal td button { display: flex; flex-direction: column; gap: 5px; width: 100%; height: 112px; padding: 6px 7px; overflow: hidden; } .cal td button:hover { background: var(--nevoa); } .cal td [aria-pressed=true] { background: var(--nevoa); box-shadow: inset 0 0 0 2px var(--roxo); } .cal td button:focus-visible { outline-offset: -3px; }
+.cal-topo { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 24px; } .cal-topo b { font-weight: 600; } .cal-total { color: var(--apoio); font-size: var(--l1); white-space: nowrap; } .cal .hoje .cal-topo b { display: grid; place-items: center; min-width: 24px; height: 24px; margin-left: -3px; border-radius: 50%; background: var(--roxo); color: #fff; }
+.cal-itens { display: grid; gap: 2px; } .cal-item { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--l1); line-height: 1.35; } .cal-item > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cal-mais { color: var(--apoio); font-size: var(--l1); }
+.cal-item i { --cor: var(--roxo); flex: none; width: 10px; height: 10px; border: 2px solid var(--cor); border-radius: 2px; } .cal-item.l-entra i { --cor: var(--renda); border-radius: 50%; } .cal-item.l-guarda i, .cal-item.l-volta i { --cor: var(--ouro); } .cal-item.l-nota i { --cor: var(--borda); } .cal-item.e-feito i { background: var(--cor); }
+.cal-item.e-atraso { color: var(--vinho-texto); font-weight: 600; } .cal-item.e-atraso i { --cor: var(--vinho); position: relative; background: var(--cor); } .cal-item.e-atraso i::before { content: ''; position: absolute; inset: 0 2px 2px; background: #fff; }
+.cal-legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; } .cal-legenda .cal-item { color: var(--texto); font-size: var(--l2); font-weight: 400; } .cal-dia { position: sticky; top: 20px; scroll-margin-bottom: 120px; } .cal-dia h2 + .nota { margin-top: 2px; } .cal-dia .contas li { grid-template-columns: 40px minmax(0, 1fr) auto; } .cal-dia .contas .num { justify-self: end; } .cal-dia .contas .situacao-pg { grid-column: 2 / -1; justify-self: start; min-height: 36px; }
+
 /* ---------- Análises ---------- */
 .rola { margin: 0 -10px; padding: 0 10px; overflow-x: auto; } .gastos.n7, .gastos.n8, .gastos.n9, .gastos.n10, .gastos.n11, .gastos.n12 { min-width: 980px; }
 .mais-achados { margin: 14px auto; display: flex; }
@@ -103,6 +123,10 @@ main { container: tela / inline-size; }
 @container tela (max-width: 1130px) {
   .p-evolucao, .p-contas, .p-gastos, .p-caixinhas { grid-column: span 6; } .p-evolucao .segmento button { padding-inline: 9px; } .resumo { gap: 20px 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } .numeros b { font-size: var(--l4); }
   .filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 200px); } .filtros .segmento { grid-column: 1 / -1; overflow-x: auto; }
+}
+@container tela (max-width: 1000px) {
+  .agenda { grid-template-columns: minmax(0, 1fr); } .cal-dia { position: static; }
+  .cal-dia .contas li { grid-template-columns: 40px minmax(0, 1fr) auto auto; } .cal-dia .contas .situacao-pg { grid-column: auto; min-height: 44px; }
 }
 @container tela (max-width: 900px) {
   .p-evolucao, .p-contas, .p-gastos, .p-caixinhas { grid-column: 1 / -1; } .p-contas { order: 1; } .p-gastos { order: 2; } .p-caixinhas { order: 3; } .p-evolucao { order: 4; }
@@ -120,5 +144,8 @@ main { container: tela / inline-size; }
   .so-fone { display: flex; } .segmento.largo { width: 100%; } .metades { grid-template-columns: minmax(0, 1fr); } .mostra-fixas .m-parcelas, .mostra-parcelas .m-fixas { display: none; }
   .alertas li:nth-child(n+3) { display: none; }
   .limites button { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 6px 12px; } .limite-pct { display: none; } .limite-barra { grid-column: 1 / -1; grid-row: 2; } .limite-resta { grid-column: 3; grid-row: 1; }
+  .vindouros li { grid-template-columns: minmax(0, 1fr) 92px; } .vindouro { grid-template-columns: minmax(0, 1fr) auto; } .vindouro .lapis { display: none; } .fixa-valor small { display: block; max-width: 124px; margin-left: auto; }
+  .visoes { display: flex; width: 100%; } .visoes button { flex: 1; text-align: center; }
+  .cal th { padding-left: 0; font-size: var(--l1); text-align: center; } .cal td, .cal td button { height: 56px; } .cal td button { align-items: center; gap: 4px; padding: 4px 2px; } .cal-topo { justify-content: center; } .cal-total, .cal-itens .cal-item > span { display: none; } .cal-itens { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 3px; } .cal-item i { width: 9px; height: 9px; } .cal-mais { flex: 1 0 100%; line-height: 1; text-align: center; } .cal .hoje .cal-topo b { margin: 0; } .cal-dia .contas li { grid-template-columns: 40px minmax(0, 1fr) auto 44px; }
   .pilhas { gap: 4px; } .pilhas b { font-size: var(--l2); } .pilha { height: 104px; }
 }

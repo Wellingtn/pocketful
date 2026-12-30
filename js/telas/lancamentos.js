@@ -16,7 +16,7 @@ Object.assign(App.prototype, {
       busca: s.busca, setBusca: (e) => this.setState({ busca: e.target.value, achados: 60 }), temMes: !q, maisAchados: tudo.length > vis.length ? () => this.setState({ achados: s.achados + 100 }) : null, maisAchadosNome: 'Mostrar mais ' + Math.min(100, tudo.length - vis.length),
       listaFiltro: this.lista('filtro', { rotulo: 'Categoria', valor: s.cat, escolher: (cat) => this.setState({ cat }), opcoes: [{ id: '', nome: 'Todas as categorias', ic: ICONES.lancamentos }, ...['despesa', 'renda'].flatMap((kind) => this.categorias(kind).map((nome) => ({ id: nome, nome, ic: this.icone(nome, kind), grupo: kind === 'renda' ? 'Rendas' : 'Despesas' })))] }),
       filtros: [['tudo', 'Tudo'], ['receitas', 'Receitas'], ['despesas', 'Despesas'], ['fixas', 'Fixas'], ['momento', 'De momento'], ['parceladas', 'Parceladas']].map(([id, nome]) => ({ nome, on: s.filtro === id, pick: () => this.setState({ filtro: id }) })),
-      dias: [...new Set(vis.map((x) => iso(x.m, x.dia)))].sort().reverse().map((d) => ({ dia: d.slice(8), semana: q ? curto(mk(d)) + '/' + d.slice(2, 4) : SEMANA[new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)).getDay()], linhas: vis.filter((x) => iso(x.m, x.dia) === d).map(linha) })),
+      dias: [...new Set(vis.map((x) => iso(x.m, x.dia)))].sort().reverse().map((d) => ({ dia: d.slice(8), semana: q ? curto(mk(d)) + '/' + d.slice(2, 4) : SEMANA[diaDaSemana(d)], linhas: vis.filter((x) => iso(x.m, x.dia) === d).map(linha) })),
       semLinhas: !vis.length, filtrando, semLinhasTexto: filtrando ? 'Nenhum lançamento com esses filtros.' : 'Nenhum lançamento em ' + nomeMes(m) + '. Use o botão Adicionar para criar um.',
       limparFiltros: () => this.setState({ filtro: 'tudo', cat: '', busca: '' })
     };
@@ -38,10 +38,10 @@ Object.assign(App.prototype, {
       prazo: p.pago ? [difere, renda || p.origem === 'conta' ? '' : 'pago com ' + origem].filter(Boolean).join(', ') : p.naHora ? '' : renda ? 'ainda não caiu' : !p.vence ? '' : (p.vencida ? 'venceu em ' : 'vence em ') + diaMes(p.vence)
     };
   },
-  editarItem(i) {
-    const m = this.state.mes;
+  /* m é o mês de onde a pessoa está editando: em conta fixa, a mudança começa nele. */
+  editarItem(i, m = this.state.mes) {
     this.abrir({
-      k: i.kind, id: i.id, nome: i.nome, valor: escreve(i.valor), cat: i.cat, novaCat: '', tipo: i.tipo, forma: i.forma, banco: i.banco || '', modo: i.parcelas > 1 ? 'parc' : 'vista', parc: String(i.parcelas > 1 ? i.parcelas : 2),
+      k: i.kind, id: i.id, m, nome: i.nome, valor: escreve(i.valor), cat: i.cat, novaCat: '', tipo: i.tipo, forma: i.forma, banco: i.banco || '', modo: i.parcelas > 1 ? 'parc' : 'vista', parc: String(i.parcelas > 1 ? i.parcelas : 2),
       data: i.tipo === 'fixa' && m > mk(i.data) ? iso(m, +i.data.slice(8)) : i.data
     });
   }

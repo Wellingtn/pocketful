@@ -65,6 +65,7 @@ MODELOS.cabeca = `
 </div>
 <div class="abertura">
 <div><h1>{{ titulo }}</h1><sc-if value="{{ texto }}"><p>{{ texto }}</p></sc-if></div>
+<sc-if value="{{ visoes }}"><div class="segmento visoes" role="group" aria-label="Como ver"><sc-for list="{{ visoes }}" as="v"><button type="button" aria-pressed="{{ v.on }}" onClick="{{ v.pick }}">{{ v.nome }}</button></sc-for></div></sc-if>
 <sc-if value="{{ acaoTopo }}"><button type="button" class="botao linha sobre" onClick="{{ acaoTopo.pick }}">{{ acaoTopo.nome }}</button></sc-if>
 </div>
 </section>

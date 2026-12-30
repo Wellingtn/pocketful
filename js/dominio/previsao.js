@@ -4,7 +4,7 @@ Object.assign(Calculo.prototype, {
      O que está atrasado entra hoje; fatura sem vencimento, no fim do mês seguinte ao da compra. */
   eventos(ultimo, { guardar = true } = {}) {
     const h = hoje(), m0 = mk(h), l = this.abertos(ultimo).map((c) => {
-      const d = c.naHora || c.kind === 'renda' ? c.data : c.vence || iso(c.mes + 1, 31);
+      const d = this.diaDe(c);
       return { d: d < h ? h : d, valor: c.valor, nome: c.curto || c.nome, tipo: c.kind === 'renda' ? 'renda' : 'conta', sim: c.sim, semVencimento: c.kind === 'despesa' && !c.vence };
     });
     if (guardar) this.dados.caixas.filter((c) => !c.arquivada).forEach((c) => { for (let m = Math.max(m0, c.inicio); m <= ultimo; m++) if (!this.deposito(c, m)) l.push({ d: iso(m, 31), valor: this.plano(c, m), nome: 'Guardar em ' + c.nome, tipo: 'guarda', sim: false }); });

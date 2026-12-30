@@ -1,7 +1,7 @@
 'use strict';
 /* Datas e textos em português. */
 const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], SEMANA_INTEIRA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 /* Um mês é um número só: ano * 12 + mês. Assim dá para somar e comparar direto. */
 const mk = (d) => { const p = d.split('-'); return +p[0] * 12 + +p[1] - 1; };
 const nomeMes = (m) => MES[m % 12];
@@ -13,6 +13,8 @@ const hoje = () => { const d = new Date(); return iso(d.getFullYear() * 12 + d.g
 /* Uma data de verdade, entre 2000 e 2099: 31 de fevereiro não passa. */
 const DATA = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const dataReal = (d) => DATA.test(d) && +d.slice(8) <= diasNo(mk(d));
+const diaDaSemana = (d) => new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)).getDay();
+const diasAte = (d, h = hoje()) => Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) - Date.UTC(+h.slice(0, 4), +h.slice(5, 7) - 1, +h.slice(8))) / 864e5);
 const diasDesde = (d) => Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5);
 const diaMes = (d) => +d.slice(8) + ' de ' + nomeMes(mk(d));
 const maiusc = (t) => t[0].toUpperCase() + t.slice(1);

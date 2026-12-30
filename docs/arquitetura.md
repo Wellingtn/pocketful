@@ -15,6 +15,8 @@ Cadastros são o que deve acontecer; movimentos são o que aconteceu, com valor 
 
 O orçamento é uma terceira coisa: um limite para comparar com as despesas lançadas. Ele nunca entra no saldo nem na previsão. Uma meta não é um cadastro à parte: é uma caixinha com valor desejado e prazo, para o mesmo dinheiro não ser contado duas vezes.
 
+Uma conta fixa que mudou de valor é guardada em pedaços, um para cada valor, para o passado não mudar. Só `js/dominio/recorrentes.js` lida com isso: `recorrentes()` devolve cada conta inteira, e pausar, pular, encerrar e retomar passam por ele. O calendário (`noMes`), a lista de contas e a previsão usam o mesmo `abertos()` e a mesma `diaDe()`, por isso mostram as mesmas datas e valores.
+
 ## O caminho de um toque
 
 1. O botão chama uma ação de `js/acoes.js`, que confere o que foi digitado.

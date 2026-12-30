@@ -75,10 +75,10 @@ Object.assign(App.prototype, {
   },
   /* O que dá para fazer com um lançamento, além de editar. Cada opção diz o que acontece com o passado. */
   opcoesDeExcluir(f) {
-    const s = this.state, i = s.itens.find((x) => x.id === f.id), ids = this.calc.cadeia(i).map((x) => x.id), m = Math.max(s.mes, mk(i.data)), nm = nomeMes(m), pago = this.pagoDoItem(i), daConta = cent(soma(s.movimentos.filter((v) => ids.includes(v.item) && v.tipo !== 'estorno'), (v) => this.calc.efeito(v))), volta = maiusc(nomeMes(Math.max(mk(hoje()), m)));
+    const s = this.state, i = s.itens.find((x) => x.id === f.id), ids = this.calc.cadeia(i).map((x) => x.id), m = i.tipo === 'fixa' ? this.calc.inicioDaAcao(this.calc.cadeia(i), f.m) : f.m, nm = nomeMes(m), pago = this.pagoDoItem(i), daConta = cent(soma(s.movimentos.filter((v) => ids.includes(v.item) && v.tipo !== 'estorno'), (v) => this.calc.efeito(v))), volta = maiusc(nomeMes(Math.max(mk(hoje()), m)));
     const parada = this.parada(i);
     const apagar = ['apagar', 'Apagar tudo', 'Some do histórico, como se nunca tivesse existido.' + (s.saldo && daConta ? ' O que passou pela conta deixa de contar no saldo.' : '')];
-    const l = i.tipo === 'fixa' ? [...(parada ? [['retomar', 'Retomar', volta + ' em diante volta a entrar']] : [['pausar', 'Pausar', 'Não entra a partir de ' + nm + ', até você retomar'], ['encerrar', 'Encerrar', 'Não entra mais a partir de ' + nm]]), apagar] : f.soEstorno ? [] : [['estornar', 'Estornar ou cancelar', 'As parcelas em aberto somem, e o que voltou entra como receita'], apagar];
+    const l = i.tipo === 'fixa' ? [...(parada ? [['retomar', 'Retomar', volta + ' em diante volta a entrar']] : [['pausar', 'Pausar', 'Não entra a partir de ' + nm + ', até você retomar'], ['encerrar', 'Encerrar', 'Não entra mais a partir de ' + nm + (m < mk(i.data) ? '. O valor marcado para ' + nomeMes(mk(i.data)) + ' é descartado' : '')]]), apagar] : f.soEstorno ? [] : [['estornar', 'Estornar ou cancelar', 'As parcelas em aberto somem, e o que voltou entra como receita'], apagar];
     const cartao = i.forma === 'credito' && s.cartoes.find((c) => c.id === i.banco), estorno = f.opcao === 'estornar';
     return {
       temOpcoes: l.length > 0, opExcluir: l.map(([id, nome, dica]) => ({ nome, dica, on: f.opcao === id, pick: () => this.muda({ opcao: id }) })), notaExcluir: i.tipo === 'fixa' && f.opcao !== 'apagar' ? 'O que já ' + (i.kind === 'renda' ? 'foi recebido' : 'foi pago') + ' continua no histórico.' : '',
@@ -87,8 +87,8 @@ Object.assign(App.prototype, {
   },
   parada(i) { return i.tipo === 'fixa' && (i.fim !== null || i.pausas.some((p) => p.ate === null)); },
   /* Conta fixa que já mudou de valor tem vários pedaços: a ação vale para o último, que é o que continua. */
-  abrirExclusao(item, escolha, soEstorno) {
+  abrirExclusao(item, escolha, soEstorno, m = this.state.mes) {
     const i = this.calc.cadeia(item).pop(), pago = this.pagoDoItem(i), opcao = escolha || (this.parada(i) ? 'retomar' : 'pausar');
-    this.abrir({ k: 'excluir', alvo: 'item', id: i.id, opcao, soEstorno: !!soEstorno, valor: escreve(pago), data: hoje(), destino: i.forma === 'credito' && i.banco ? 'fatura' : 'conta', nota: '', kind: i.kind });
+    this.abrir({ k: 'excluir', alvo: 'item', id: i.id, m, opcao, soEstorno: !!soEstorno, valor: escreve(pago), data: hoje(), destino: i.forma === 'credito' && i.banco ? 'fatura' : 'conta', nota: '', kind: i.kind });
   }
 });

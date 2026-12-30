@@ -2,6 +2,15 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
+## 3.2.0 (30 de dezembro de 2026)
+
+- **Calendário em Contas.** O mês inteiro com vencimentos, recebimentos, parcelas, faturas, depósitos e o que já foi pago, cada um no dia em que o dinheiro se move. Tocar em um dia mostra tudo dele e deixa pagar dali mesmo. A lista continua, e o app lembra qual você prefere.
+- **Central de fixas.** Cada conta fixa tem uma tela com os próximos lançamentos, o que já foi pago mês a mês e os botões de pausar, encerrar e excluir. Dá para pular um mês só.
+- Tocar em um mês de "Fixas e parcelas" mostra o que compõe o valor já comprometido.
+- O app avisa antes de cadastrar a mesma conta fixa duas vezes.
+- Corrigido: ao mudar o começo de uma conta fixa já paga para o mês seguinte, o mês pago sumia das despesas.
+- Corrigido: com um valor novo marcado para o futuro, a tela de fixas pulava os meses antes dele, e pausar só valia depois da mudança.
+
 ## 3.1.0 (30 de dezembro de 2026)
 
 - **Orçamento por categoria.** Um limite por mês, com o que já foi lançado, o que resta e a comparação com o mês anterior. O limite pode valer dali em diante ou só em um mês.

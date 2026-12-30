@@ -56,6 +56,8 @@ Todos têm `id`, `tipo`, `data`, `valor`, `em` e `nota`.
 - `alvos` diz quais cobranças a fatura quitou e quanto coube a cada uma. `quita` lista os pagamentos parciais que entraram nessa conta.
 - O que acontece sozinho, como o salário, é registrado no dia. O `id` sai da própria cobrança, então não se repete.
 
+Em um item fixo, `pausas` é uma lista de `de` e `ate`. Pular um mês é uma pausa em que os dois são iguais; `ate` vazio é uma pausa em aberto.
+
 ## Do formato 5 para o 6
 
 Só há campos novos, então nada é convertido. Uma versão antiga que encontre o formato 6 para e avisa, em vez de gravar por cima e perder o orçamento.
