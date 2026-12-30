@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de gastos</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A1452">
+<!-- Impede a página de enviar dados para fora: só as fontes do Google são carregadas. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A1452'/%3E%3Cpath d='M8 23V14M16 23V8' stroke='%23B49BE0' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M24 23v-5' stroke='%23DDB544' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&amp;display=swap">
+<style>
+body{margin:0;background:#E6E5EA}
+a{color:#5B34A3}a:hover{color:#3A1D6E}
+.cg *{box-sizing:border-box}
+.cg button,.cg input,.cg select{font:inherit;color:inherit;letter-spacing:inherit}
+.cg button{cursor:pointer}
+.cg :focus-visible{outline:3px solid #7650BE;outline-offset:2px}
+.cg header :focus-visible,.cg .dock .dk:focus-visible{outline-color:#E3BE58}
+.cg .campo{width:100%;height:48px;padding:0 14px;border:1px solid #8C8698;border-radius:4px;background:#fff}
+.cg .linha:hover{background:#EFEDF4}
+.cg .plano:hover{background:#DAD7E2}
+.cg table{border-collapse:separate;border-spacing:0;overflow:clip}
+.cg .t th,.cg .t td{padding:13px 12px;border-bottom:1px solid #DDDAE3;text-align:left;vertical-align:middle}
+.cg .t tbody tr:last-child td,.cg .t tbody tr:last-child th{border-bottom:0}
+.cg .t thead th{font-weight:500;color:#635D70;font-size:14px}
+.cg .t tfoot td,.cg .t tfoot th{border-top:2px solid #221C2E;border-bottom:0;font-weight:600}
+.cg .topo{color:#F4F2F8}.cg .topo:hover{background:#432778}
+.cg .dock{gap:6px;padding:10px;border-radius:26px}.cg .dkm{width:98px}
+.cg .dk{width:98px;padding:8px 4px 7px;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap}
+.cg .dk:hover .ic{transform:translateY(-3px)}.cg .dk .ic{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;transition:transform .16s}
+.cg .sub{display:none}.cg .tl{min-width:820px}.cg .td{min-width:560px}.cg .tc{min-width:520px;font-size:14px}
+@media (max-width:760px){.cg .mes{margin-left:-14px}.cg .dock{gap:0;padding:6px;border-radius:22px;width:100%;max-width:430px}.cg .dock .dk,.cg .dkm{flex:1 1 0;width:auto;min-width:0}.cg .dk{font-size:12px;font-stretch:84%;padding:7px 0 6px}.cg .dk .ic{width:46px;height:46px;border-radius:13px}.cg .tl th:nth-child(2){width:52%!important}
+.cg .opc{display:none}.cg .sub{display:block}.cg .tl,.cg .td,.cg .tc{min-width:0}.cg .t th,.cg .t td{padding:12px 6px}.cg .tc{font-size:12px}.cg .tc th{font-size:13px}
+.cg .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (prefers-reduced-motion:reduce){.cg *{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Ative o JavaScript para usar o controle de gastos.</noscript>
+
+<script type="text/plain" id="modelo">
+<div class="cg" style="min-height: 100vh; background: #E6E5EA; color: #221C2E; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.45; font-variant-numeric: tabular-nums">
+
+<header inert="{{ inerte }}" style="background: #2A1452; color: #F4F2F8">
+<div style="max-width: 1320px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px">
+<div style="font-weight: 600; font-size: 18px; font-stretch: 116%">Controle de gastos</div>
+<div class="mes" style="display: flex; align-items: center; gap: 2px; margin-right: -10px">
+<button type="button" class="topo" aria-label="Mês anterior" onClick="{{ mesAnterior }}" style="width: 44px; height: 44px; border: 0; border-radius: 4px; background: transparent; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"></path></svg></button>
+<div aria-live="polite" style="min-width: 138px; text-align: center; font-weight: 600">{{ mesNome }}</div>
+<button type="button" class="topo" aria-label="Próximo mês" onClick="{{ mesSeguinte }}" style="width: 44px; height: 44px; border: 0; border-radius: 4px; background: transparent; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 5 5-5 5"></path></svg></button>
+<button type="button" class="topo" onClick="{{ abrirBackup }}" style="height: 44px; margin-left: 10px; padding: 0 12px; border: 0; border-radius: 4px; background: transparent; font-weight: 500">Backup</button>
+</div>
+</div>
+</header>
+
+<main inert="{{ inerte }}" style="max-width: 1320px; margin: 0 auto; padding: 26px 24px 168px">
+<sc-if value="{{ eInicio }}">
+<section style="padding: 14px 0 44px; max-width: 720px">
+<h1 style="margin: 0; font-size: clamp(30px, 4.1vw, 52px); line-height: 1.08; font-weight: 600; font-stretch: 114%; letter-spacing: -0.02em">Comece pela sua renda</h1>
+<p style="margin: 14px 0 26px; font-size: 18px; color: #4B4557">Cadastre o que entra todo mês e depois as despesas. O painel aparece assim que houver um lançamento. Tudo fica salvo só neste navegador.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ novaRenda }}" style="height: 50px; padding: 0 22px; border: 0; border-radius: 4px; background: #5B34A3; color: #fff; font-weight: 600">Cadastrar renda</button>
+<button type="button" onClick="{{ novaDespesa }}" style="height: 50px; padding: 0 22px; border: 1px solid #5B34A3; border-radius: 4px; background: transparent; color: #4E2A92; font-weight: 600">Cadastrar despesa</button>
+<button type="button" onClick="{{ abrirBackup }}" style="height: 50px; padding: 0 22px; border: 1px solid #8C8698; border-radius: 4px; background: transparent; font-weight: 600">Restaurar backup</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ ePainel }}">
+<section style="padding: 14px 0 44px">
+<h1 style="margin: 0; font-size: clamp(30px, 4.1vw, 52px); line-height: 1.08; font-weight: 600; font-stretch: 114%; letter-spacing: -0.02em; text-wrap: balance">{{ manchete }}</h1>
+<p style="margin: 14px 0 30px; font-size: 18px; color: #4B4557; text-wrap: pretty">{{ resumo }}</p>
+<div role="img" aria-label="{{ reguaAlt }}" style="position: relative; padding-bottom: {{ reguaPe }}">
+<div style="display: flex; gap: 2px; height: 64px; border-radius: 4px; overflow: hidden">
+<sc-for list="{{ regua }}" as="r">
+<div style="width: {{ r.w }}; min-width: {{ r.min }}; background: {{ r.cor }}; box-shadow: {{ r.borda }}"></div>
+</sc-for>
+</div>
+<sc-if value="{{ estourou }}">
+<div style="position: absolute; top: -8px; left: {{ marcaRenda }}; height: 92px; border-left: 3px solid #A3324B; display: flex; align-items: flex-end"><span style="padding-left: 8px; transform: translateX({{ marcaDesloca }}); color: #8A2239; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap">A renda acabou aqui</span></div>
+</sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 16px 24px; margin-top: 18px">
+<sc-for list="{{ regua }}" as="r">
+<div style="display: flex; gap: 10px"><span aria-hidden="true" style="flex: none; width: 14px; height: 14px; margin-top: 4px; border-radius: 3px; background: {{ r.cor }}; box-shadow: {{ r.borda }}"></span><div><div style="color: #4B4557; font-size: 15px">{{ r.nome }}</div><div style="font-weight: 600; font-size: 18px">{{ r.valor }}</div></div></div>
+</sc-for>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+<section style="flex: 7 1 520px; min-width: 0; background: #FBFBFC; border-radius: 6px; padding: 28px clamp(16px, 2.4vw, 32px)">
+<h2 style="margin: 0 0 4px; font-size: 23px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.01em">Onde você mais gasta</h2>
+<p style="margin: 0 0 18px; color: #635D70; font-size: 15px">Clique em uma categoria para ver os lançamentos dela.</p>
+<sc-for list="{{ categorias }}" as="c">
+<button type="button" class="linha" onClick="{{ c.abrir }}" style="width: calc(100% + 16px); margin: 0 -8px; padding: 8px; border: 0; border-radius: 4px; background: transparent; text-align: left; display: block">
+<span style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px"><span style="font-weight: 500">{{ c.nome }}</span><span><span style="color: #635D70; font-size: 14px">{{ c.dif }}</span><span style="display: inline-block; min-width: 104px; text-align: right; font-weight: 600">{{ c.valor }}</span></span></span>
+<span style="display: block; height: 10px; margin-top: 5px; border-radius: 2px; background: #E9E6F0"><span style="display: block; height: 10px; width: {{ c.w }}; border-radius: 2px 4px 4px 2px; background: {{ c.cor }}"></span></span>
+</button>
+</sc-for>
+<sc-if value="{{ semDespesa }}"><p style="margin: 0">Nenhuma despesa neste mês. Use o botão de mais para adicionar a primeira.</p></sc-if>
+</section>
+
+<section style="flex: 5 1 380px; min-width: 0; background: #FBFBFC; border-radius: 6px; padding: 28px clamp(16px, 2.4vw, 32px); display: flex; flex-direction: column">
+<h2 style="margin: 0 0 4px; font-size: 23px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.01em">Positivo ou negativo</h2>
+<p style="margin: 0 0 18px; color: #635D70; font-size: 15px">Renda menos despesas. Clique em um mês para abrir.</p>
+<div style="flex: 1; display: flex; align-items: center">
+<sc-for list="{{ saldos }}" as="b">
+<button type="button" class="linha" aria-label="{{ b.alt }}" onClick="{{ b.abrir }}" style="flex: 1 1 0; min-width: 0; padding: 6px 0; border: 0; border-radius: 4px; background: {{ b.fundo }}; display: flex; flex-direction: column; align-items: center">
+<span style="height: {{ topoH }}; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid #221C2E"><span style="font-size: 13px; font-weight: 600; line-height: 20px">{{ b.rotPos }}</span><span style="width: 62%; max-width: 44px; height: {{ b.hPos }}; background: #5B34A3; border-radius: 4px 4px 0 0"></span></span>
+<span style="height: {{ baseH }}; width: 100%; display: flex; flex-direction: column; align-items: center"><span style="width: 62%; max-width: 44px; height: {{ b.hNeg }}; background: #A3324B; border-radius: 0 0 4px 4px"></span><span style="font-size: 13px; font-weight: 600; line-height: 20px; color: #8A2239">{{ b.rotNeg }}</span></span>
+<span style="font-size: 14px; color: #4B4557; font-weight: {{ b.peso }}">{{ b.mes }}</span>
+</button>
+</sc-for>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 48px; padding: 52px 0">
+<section style="flex: 5 1 380px; min-width: 0">
+<h2 style="margin: 0 0 4px; font-size: 23px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.01em">Ritmo do mês</h2>
+<p style="margin: 0 0 16px; color: #4B4557; font-size: 15px; min-height: 44px">{{ ritmoTexto }}</p>
+<div style="position: relative; height: 330px" onMouseMove="{{ ritmoMove }}" onMouseLeave="{{ ritmoSai }}">
+<sc-for list="{{ ritmoGrade }}" as="g"><div style="position: absolute; left: 0; right: 0; top: {{ g.y }}; border-top: 1px solid #CFCCD6; font-size: 13px; color: #5C5668; line-height: 18px">{{ g.v }}</div></sc-for>
+<svg role="img" aria-label="Gasto acumulado por dia, comparado ao mês anterior" viewBox="0 0 600 230" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+<path d="{{ ritmoAntes }}" fill="none" stroke="#837C90" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"></path>
+<path d="{{ ritmoAgora }}" fill="none" stroke="#5B34A3" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<sc-if value="{{ ritmoOn }}"><div style="position: absolute; top: 0; bottom: 0; left: {{ ritmoX }}; border-left: 1px solid #221C2E; pointer-events: none"></div></sc-if>
+</div>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: #4B4557"><span>dia 1</span><span>dia 15</span><span>dia 31</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; font-size: 15px">
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 22px; border-top: 3px solid #5B34A3"></span>{{ mesCurto }}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 22px; border-top: 2px dashed #837C90"></span>{{ mesAntesCurto }}</span>
+</div>
+</section>
+
+<section style="flex: 7 1 480px; min-width: 0">
+<h2 style="margin: 0 0 4px; font-size: 23px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.01em">Categorias ao longo dos meses</h2>
+<p style="margin: 0 0 16px; color: #4B4557; font-size: 15px">Quanto mais escuro, maior o gasto. Valores em reais.</p>
+<div style="overflow-x: auto">
+<table class="tc" style="width: 100%; border-spacing: 2px">
+<thead><tr><th scope="col" style="width: 28%; text-align: left; font-weight: 500; color: #4B4557; padding: 4px 0">Categoria</th><sc-for list="{{ calorMeses }}" as="h"><th scope="col" style="font-weight: 500; color: #4B4557; padding: 4px">{{ h.nome }}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{ calor }}" as="l"><tr><th scope="row" style="text-align: left; font-weight: 500; padding: 0 8px 0 0; white-space: nowrap">{{ l.nome }}</th><sc-for list="{{ l.cels }}" as="q"><td style="height: 34px; text-align: center; border-radius: 3px; background: {{ q.bg }}; color: {{ q.cor }}">{{ q.v }}</td></sc-for></tr></sc-for></tbody>
+</table>
+</div>
+</section>
+</div>
+
+<section style="background: #FBFBFC; border-radius: 6px; padding: 28px clamp(16px, 2.4vw, 32px); display: flex; flex-wrap: wrap; gap: 36px 56px">
+<div style="flex: 7 1 480px; min-width: 0">
+<h2 style="margin: 0 0 4px; font-size: 23px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.01em">Carnês em aberto</h2>
+<p style="margin: 0 0 8px; color: #635D70; font-size: 15px">Cada bloco é uma parcela. Os preenchidos já foram cobrados.</p>
+<sc-for list="{{ carnes }}" as="k">
+<div style="padding: 14px 0; border-bottom: 1px solid #DDDAE3">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px"><span style="font-weight: 600">{{ k.nome }}</span><span>{{ k.parcela }} por mês</span></div>
+<div role="img" aria-label="{{ k.alt }}" style="display: flex; gap: 3px; margin: 9px 0 7px"><sc-for list="{{ k.blocos }}" as="b"><span style="flex: 1 1 0; max-width: 46px; height: 22px; border-radius: 2px; background: {{ b.bg }}; box-shadow: inset 0 0 0 1.5px {{ b.linha }}"></span></sc-for></div>
+<div style="color: #635D70; font-size: 15px">{{ k.texto }}</div>
+</div>
+</sc-for>
+<sc-if value="{{ semCarne }}"><p>Nenhuma compra parcelada neste mês.</p></sc-if>
+</div>
+<div style="flex: 5 1 320px; min-width: 0">
+<h2 style="margin: 0 0 4px; font-size: 23px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.01em">Parcelas que ainda vêm</h2>
+<p style="margin: 0 0 18px; color: #635D70; font-size: 15px">Quanto dos próximos meses já está comprometido.</p>
+<div style="display: flex; align-items: flex-end; height: 260px">
+<sc-for list="{{ futuros }}" as="p"><div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center"><span style="font-size: 13px; font-weight: 600">{{ p.v }}</span><span style="width: 62%; max-width: 44px; height: {{ p.h }}; background: #7650BE; border-radius: 4px 4px 0 0"></span><span style="width: 100%; border-top: 1px solid #221C2E; text-align: center; padding-top: 6px; font-size: 14px; color: #4B4557">{{ p.mes }}</span></div></sc-for>
+</div>
+</div>
+</section>
+
+<section style="padding-top: 48px">
+<h2 style="margin: 0 0 18px; font-size: 23px; font-weight: 600; font-stretch: 108%; letter-spacing: -0.01em">Como você pagou</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px 48px">
+<sc-for list="{{ formasMes }}" as="p">
+<div style="display: flex; align-items: center; gap: 14px"><span aria-hidden="true" style="flex: none; width: 48px; height: 31px; border-radius: 4px; background: {{ p.arte }}; background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(34,28,46,.22)"></span><div style="flex: 1; min-width: 0"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">{{ p.nome }}</span><span style="font-weight: 600">{{ p.valor }}</span></div><div style="height: 8px; margin-top: 5px; border-radius: 2px; background: #D3D0DA"><div style="height: 8px; width: {{ p.w }}; border-radius: 2px 4px 4px 2px; background: #5B34A3"></div></div></div></div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ eLanc }}">
+<section style="padding-top: 14px">
+<h1 style="margin: 0 0 24px; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.1; font-weight: 600; font-stretch: 114%; letter-spacing: -0.02em">Lançamentos</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 20px">
+<label style="flex: 5 1 220px; font-size: 15px; font-weight: 500">Buscar<input class="campo" type="search" value="{{ busca }}" onChange="{{ setBusca }}" style="margin-top: 4px; font-weight: 400"></label>
+<label style="flex: 1 1 170px; font-size: 15px; font-weight: 500">Categoria<select class="campo" value="{{ filtroCat }}" onChange="{{ setFiltroCat }}" style="margin-top: 4px; font-weight: 400"><option value="">Todas</option><sc-for list="{{ todasCats }}" as="o"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
+</div>
+<div role="group" aria-label="Filtrar por tipo" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px">
+<sc-for list="{{ filtros }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height: 44px; padding: 0 16px; border: 1px solid {{ o.bd }}; border-radius: 4px; background: {{ o.bg }}; color: {{ o.fg }}; font-weight: 500">{{ o.nome }}</button></sc-for>
+</div>
+<div style="background: #FBFBFC; border-radius: 6px; padding: 6px clamp(4px, 1.4vw, 18px); overflow-x: auto">
+<table class="t tl" style="width: 100%">
+<thead><tr><th scope="col" style="width: 7%">Dia</th><th scope="col" style="width: 27%">Descrição</th><th scope="col" class="opc" style="width: 16%">Categoria</th><th scope="col" class="opc" style="width: 16%">Tipo</th><th scope="col" class="opc" style="width: 13%">Pagamento</th><th scope="col" style="width: 14%; text-align: right">Valor</th><th scope="col" style="width: 7%"><br></th></tr></thead>
+<tbody><sc-for list="{{ linhas }}" as="l"><tr><td style="color: #635D70">{{ l.dia }}</td><th scope="row" style="font-weight: 600">{{ l.nome }}<span class="sub" style="font-weight: 400; font-size: 14px; color: #635D70">{{ l.cat }}, {{ l.tipoMin }}, {{ l.pag }}</span></th><td class="opc">{{ l.cat }}</td><td class="opc">{{ l.tipo }}</td><td class="opc">{{ l.pag }}</td><td style="text-align: right; white-space: nowrap; font-weight: 600; color: {{ l.cor }}">{{ l.valor }}</td><td style="text-align: right"><button type="button" class="linha" aria-label="{{ l.editarAlt }}" onClick="{{ l.editar }}" style="width: 44px; height: 44px; margin: -9px 0; border: 0; border-radius: 4px; background: transparent; color: #5B34A3"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" style="vertical-align: middle"><path d="M3 15v-3l8.5-8.500 3 3L6 15H3Z"></path></svg></button></td></tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ nLinhas }}</th><td>Resultado da lista</td><td class="opc"><br></td><td class="opc"><br></td><td class="opc"><br></td><td style="text-align: right; white-space: nowrap">{{ totalLinhas }}</td><td><br></td></tr></tfoot>
+</table>
+<sc-if value="{{ semLinhas }}"><div style="padding: 22px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px"><span>Nenhum lançamento com esses filtros.</span><button type="button" onClick="{{ limparFiltros }}" style="height: 44px; padding: 0 16px; border: 1px solid #5B34A3; border-radius: 4px; background: transparent; color: #5B34A3; font-weight: 600">Limpar filtros</button></div></sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ eInv }}">
+<section style="padding-top: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px">
+<div><h1 style="margin: 0; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.1; font-weight: 600; font-stretch: 114%; letter-spacing: -0.02em">{{ invTitulo }}</h1><p style="margin: 10px 0 0; font-size: 18px; color: #4B4557">{{ invResumo }}</p></div>
+<button type="button" onClick="{{ novaCaixa }}" style="height: 48px; padding: 0 20px; border: 0; border-radius: 4px; background: #5B34A3; color: #fff; font-weight: 600">Criar caixinha</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ caixas }}" as="c">
+<button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.abrir }}" style="padding: 18px 20px; border: 0; border-radius: 6px; background: {{ c.bg }}; color: {{ c.fg }}; text-align: left"><span style="display: flex; justify-content: space-between; gap: 12px; font-weight: 600"><span>{{ c.nome }}</span><span>{{ c.total }}</span></span><span style="display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 15px"><span aria-hidden="true" style="width: 11px; height: 11px; border-radius: 50%; background: {{ c.ponto }}; box-shadow: inset 0 0 0 2px #C29A2B"></span>{{ c.status }}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{ temCaixa }}">
+<div style="flex: 3 1 560px; min-width: 0; background: #FBFBFC; border-radius: 6px; padding: 28px clamp(14px, 2.2vw, 30px)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px"><h2 style="margin: 0; font-size: 25px; font-weight: 600; font-stretch: 108%">{{ cx.nome }}</h2><div style="font-size: 25px; font-weight: 600; color: #73540A">{{ cx.total }}</div></div>
+<div style="margin: 0 0 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; color: #635D70"><span>{{ cx.texto }}</span><button type="button" class="linha" onClick="{{ editarCaixa }}" style="height: 44px; margin: 0 -10px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: #5B34A3; font-weight: 600">Editar caixinha</button></div>
+<div role="img" aria-label="Total acumulado mês a mês" style="display: flex; gap: 6px; align-items: flex-end; height: 120px; border-bottom: 1px solid #221C2E"><sc-for list="{{ cx.barras }}" as="b"><div style="flex: 1 1 0; max-width: 72px; display: flex; flex-direction: column; align-items: center"><span style="font-size: 13px; font-weight: 600">{{ b.v }}</span><span style="width: 100%; height: {{ b.h }}; background: #C29A2B; border-radius: 4px 4px 0 0"></span></div></sc-for></div>
+<div aria-hidden="true" style="display: flex; gap: 6px; margin-bottom: 20px; font-size: 14px; color: #4B4557"><sc-for list="{{ cx.barras }}" as="b"><span style="flex: 1 1 0; max-width: 72px; padding-top: 5px; text-align: center">{{ b.mes }}</span></sc-for></div>
+<div style="overflow-x: auto">
+<table class="t td" style="width: 100%">
+<thead><tr><th scope="col" style="width: 28%">Mês</th><th scope="col" style="width: 22%; text-align: right">Planejado</th><th scope="col" style="width: 28%">Depósito</th><th scope="col" style="width: 22%"><br></th></tr></thead>
+<tbody><sc-for list="{{ cx.meses }}" as="l"><tr><th scope="row" style="font-weight: {{ l.peso }}">{{ l.nome }}</th><td style="text-align: right; font-weight: 600">{{ l.valor }}</td><td><button type="button" aria-pressed="{{ l.feito }}" onClick="{{ l.marcar }}" style="height: 44px; margin: -6px 0; padding: 0 12px; border: 1px solid {{ l.bd }}; border-radius: 4px; background: {{ l.bg }}; color: {{ l.fg }}; font-weight: 500; display: flex; align-items: center; gap: 8px; white-space: nowrap"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ l.icone }}"></path></svg><span class="rot">{{ l.status }}</span></button></td><td style="text-align: right"><button type="button" class="linha" aria-label="{{ l.mudarAlt }}" onClick="{{ l.mudar }}" style="height: 44px; margin: -6px 0; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: #5B34A3; font-weight: 600; white-space: nowrap">Mudar<span class="rot">&nbsp;valor</span></button></td></tr></sc-for></tbody>
+</table>
+</div>
+</div>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ eCart }}">
+<section style="padding-top: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px">
+<div><h1 style="margin: 0; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.1; font-weight: 600; font-stretch: 114%; letter-spacing: -0.02em">{{ cartTitulo }}</h1><p style="margin: 10px 0 0; font-size: 18px; color: #4B4557; max-width: 62ch">Os cartões servem só para lembrar onde cada compra foi feita. Nada aqui se conecta ao banco.</p></div>
+<button type="button" onClick="{{ novoCartao }}" style="height: 48px; padding: 0 20px; border: 0; border-radius: 4px; background: #5B34A3; color: #fff; font-weight: 600">Adicionar cartão</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 40px 32px">
+<sc-for list="{{ cartoes }}" as="c">
+<article>
+<div style="aspect-ratio: 1.586; border-radius: 14px; padding: 22px 24px; background: {{ c.arte }}; background-size: cover; background-position: center; color: #fff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16)">
+<sc-if value="{{ c.semImagem }}">
+<span style="font-size: 23px; font-weight: 600; font-stretch: 120%">{{ c.nome }}</span>
+<svg aria-hidden="true" width="48" height="36" viewBox="0 0 48 36" fill="none" stroke="#6E5210" stroke-width="1.3"><rect x=".7" y=".7" width="46.600" height="34.600" rx="6" fill="#DDB544"></rect><path d="M1 12h15v12H1M47 12H32v12h15M16 12c0-5 3-6 3-11M32 12c0-5-3-6-3-11M16 24c0 5 3 6 3 11M32 24c0 5-3 6-3 11"></path></svg>
+</sc-if>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; font-weight: 600; font-size: 18px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">{{ c.nome }}</h2><span>{{ c.fatura }}</span></div>
+<sc-for list="{{ c.compras }}" as="p"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #CFCCD6; font-size: 15px"><span>{{ p.nome }} <span style="color: #5C5668">{{ p.det }}</span></span><span>{{ p.valor }}</span></div></sc-for>
+<sc-if value="{{ c.vazio }}"><p style="margin: 8px 0; color: #5C5668; font-size: 15px">Nenhuma compra neste mês.</p></sc-if>
+<button type="button" class="plano" onClick="{{ c.editar }}" style="height: 44px; margin: 8px 0 0 -12px; padding: 0 12px; border: 0; border-radius: 4px; background: transparent; color: #4E2A92; font-weight: 600">Editar nome, cor ou imagem</button>
+</article>
+</sc-for>
+</div>
+</section>
+</sc-if>
+</main>
+
+<sc-if value="{{ menuAberto }}"><button type="button" aria-label="Fechar menu" tabindex="-1" onClick="{{ fecharMenu }}" style="position: fixed; inset: 0; z-index: 29; border: 0; background: rgba(34,20,62,.28); cursor: default"></button></sc-if>
+<div inert="{{ inerte }}" style="position: fixed; left: 0; right: 0; bottom: 18px; z-index: 30; padding: 0 10px; display: flex; justify-content: center; pointer-events: none">
+<nav aria-label="Telas" class="dock" style="pointer-events: auto; display: flex; align-items: center; background: #2A1452; border: 1px solid #55389A; box-shadow: 0 16px 44px rgba(42,20,82,.38)">
+<sc-for list="{{ dockA }}" as="a">
+<button type="button" class="dk" onClick="{{ a.ir }}" aria-current="{{ a.atual }}" style="background: {{ a.bg }}; color: {{ a.cor }}"><span class="ic" style="background: {{ a.tom }}; color: {{ a.traco }}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.d }}"></path></svg></span>{{ a.nome }}</button>
+</sc-for>
+<div class="dkm" style="position: relative">
+<button type="button" class="dk" aria-expanded="{{ menuAberto }}" aria-label="Adicionar renda ou despesa" onClick="{{ alternarMenu }}" style="width: 100%; background: transparent; color: #F0D88F"><span class="ic" style="background: linear-gradient(145deg, #F0D27A, #D0A02E); color: #2A1452"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="transform: rotate({{ giro }}); transition: transform .18s"><path d="M12 4.500v15M4.500 12h15"></path></svg></span>Adicionar</button>
+<sc-if value="{{ menuAberto }}">
+<div style="position: absolute; left: 50%; bottom: calc(100% + 20px); transform: translateX(-50%); width: 300px; padding: 6px; border-radius: 14px; background: #fff; color: #221C2E; box-shadow: 0 14px 40px rgba(42,20,82,.32); display: flex; flex-direction: column">
+<button type="button" class="linha" onClick="{{ novaRenda }}" style="padding: 12px 14px; border: 0; border-radius: 9px; background: transparent; text-align: left"><span style="display: block; font-weight: 600">Nova renda</span><span style="display: block; color: #635D70; font-size: 14px">Salário, pix recebido, freela</span></button>
+<button type="button" class="linha" onClick="{{ novaDespesa }}" style="padding: 12px 14px; border: 0; border-radius: 9px; background: transparent; text-align: left"><span style="display: block; font-weight: 600">Nova despesa</span><span style="display: block; color: #635D70; font-size: 14px">Assinatura, compra à vista ou parcelada</span></button>
+</div>
+</sc-if>
+</div>
+<sc-for list="{{ dockB }}" as="a">
+<button type="button" class="dk" onClick="{{ a.ir }}" aria-current="{{ a.atual }}" style="background: {{ a.bg }}; color: {{ a.cor }}"><span class="ic" style="background: {{ a.tom }}; color: {{ a.traco }}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.d }}"></path></svg></span>{{ a.nome }}</button>
+</sc-for>
+</nav>
+</div>
+
+
+<sc-if value="{{ dialogo }}">
+<div onKeyDown="{{ tecla }}" style="position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: rgba(34,20,62,.58); padding: clamp(12px, 5vh, 64px) 12px">
+<div role="dialog" aria-modal="true" aria-label="{{ dTitulo }}" style="max-width: 560px; margin: 0 auto; background: #FBFBFC; border-radius: 8px; padding: clamp(18px, 4vw, 32px); display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 25px; font-weight: 600; font-stretch: 110%; letter-spacing: -0.01em">{{ dTitulo }}</h2><button type="button" class="linha" aria-label="Fechar" onClick="{{ fechar }}" style="width: 44px; height: 44px; margin: -6px -10px -6px 0; border: 0; border-radius: 4px; background: transparent"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align: middle"><path d="m4 4 10 10M14 4 4 14"></path></svg></button></div>
+
+<sc-if value="{{ pedeNome }}"><label style="font-size: 15px; font-weight: 500">{{ rotNome }}<input class="campo" ref="{{ foco }}" value="{{ f.nome }}" onChange="{{ set.nome }}" style="margin-top: 4px; font-weight: 400"></label></sc-if>
+
+<sc-if value="{{ eItem }}">
+<div role="group" aria-label="Frequência" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ opTipo }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="padding: 11px 14px; border: 1px solid {{ o.bd }}; border-radius: 4px; background: {{ o.bg }}; color: {{ o.fg }}; text-align: left"><span style="display: block; font-weight: 600">{{ o.nome }}</span><span style="display: block; font-size: 14px">{{ o.dica }}</span></button></sc-for></div>
+</sc-if>
+
+<sc-if value="{{ pedeValor }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<label style="flex: 1 1 180px; font-size: 15px; font-weight: 500">{{ rotValor }}<input class="campo" inputmode="decimal" placeholder="0,00" value="{{ f.valor }}" onChange="{{ set.valor }}" style="margin-top: 4px; font-weight: 600; font-size: 18px"></label>
+<sc-if value="{{ eItem }}"><label style="flex: 1 1 180px; font-size: 15px; font-weight: 500">{{ rotData }}<input class="campo" type="date" value="{{ f.data }}" onChange="{{ set.data }}" style="margin-top: 4px; font-weight: 400"></label></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ pedeParcela }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
+<div role="group" aria-label="Forma da compra" style="flex: 2 1 240px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ opModo }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height: 48px; border: 1px solid {{ o.bd }}; border-radius: 4px; background: {{ o.bg }}; color: {{ o.fg }}; font-weight: 600">{{ o.nome }}</button></sc-for></div>
+<sc-if value="{{ parcelada }}"><label style="flex: 1 1 130px; font-size: 15px; font-weight: 500">Quantos meses<input class="campo" type="number" min="2" max="72" value="{{ f.parc }}" onChange="{{ set.parc }}" style="margin-top: 4px; font-weight: 400"></label></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ eItem }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<label style="flex: 1 1 180px; font-size: 15px; font-weight: 500">Categoria<select class="campo" value="{{ f.cat }}" onChange="{{ set.cat }}" style="margin-top: 4px; font-weight: 400"><sc-for list="{{ catsForm }}" as="o"><option value="{{ o }}">{{ o }}</option></sc-for><option value="__nova">Criar outra categoria</option></select></label>
+<sc-if value="{{ catNova }}"><label style="flex: 1 1 180px; font-size: 15px; font-weight: 500">Nome da categoria<input class="campo" value="{{ f.novaCat }}" onChange="{{ set.novaCat }}" style="margin-top: 4px; font-weight: 400"></label></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ eDespesa }}">
+<div><div id="cg-pago" style="font-size: 15px; font-weight: 500; margin-bottom: 6px">Pago com</div>
+<div role="group" aria-labelledby="cg-pago" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr)); gap: 8px"><sc-for list="{{ opForma }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="height: 48px; padding: 0 10px; border: 1px solid {{ o.bd }}; border-radius: 4px; background: {{ o.bg }}; color: {{ o.fg }}; font-weight: 500; display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: none; width: 34px; height: 22px; border-radius: 3px; background: {{ o.arte }}; background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(34,28,46,.18)"></span>{{ o.nome }}</button></sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ eValor }}">
+<div role="group" aria-label="Por quanto tempo" style="display: grid; gap: 8px"><sc-for list="{{ opEscopo }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="padding: 11px 14px; border: 1px solid {{ o.bd }}; border-radius: 4px; background: {{ o.bg }}; color: {{ o.fg }}; text-align: left"><span style="display: block; font-weight: 600">{{ o.nome }}</span><span style="display: block; font-size: 14px">{{ o.dica }}</span></button></sc-for></div>
+<sc-if value="{{ algunsMeses }}"><label style="font-size: 15px; font-weight: 500">Quantos meses<input class="campo" type="number" min="2" max="60" value="{{ f.n }}" onChange="{{ set.n }}" style="margin-top: 4px; font-weight: 400"></label></sc-if>
+</sc-if>
+
+<sc-if value="{{ eCartao }}">
+<div style="width: 220px; max-width: 100%; aspect-ratio: 1.586; border-radius: 11px; padding: 16px; background: {{ previa }}; background-size: cover; background-position: center; color: #fff; font-weight: 600; font-stretch: 120%">{{ previaNome }}</div>
+<div role="group" aria-label="Cor do cartão" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ opCor }}" as="o"><button type="button" aria-label="{{ o.nome }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="width: 44px; height: 44px; border: 3px solid #FBFBFC; border-radius: 50%; background: {{ o.cor }}; box-shadow: 0 0 0 2px {{ o.anel }}"></button></sc-for></div>
+<label style="font-size: 15px; font-weight: 500">Imagem do cartão original<input type="file" accept="image/*" onChange="{{ lerImagem }}" style="display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px dashed #8C8698; border-radius: 4px; font-weight: 400"></label>
+<sc-if value="{{ temImagem }}"><button type="button" onClick="{{ tirarImagem }}" style="align-self: flex-start; height: 44px; padding: 0 14px; border: 1px solid #8C8698; border-radius: 4px; background: transparent; font-weight: 500">Voltar para a cor</button></sc-if>
+</sc-if>
+
+<sc-if value="{{ dica }}"><p style="margin: 0; padding: 12px 14px; border-radius: 4px; background: #ECE8F5; color: #3A1D6E; font-size: 15px">{{ dica }}</p></sc-if>
+<sc-if value="{{ erro }}"><p role="alert" style="margin: 0; color: #8A2239; font-weight: 600; font-size: 15px">{{ erro }}</p></sc-if>
+
+<sc-if value="{{ eBackup }}">
+<p style="margin: 0">Seus lançamentos ficam só neste navegador. Se você limpar os dados dele ou trocar de aparelho, só o arquivo de backup traz tudo de volta.</p>
+<button type="button" onClick="{{ baixar }}" style="height: 50px; border: 0; border-radius: 4px; background: #5B34A3; color: #fff; font-weight: 600">Baixar backup</button>
+<label style="font-size: 15px; font-weight: 500">Restaurar de um arquivo<input type="file" accept=".json,application/json" onChange="{{ restaurar }}" style="display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px dashed #8C8698; border-radius: 4px; font-weight: 400"></label>
+</sc-if>
+
+<sc-if value="{{ temSalvar }}"><div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ salvar }}" style="flex: 1 1 200px; height: 50px; border: 0; border-radius: 4px; background: #5B34A3; color: #fff; font-weight: 600">{{ dAcao }}</button>
+<sc-for list="{{ perigos }}" as="o"><button type="button" onClick="{{ o.pick }}" style="flex: 1 1 200px; min-height: 50px; padding: 6px 14px; border: 1px solid #A3324B; border-radius: 4px; background: transparent; color: #8A2239; font-weight: 600">{{ o.nome }}</button></sc-for>
+</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<div role="status" style="position: fixed; left: 50%; bottom: 142px; z-index: 50; transform: translateX(-50%)"><sc-if value="{{ aviso }}"><div style="padding: 13px 20px; border-radius: 4px; background: #221C2E; color: #fff; font-weight: 500; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px)"><span>{{ aviso }}</span><sc-if value="{{ podeDesfazer }}"><button type="button" onClick="{{ desfazer }}" style="height: 44px; margin: -10px -10px -10px 0; padding: 0 10px; border: 0; background: transparent; color: #F0D27A; font-weight: 600">Desfazer</button></sc-if></div></sc-if></div>
+</div>
+</script>
+
+<script>
+'use strict';
+const TELAS = ['painel', 'lancamentos', 'investimentos', 'cartoes'];
+/* ---------- Motor de telas ----------
+   Lê o modelo HTML do <script id="modelo"> e atualiza só o que mudou na página.
+   {{ caminho }} busca o valor devolvido por valores(); sc-if mostra ou esconde; sc-for repete. */
+const VAZIAS = new Set(['input', 'br', 'img', 'path', 'rect']);
+function lerModelo(texto) {
+  const raiz = { c: [] }, pilha = [raiz];
+  const re = /<(\/)?([a-z][\w-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*>|([^<]+)/gi;
+  let m, id = 0;
+  while ((m = re.exec(texto))) {
+    const topo = pilha[pilha.length - 1];
+    if (m[4] !== undefined) { if (/\S/.test(m[4]) || !m[4].includes('\n')) topo.c.push({ id: ++id, texto: m[4].replace(/&nbsp;/g, '\u00a0') }); continue; }
+    if (m[1]) { if (!VAZIAS.has(m[2])) pilha.pop(); continue; }
+    const no = { id: ++id, t: m[2], a: [...m[3].matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map((x) => [x[1], x[2] === undefined ? '' : x[2]]), c: [] };
+    topo.c.push(no);
+    if (!VAZIAS.has(m[2])) pilha.push(no);
+  }
+  return raiz;
+}
+const buscar = (p, s) => p.trim().split('.').reduce((o, k) => (o === null || o === undefined ? undefined : o[k]), s);
+const avaliar = (v, s) => {
+  const inteiro = v.match(/^\{\{([^}]*)\}\}$/);
+  if (inteiro) return buscar(inteiro[1], s);
+  return v.replace(/\{\{([^}]*)\}\}/g, (_, p) => { const x = buscar(p, s); return x === undefined || x === null ? '' : x; });
+};
+function expandir(nos, s, ch, saida) {
+  for (const n of nos) {
+    const chave = n.id + ch;
+    if (n.texto !== undefined) { saida.push({ chave, texto: String(avaliar(n.texto, s) ?? '') }); continue; }
+    if (n.t === 'sc-if') { if (avaliar(n.a.find((x) => x[0] === 'value')[1], s)) expandir(n.c, s, ch, saida); continue; }
+    if (n.t === 'sc-for') {
+      const nome = n.a.find((x) => x[0] === 'as')[1];
+      (avaliar(n.a.find((x) => x[0] === 'list')[1], s) || []).forEach((item, i) => expandir(n.c, { ...s, [nome]: item }, ch + '.' + i, saida));
+      continue;
+    }
+    const a = {};
+    n.a.forEach(([k, v]) => { a[k] = avaliar(v, s); });
+    saida.push({ chave, t: n.t, a, f: expandir(n.c, s, ch, []) });
+  }
+  return saida;
+}
+const depois = [];
+function atributos(el, a) {
+  const antes = el._a || {};
+  for (const k of new Set([...Object.keys(antes), ...Object.keys(a)])) {
+    let v = a[k];
+    if (/^on[A-Z]/.test(k)) {
+      let ev = k.slice(2).toLowerCase();
+      if (ev === 'change' && el.tagName === 'INPUT' && a.type !== 'file') ev = 'input';
+      if (!antes[k]) el.addEventListener(ev, (e) => el._a[k](e));
+      continue;
+    }
+    if (k === 'ref') { if (!antes.ref) depois.push(() => v(el)); continue; }
+    if (k === 'value' && el.tagName !== 'OPTION') { depois.unshift(() => { if (el.value !== String(v ?? '')) el.value = v ?? ''; }); continue; }
+    if (k.startsWith('aria-') && typeof v === 'boolean') v = String(v);
+    if (v === antes[k]) continue;
+    if (v === undefined || v === null || v === false) el.removeAttribute(k); else el.setAttribute(k, v === true ? '' : v);
+  }
+  el._a = a;
+}
+function encaixar(pai, novos, svg) {
+  const velhos = new Map(), manter = new Set(novos.map((n) => n.chave));
+  [...pai.childNodes].forEach((d) => { if (manter.has(d._k)) velhos.set(d._k, d); else d.remove(); });
+  let cursor = pai.firstChild;
+  for (const n of novos) {
+    let d = velhos.get(n.chave);
+    const dentroSvg = svg || n.t === 'svg';
+    if (!d) {
+      d = n.t === undefined ? document.createTextNode('') : dentroSvg ? document.createElementNS('http://www.w3.org/2000/svg', n.t) : document.createElement(n.t);
+      d._k = n.chave;
+      pai.insertBefore(d, cursor);
+    } else cursor = d.nextSibling;
+    if (n.t === undefined) { if (d.data !== n.texto) d.data = n.texto; continue; }
+    atributos(d, n.a);
+    encaixar(d, n.f, dentroSvg);
+  }
+}
+
+/* ---------- Dados salvos no navegador ---------- */
+const CHAVE = 'controle-de-gastos';
+const COR = /^#[0-9a-f]{6}$/i, IMAGEM = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, DATA = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const vazio = () => ({ itens: [], cartoes: [], caixas: [] });
+const novoId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+/* Confere cada registro, porque um arquivo de backup pode ter sido editado ou estar incompleto. */
+function conferir(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.itens) || !Array.isArray(d.cartoes) || !Array.isArray(d.caixas)) throw new Error('formato');
+  const txt = (v) => { if (typeof v !== 'string' || !v.trim()) throw new Error('texto'); return v; };
+  const din = (v) => { if (typeof v !== 'number' || !(v > 0) || !isFinite(v)) throw new Error('valor'); return v; };
+  const mes = (v) => { if (!Number.isInteger(v) || v < 24000 || v > 25300) throw new Error('mês'); return v; };
+  const talvez = (v) => (v === null || v === undefined ? null : mes(v));
+  return {
+    itens: d.itens.map((i) => {
+      if (!['renda', 'despesa'].includes(i.kind) || !['fixa', 'momento'].includes(i.tipo) || !DATA.test(i.data) || !Number.isInteger(i.parcelas) || i.parcelas < 1 || i.parcelas > 120) throw new Error('lançamento');
+      return { id: txt(i.id), kind: i.kind, tipo: i.tipo, nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat), data: i.data, forma: txt(i.forma), parcelas: i.parcelas, fim: talvez(i.fim) };
+    }),
+    cartoes: d.cartoes.map((c) => { if (!COR.test(c.cor) || (c.img && !IMAGEM.test(c.img))) throw new Error('cartão'); return { id: txt(c.id), nome: txt(c.nome), cor: c.cor, img: c.img || '' }; }),
+    caixas: d.caixas.map((c) => {
+      const feitos = {};
+      Object.keys(c.feitos || {}).forEach((m) => { if (c.feitos[m] === true) feitos[mes(+m)] = true; });
+      return { id: txt(c.id), nome: txt(c.nome), valor: din(c.valor), inicio: mes(c.inicio), feitos, ajustes: (c.ajustes || []).map((a) => ({ de: mes(a.de), ate: talvez(a.ate), valor: din(a.valor) })) };
+    })
+  };
+}
+let avisoInicial = '';
+function carregar() {
+  let bruto = null;
+  try {
+    bruto = localStorage.getItem(CHAVE);
+    return bruto ? conferir(JSON.parse(bruto)) : vazio();
+  } catch (e) {
+    try { if (bruto) localStorage.setItem(CHAVE + '-com-problema', bruto); } catch (x) { /* sem espaço para a cópia */ }
+    avisoInicial = bruto ? 'Não consegui ler os dados salvos. Restaure um backup.' : 'Este navegador está bloqueando o salvamento.';
+    return vazio();
+  }
+}
+/* Reduz a imagem do cartão para caber com folga no espaço do navegador. */
+async function reduzirImagem(arquivo) {
+  const b = await createImageBitmap(arquivo), w = Math.min(640, b.width), h = Math.round(w / 1.586), c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const e = Math.max(w / b.width, h / b.height);
+  c.getContext('2d').drawImage(b, (w - b.width * e) / 2, (h - b.height * e) / 2, b.width * e, b.height * e);
+  const webp = c.toDataURL('image/webp', 0.86);
+  return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/jpeg', 0.86);
+}
+
+/* ---------- Aplicativo ---------- */
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mk = (d) => { const p = d.split('-'); return +p[0] * 12 + +p[1] - 1; };
+const nomeMes = (m) => MES[m % 12];
+const curto = (m) => MES[m % 12].slice(0, 3);
+const ano = (m) => Math.floor(m / 12);
+const hoje = () => { const d = new Date(); return iso(d.getFullYear() * 12 + d.getMonth(), d.getDate()); };
+const maiusc = (t) => t[0].toUpperCase() + t.slice(1);
+const diasNo = (m) => new Date(ano(m), m % 12 + 1, 0).getDate();
+const iso = (m, d) => ano(m) + '-' + String(m % 12 + 1).padStart(2, '0') + '-' + String(Math.min(d, diasNo(m))).padStart(2, '0');
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const INT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const real = (v) => BRL.format(v);
+const soma = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const cent = (v) => Math.round(v * 100) / 100;
+const lerValor = (t) => { t = String(t).replace(/[^\d.,]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(t)) t = t.replace(/\./g, ''); return cent(parseFloat(t) || 0); };
+const escreve = (v) => v.toFixed(2).replace('.', ',');
+const CATS = ['Mercado','Moradia','Contas','Video game','Assinaturas','Restaurante','Transporte','Saúde','Presentes','Lazer','Compras'];
+const CATS_R = ['Salário','Presente','Freela','Outros'];
+const CORES = [['Roxo','#6B2FA0'],['Laranja','#C2560C'],['Grafite','#33313A'],['Azul-marinho','#1C3D7A'],['Vermelho','#B3202E'],['Verde','#1E6B4A'],['Amarelo-escuro','#8A6A08'],['Cinza','#6A6773']];
+const FORMAS = [{ id: 'pix', nome: 'Pix', arte: '#8C8698' }, { id: 'debito', nome: 'Débito', arte: '#B9B5C3' }, { id: 'dinheiro', nome: 'Dinheiro', arte: '#D3D0DA' }];
+class App {
+  state = { ...carregar(), mes: mk(hoje()), tela: TELAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'painel', f: null, menu: false, filtro: 'tudo', cat: '', busca: '', cx: '', dia: null, aviso: avisoInicial, erro: '', volta: null };
+  setState(x) {
+    const antes = this.state, s = { ...antes, ...x };
+    this.state = s;
+    if (s.itens !== antes.itens || s.cartoes !== antes.cartoes || s.caixas !== antes.caixas) {
+      try { localStorage.setItem(CHAVE, JSON.stringify({ itens: s.itens, cartoes: s.cartoes, caixas: s.caixas })); }
+      catch (e) { s.aviso = 'Não consegui salvar neste navegador. Baixe um backup agora.'; clearTimeout(this.t); }
+    }
+    if (antes.f && !s.f && this.voltarFoco) { const el = this.voltarFoco; this.voltarFoco = null; depois.push(() => { if (el.isConnected) el.focus(); }); }
+    this.desenhar();
+  }
+  desenhar() {
+    encaixar(document.getElementById('app'), expandir(MODELO.c, this.valores(), '', []), false);
+    document.documentElement.style.overflow = this.state.f ? 'hidden' : '';
+    depois.splice(0).forEach((f) => f());
+  }
+  foco = (el) => { if (el && this.querFoco) { this.querFoco = false; el.focus(); } };
+  form() { return this.state.f; }
+  abrir(f) { this.querFoco = true; this.voltarFoco = document.activeElement; this.setState({ f, menu: false, erro: '' }); }
+  avisa(aviso, extra, reversivel) {
+    const { itens, cartoes, caixas } = this.state;
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ aviso: '', volta: null }), reversivel ? 8000 : 3000);
+    this.setState({ f: null, erro: '', aviso, volta: reversivel ? { itens, cartoes, caixas } : null, ...extra });
+  }
+  baixar = () => {
+    const { itens, cartoes, caixas } = this.state, a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: CHAVE, versao: 1, criadoEm: new Date().toISOString(), itens, cartoes, caixas }, null, 1)], { type: 'application/json' }));
+    a.download = 'gastos-backup-' + hoje() + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    this.avisa('Backup baixado');
+  };
+  restaurar = async (e) => {
+    const arq = e.target.files && e.target.files[0];
+    if (!arq) return;
+    try { const d = conferir(JSON.parse(await arq.text())); this.avisa('Backup restaurado', { ...d, cx: '' }, true); }
+    catch (x) { this.setState({ erro: 'Este arquivo não é um backup válido. Nada foi alterado.' }); }
+  };
+  muda(x) { this.setState({ f: { ...this.form(), ...x }, erro: '' }); }
+  ocorr(m) {
+    const r = [];
+    this.state.itens.forEach((i) => {
+      const ini = mk(i.data), k = m - ini, dia = Math.min(+i.data.slice(8), diasNo(m));
+      if (k < 0) return;
+      if (i.tipo === 'fixa') { if (i.fim === null || m <= i.fim) r.push({ i, dia, valor: i.valor, g: 'fixa', k }); return; }
+      if (k >= i.parcelas) return;
+      const p = Math.floor(i.valor * 100 / i.parcelas + 1e-6) / 100;
+      r.push({ i, dia, k, g: i.parcelas > 1 ? 'parcela' : 'momento', valor: k === i.parcelas - 1 ? cent(i.valor - p * (i.parcelas - 1)) : p });
+    });
+    return r;
+  }
+  plano(c, m) { let v = c.valor; c.ajustes.forEach((a) => { if (m >= a.de && (a.ate === null || m <= a.ate)) v = a.valor; }); return v; }
+  totalCaixa(c, ate) { return soma(Object.keys(c.feitos).filter((m) => c.feitos[m] && +m <= ate), (m) => this.plano(c, +m)); }
+  tot(m) {
+    const o = this.ocorr(m), d = o.filter((x) => x.i.kind === 'despesa'), g = (n) => soma(d.filter((x) => x.g === n), (x) => x.valor);
+    const renda = soma(o.filter((x) => x.i.kind === 'renda'), (x) => x.valor), desp = soma(d, (x) => x.valor);
+    return { o, d, renda, desp, fixa: g('fixa'), parcela: g('parcela'), momento: g('momento'), guard: soma(this.state.caixas.filter((c) => c.feitos[m]), (c) => this.plano(c, m)), res: cent(renda - desp) };
+  }
+  porCat(d) { const r = {}; d.forEach((x) => { r[x.i.cat] = (r[x.i.cat] || 0) + x.valor; }); return r; }
+  salvar = () => {
+    if (this.form().k === 'backup') return;
+    const s = this.state, f = this.form(), v = lerValor(f.valor || ''), erro = (t) => this.setState({ erro: t });
+    if (f.k !== 'valor' && !f.nome.trim()) return erro('Escreva um nome para salvar.');
+    if (f.k !== 'cartao' && !(f.k === 'caixa' && f.id) && !v) return erro('Informe um valor maior que zero.');
+    if (f.k === 'cartao') {
+      const c = { id: f.id || novoId('c'), nome: f.nome.trim(), cor: f.cor, img: f.img };
+      return this.avisa(f.id ? 'Cartão atualizado' : 'Cartão adicionado', { cartoes: f.id ? s.cartoes.map((x) => x.id === f.id ? c : x) : [...s.cartoes, c] });
+    }
+    if (f.k === 'caixa' && f.id) return this.avisa('Caixinha atualizada', { caixas: s.caixas.map((c) => c.id === f.id ? { ...c, nome: f.nome.trim() } : c) });
+    if (f.k === 'caixa') { const id = novoId('b'); return this.avisa('Caixinha criada', { cx: id, caixas: [...s.caixas, { id, nome: f.nome.trim(), valor: v, inicio: s.mes, ajustes: [], feitos: {} }] }); }
+    if (f.k === 'valor') {
+      const n = parseInt(f.n, 10);
+      if (f.escopo === 'alguns' && !(n >= 2)) return erro('Informe pelo menos 2 meses.');
+      const a = { de: f.m, ate: f.escopo === 'um' ? f.m : f.escopo === 'alguns' ? f.m + n - 1 : null, valor: v };
+      return this.avisa('Valor atualizado', { caixas: s.caixas.map((c) => c.id === f.cx ? { ...c, ajustes: [...c.ajustes, a] } : c) });
+    }
+    if (!DATA.test(f.data)) return erro('Escolha uma data entre 2000 e 2099.');
+    const cat = f.cat === '__nova' ? f.novaCat.trim() : f.cat;
+    if (!cat) return erro('Dê um nome para a nova categoria.');
+    const parc = f.k === 'despesa' && f.tipo === 'momento' && f.modo === 'parc' ? parseInt(f.parc, 10) : 1;
+    if (!(parc >= 1) || (f.modo === 'parc' && f.tipo === 'momento' && f.k === 'despesa' && parc < 2)) return erro('Informe em quantos meses foi parcelado, a partir de 2.');
+    if (parc > 120) return erro('O limite é de 120 parcelas.');
+    const novo = { id: f.id || novoId('i'), kind: f.k, tipo: f.tipo, nome: f.nome.trim(), valor: v, cat, data: f.data, forma: f.forma, parcelas: parc, fim: null };
+    const velho = f.id && s.itens.find((x) => x.id === f.id);
+    let itens;
+    /* Mudar algo fixo não reescreve o passado: o antigo termina e o novo começa na data escolhida. */
+    const ini = velho && velho.tipo === 'fixa' ? Math.max(mk(f.data), mk(velho.data)) : 0;
+    if (ini > (velho ? mk(velho.data) : 0) && s.mes > mk(velho.data)) itens = [...s.itens.map((x) => x === velho ? { ...x, fim: ini - 1 } : x), { ...novo, id: novoId('i'), fim: f.tipo === 'fixa' && velho.fim !== null && velho.fim >= ini ? velho.fim : null }];
+    else if (velho) itens = s.itens.map((x) => x === velho ? { ...novo, fim: velho.tipo === f.tipo ? velho.fim : null } : x);
+    else itens = [...s.itens, novo];
+    this.avisa((f.k === 'renda' ? 'Renda' : 'Despesa') + (velho ? ' atualizada' : ' adicionada'), { itens, mes: velho ? s.mes : mk(f.data) });
+  };
+  editarItem(i) { const m = this.state.mes; this.abrir({ k: i.kind, id: i.id, nome: i.nome, valor: escreve(i.valor), cat: i.cat, novaCat: '', tipo: i.tipo, data: i.tipo === 'fixa' && m > mk(i.data) ? iso(m, +i.data.slice(8)) : i.data, modo: i.parcelas > 1 ? 'parc' : 'vista', parc: String(i.parcelas > 1 ? i.parcelas : 2), forma: i.forma }); }
+  op(on) { return { on, bg: on ? '#5B34A3' : '#FBFBFC', fg: on ? '#FFFFFF' : '#221C2E', bd: on ? '#5B34A3' : '#8C8698' }; }
+  valores() {
+    const s = this.state, m = s.mes, f = this.form(), T = this.tot(m), A = this.tot(m - 1);
+    const tela = s.tela, semDados = !s.itens.length && !s.caixas.length;
+    const vai = (t, x) => () => { this.setState({ tela: t, menu: false, ...x }); if (location.hash.slice(1) !== t) location.hash = t; scrollTo(0, 0); };
+    const arte = (c) => c.img ? 'center / cover url("' + c.img + '")' : c.cor;
+    const formas = [...FORMAS, ...s.cartoes.map((c) => ({ id: c.id, nome: c.nome, arte: arte(c) }))];
+    const nomeForma = (id) => (formas.find((x) => x.id === id) || { nome: 'Cartão removido' }).nome;
+    const primeiro = Math.min(m, ...s.itens.map((i) => mk(i.data)));
+    const janela = [5, 4, 3, 2, 1, 0].map((d) => m - d).filter((x) => x >= primeiro);
+    const N = maiusc(nomeMes(m));
+
+    // régua do mês
+    const livre = cent(T.renda - T.desp - T.guard), base = Math.max(T.renda, T.desp + T.guard) || 1, estourou = livre < 0;
+    const pc = (v) => (Math.max(0, v) / base * 100).toFixed(2) + '%';
+    const regua = [['Despesas fixas', T.fixa, '#3A1D6E'], ['Parcelas', T.parcela, '#7650BE'], ['Despesas de momento', T.momento, '#B49BE0'], ['Guardado', T.guard, '#C29A2B'], ['Livre', Math.max(0, livre), '#FBFBFC']]
+      .filter((r) => r[1] > 0 || r[0] === 'Livre').map(([nome, v, cor]) => ({ nome, cor, valor: real(v), w: v > 0 ? pc(v) : '0%', min: v > 0 ? '3px' : '0px', borda: nome === 'Livre' ? 'inset 0 0 0 1.5px #8C8698' : 'none' }));
+
+    // categorias
+    const pcat = this.porCat(T.d), acat = this.porCat(A.d), lista = Object.keys(pcat).sort((a, b) => pcat[b] - pcat[a]), mx = pcat[lista[0]] || 1;
+    const categorias = lista.map((c, i) => { const d = Math.round(pcat[c] - (acat[c] || 0)); return { nome: c, valor: real(pcat[c]), w: (pcat[c] / mx * 100).toFixed(1) + '%', cor: i ? '#7650BE' : '#3A1D6E', dif: !A.desp ? '' : d === 0 ? 'igual a ' + curto(m - 1) : 'R$ ' + INT.format(Math.abs(d)) + (d > 0 ? ' a mais' : ' a menos'), abrir: vai('lancamentos', { cat: c, filtro: 'tudo', busca: '' }) }; });
+
+    // saldo por mês
+    const res = janela.map((x) => ({ x, r: this.tot(x).res })), mp = Math.max(0, ...res.map((x) => x.r)), mn = Math.max(0, ...res.map((x) => -x.r)), esc = 380 / ((mp + mn) || 1);
+    const saldos = res.map(({ x, r }) => ({ mes: curto(x), alt: maiusc(nomeMes(x)) + ': ' + real(r), abrir: () => this.setState({ mes: x }), hPos: Math.max(0, r * esc) + 'px', hNeg: Math.max(0, -r * esc) + 'px', rotPos: r >= 0 ? INT.format(r) : '', rotNeg: r < 0 ? '\u2212' + INT.format(-r) : '', fundo: x === m ? '#ECE8F5' : 'transparent', peso: x === m ? 700 : 400 }));
+
+    // ritmo diário
+    const acum = (d, mm) => { const v = []; let t = 0; for (let k = 1; k <= diasNo(mm); k++) { t += soma(d.filter((x) => x.dia === k), (x) => x.valor); v.push(t); } return v; };
+    let ag = acum(T.d, m); const an = acum(A.d, m - 1);
+    if (m === mk(hoje())) ag = ag.slice(0, +hoje().slice(8));
+    const topo = Math.max(1000, Math.ceil(Math.max(T.desp, A.desp) / 1000) * 1000), px = (i) => (i / 30 * 600).toFixed(1), py = (v) => (228 - v / topo * 220).toFixed(1);
+    const linha = (v) => v.map((y, i) => (i ? 'L' : 'M') + px(i) + ' ' + py(y)).join(' ');
+    const dd = s.dia === null ? ag.length : Math.min(s.dia, 31), va = ag[Math.min(dd, ag.length) - 1] || 0, vb = an[Math.min(dd, an.length) - 1] || 0, dv = va - vb;
+    const ritmoTexto = 'Até o dia ' + Math.min(dd, ag.length) + ' você gastou ' + real(va) + (!A.desp ? '.' : ', ' + (Math.abs(dv) < 1 ? 'o mesmo que' : real(Math.abs(dv)) + (dv > 0 ? ' a mais que' : ' a menos que')) + ' no mesmo ponto de ' + nomeMes(m - 1) + '.');
+
+    // mapa de calor
+    const pm = janela.map((x) => this.porCat(this.tot(x).d)), tc = {}; pm.forEach((o) => Object.keys(o).forEach((c) => { tc[c] = (tc[c] || 0) + o[c]; }));
+    const mc = Math.max(1, ...pm.map((o) => Math.max(0, ...Object.values(o)))), TOM = ['#F1EEF7', '#D6CBEE', '#B49BE0', '#7650BE', '#3A1D6E'];
+    const calor = Object.keys(tc).sort((a, b) => tc[b] - tc[a]).map((c) => ({ nome: c, cels: pm.map((o) => { const v = o[c] || 0, n = Math.min(4, Math.floor(Math.sqrt(v / mc) * 5)); return v ? { v: INT.format(v), bg: TOM[n], cor: n > 2 ? '#FFFFFF' : '#221C2E' } : { v: '', bg: '#DEDCE4', cor: '#221C2E' }; }) }));
+
+    // parcelas
+    const carnes = T.d.filter((x) => x.g === 'parcela').sort((a, b) => b.valor - a.valor).map((x) => { const n = x.i.parcelas, pg = x.k + 1, fim = mk(x.i.data) + n - 1; return { nome: x.i.nome, parcela: real(x.valor), alt: pg + ' de ' + n + ' parcelas cobradas', blocos: Array.from({ length: n }, (_, j) => ({ bg: j < pg ? '#5B34A3' : 'transparent', linha: j < pg ? '#5B34A3' : '#A59FB2' })), texto: 'Parcela ' + pg + ' de ' + n + ' em ' + nomeForma(x.i.forma) + ', ' + (pg === n ? 'termina neste mês' : 'termina em ' + nomeMes(fim) + ' de ' + ano(fim)) }; });
+    const fut = [1, 2, 3, 4, 5, 6].map((d) => ({ x: m + d, v: soma(this.ocorr(m + d).filter((o) => o.g === 'parcela'), (o) => o.valor) })), mf = Math.max(1, ...fut.map((p) => p.v));
+    const pf = {}; T.d.forEach((x) => { pf[x.i.forma] = (pf[x.i.forma] || 0) + x.valor; }); const mxf = Math.max(1, ...Object.values(pf));
+
+    // lançamentos
+    const passa = { tudo: () => true, receitas: (x) => x.i.kind === 'renda', despesas: (x) => x.i.kind === 'despesa', fixas: (x) => x.g === 'fixa', momento: (x) => x.g === 'momento', parceladas: (x) => x.g === 'parcela' };
+    const q = s.busca.trim().toLowerCase(), vis = T.o.filter((x) => passa[s.filtro](x) && (!s.cat || x.i.cat === s.cat) && (!q || x.i.nome.toLowerCase().includes(q))).sort((a, b) => b.dia - a.dia);
+    const sinal = (x) => x.i.kind === 'renda' ? x.valor : -x.valor, comSinal = (v) => (v < 0 ? '\u2212 ' : '+ ') + real(Math.abs(v));
+
+    // caixinhas
+    const tg = soma(s.caixas, (c) => this.totalCaixa(c, m)), at = s.caixas.filter((c) => c.inicio <= m), falta = at.filter((c) => !c.feitos[m]);
+    const c = s.caixas.find((x) => x.id === s.cx) || s.caixas[0], cx = { barras: [], meses: [] };
+    if (c) {
+      const ult = Math.max(m, c.inicio), ini = Math.max(c.inicio, ult - 7), bs = []; for (let x = ini; x <= ult; x++) bs.push({ x, v: this.totalCaixa(c, x) });
+      const mb = Math.max(1, ...bs.map((b) => b.v)), ms = []; for (let x = ult + 3; x >= c.inicio; x--) ms.push(x);
+      Object.assign(cx, { nome: c.nome, total: real(this.totalCaixa(c, m)), texto: 'Plano atual de ' + real(this.plano(c, m)) + ' por mês, desde ' + nomeMes(c.inicio) + ' de ' + ano(c.inicio) + '.',
+        barras: bs.map((b) => ({ mes: curto(b.x), v: INT.format(b.v), h: b.v / mb * 92 + 'px' })),
+        meses: ms.map((x) => { const ok = !!c.feitos[x], tarde = !ok && x < mk(hoje()); return { nome: maiusc(nomeMes(x)) + ' ' + ano(x), peso: x === m ? 700 : 400, valor: real(this.plano(c, x)), feito: ok, status: ok ? 'Depositado' : tarde ? 'Não depositado' : 'Marcar depósito', bg: ok ? '#F3E6BD' : 'transparent', fg: ok ? '#5A4106' : tarde ? '#8A2239' : '#221C2E', bd: ok ? '#C29A2B' : '#8C8698', icone: ok ? 'm4 9.500 3.500 3.500L14 5.500' : 'M4 4h10v10H4Z',
+          marcar: () => this.setState({ caixas: s.caixas.map((k) => k === c ? { ...k, feitos: { ...k.feitos, [x]: !ok } } : k) }), mudarAlt: 'Mudar valor de ' + nomeMes(x) + ' de ' + ano(x), mudar: () => this.abrir({ k: 'valor', cx: c.id, m: x, valor: escreve(this.plano(c, x)), escopo: 'um', n: '3' }) }; }) });
+    }
+
+    // formulário
+    const k = f ? f.k : '', eItem = k === 'renda' || k === 'despesa', mom = f && f.tipo === 'momento', parcelada = k === 'despesa' && mom && f.modo === 'parc';
+    let dica = '', perigos = [];
+    if (f) {
+      const v = lerValor(f.valor || ''), n = parseInt(f.parc, 10), okData = DATA.test(f.data || '');
+      if (parcelada && v && n > 1 && okData) { const fim = mk(f.data) + n - 1; dica = n + ' parcelas de ' + real(v / n) + '. A última cai em ' + nomeMes(fim) + ' de ' + ano(fim) + '.'; }
+      else if (eItem && f.tipo === 'fixa') dica = f.id && okData ? 'A mudança vale de ' + nomeMes(mk(f.data)) + ' em diante. Os meses anteriores ficam como estavam.' : okData ? 'Entra sozinha todo mês, no dia ' + +f.data.slice(8) + '.' : '';
+      if (k === 'cartao') dica = 'Use a foto ou a arte do seu cartão para ele aparecer igual ao original. A proporção ideal é 86 por 54.';
+      if (eItem && f.id) { const tira = () => this.avisa((k === 'renda' ? 'Renda' : 'Despesa') + ' excluída', { itens: s.itens.filter((x) => x.id !== f.id) }, true), it = s.itens.find((x) => x.id === f.id);
+        if (it && it.tipo === 'fixa') perigos = [...(m > mk(it.data) ? [{ nome: 'Parar a partir de ' + nomeMes(m), pick: () => this.avisa('Não entra mais a partir de ' + nomeMes(m), { itens: s.itens.map((x) => x === it ? { ...x, fim: m - 1 } : x) }, true) }] : []), { nome: 'Excluir de todos os meses', pick: tira }]; else perigos = [{ nome: 'Excluir', pick: tira }]; }
+      if (k === 'cartao' && f.id) perigos = [{ nome: 'Excluir cartão', pick: () => this.avisa('Cartão excluído', { cartoes: s.cartoes.filter((x) => x.id !== f.id) }, true) }];
+      if (k === 'caixa' && f.id) perigos = [{ nome: 'Excluir caixinha', pick: () => this.avisa('Caixinha excluída', { caixas: s.caixas.filter((x) => x.id !== f.id) }, true) }];
+    }
+    const esco = (id, nome, dc) => ({ nome, dica: dc, ...this.op(f && f.escopo === id), pick: () => this.muda({ escopo: id }) }), set = {};
+    ['nome', 'valor', 'data', 'parc', 'cat', 'novaCat', 'n'].forEach((key) => { set[key] = (e) => this.muda({ [key]: e.target.value }); });
+    const novoItem = (kind) => () => this.abrir({ k: kind, nome: '', valor: '', cat: kind === 'renda' ? 'Salário' : 'Mercado', novaCat: '', tipo: kind === 'renda' ? 'fixa' : 'momento', data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix' });
+    const extras = (kind, b) => [...new Set([...b, ...s.itens.filter((i) => i.kind === kind).map((i) => i.cat)])];
+    const titulos = { renda: ['Nova renda', 'Editar renda', 'Salvar renda'], despesa: ['Nova despesa', 'Editar despesa', 'Salvar despesa'], cartao: ['Novo cartão', 'Editar cartão', 'Salvar cartão'], backup: ['Backup', '', ''], caixa: ['Nova caixinha', 'Editar caixinha', f && f.id ? 'Salvar caixinha' : 'Criar caixinha'], valor: ['Mudar valor de ' + (k === 'valor' ? nomeMes(f.m) : ''), '', 'Mudar valor'] }[k] || ['', '', ''];
+
+    const dock = [
+      ['painel', 'Painel', 'linear-gradient(145deg, #9A76E0, #5B34A3)', '#FFFFFF', 'M4 20V11M10 20V4M16 20v-7M21 20H3'],
+      ['lancamentos', 'Lançamentos', 'linear-gradient(145deg, #DDD0F6, #A488DD)', '#2A1452', 'M6 3h12v18l-3-2-3 2-3-2-3 2ZM9.500 8h5M9.500 12h5'],
+      ['investimentos', 'Investimentos', 'linear-gradient(145deg, #F4F2F8, #B9B3C6)', '#2A1452', 'M4 9h16v11H4ZM4 9l3-5h10l3 5M12 12v5M9.500 14.700 12 17l2.500-2.300'],
+      ['cartoes', 'Cartões', 'linear-gradient(145deg, #8F889D, #57515F)', '#FFFFFF', 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M7 15h3']
+    ].map(([id, nome, tom, traco, d]) => ({ nome, tom, traco, d, ir: vai(id), atual: tela === id ? 'page' : undefined, bg: tela === id ? '#4A2D85' : 'transparent', cor: tela === id ? '#FFFFFF' : '#CFC3E8' }));
+    return {
+      dockA: dock.slice(0, 2), dockB: dock.slice(2),
+      menuAberto: s.menu, giro: s.menu ? '45deg' : '0deg', alternarMenu: () => this.setState({ menu: !s.menu }), fecharMenu: () => this.setState({ menu: false }), novaRenda: novoItem('renda'), novaDespesa: novoItem('despesa'),
+      mesNome: N + ' ' + ano(m), mesCurto: N, mesAntesCurto: maiusc(nomeMes(m - 1)), mesAnterior: () => this.setState({ mes: m - 1, dia: null }), mesSeguinte: () => this.setState({ mes: m + 1, dia: null }),
+      inerte: !!f, eInicio: tela === 'painel' && semDados, abrirBackup: () => this.abrir({ k: 'backup' }), eBackup: k === 'backup', temSalvar: !!f && k !== 'backup', baixar: this.baixar, restaurar: this.restaurar,
+      podeDesfazer: !!s.volta, desfazer: () => this.avisa('Desfeito', s.volta), editarCaixa: () => this.abrir({ k: 'caixa', id: c.id, nome: c.nome, valor: '' }),
+      ePainel: tela === 'painel' && !semDados, eLanc: tela === 'lancamentos', eInv: tela === 'investimentos', eCart: tela === 'cartoes',
+      manchete: T.res === 0 ? N + ' está no zero a zero' : N + ' está ' + (T.res > 0 ? 'positivo' : 'negativo') + ' em ' + real(Math.abs(T.res)),
+      resumo: 'Entraram ' + real(T.renda) + ' e saíram ' + real(T.desp) + '.' + (T.guard ? ' Você também guardou ' + real(T.guard) + ' nas caixinhas.' : ''),
+      regua, reguaAlt: regua.map((r) => r.nome + ' ' + r.valor).join(', '), estourou, reguaPe: estourou ? '24px' : '0px', marcaRenda: pc(T.renda), marcaDesloca: T.renda / base > 0.6 ? 'calc(-100% - 14px)' : '0',
+      categorias, semDespesa: !categorias.length, saldos, topoH: mp * esc + 22 + 'px', baseH: mn ? mn * esc + 24 + 'px' : '4px',
+      ritmoTexto, ritmoAgora: linha(ag), ritmoAntes: linha(an), ritmoGrade: [1, 0.5, 0].map((g) => ({ y: py(topo * g) / 230 * 100 + '%', v: g ? 'R$ ' + INT.format(topo * g) : '' })), ritmoOn: s.dia !== null, ritmoX: (dd - 1) / 30 * 100 + '%',
+      ritmoMove: (e) => { const b = e.currentTarget.getBoundingClientRect(), d = Math.max(1, Math.min(31, Math.round((e.clientX - b.left) / b.width * 30) + 1)); if (d !== s.dia) this.setState({ dia: d }); }, ritmoSai: () => this.setState({ dia: null }),
+      calorMeses: janela.map((x) => ({ nome: curto(x) })), calor, carnes, semCarne: !carnes.length, futuros: fut.map((p) => ({ mes: curto(p.x), v: INT.format(p.v), h: p.v / mf * 200 + 'px' })),
+      formasMes: Object.keys(pf).sort((a, b) => pf[b] - pf[a]).map((id) => ({ nome: nomeForma(id), arte: (formas.find((x) => x.id === id) || { arte: '#8C8698' }).arte, valor: real(pf[id]), w: pf[id] / mxf * 100 + '%' })),
+      busca: s.busca, setBusca: (e) => this.setState({ busca: e.target.value }), filtroCat: s.cat, setFiltroCat: (e) => this.setState({ cat: e.target.value }), todasCats: [...new Set([...extras('despesa', CATS), ...extras('renda', CATS_R)])],
+      filtros: [['tudo', 'Tudo'], ['receitas', 'Receitas'], ['despesas', 'Despesas'], ['fixas', 'Fixas'], ['momento', 'De momento'], ['parceladas', 'Parceladas']].map(([id, nome]) => ({ nome, ...this.op(s.filtro === id), pick: () => this.setState({ filtro: id }) })), limparFiltros: () => this.setState({ filtro: 'tudo', cat: '', busca: '' }),
+      linhas: vis.map((x) => ({ dia: String(x.dia).padStart(2, '0'), nome: x.i.nome, cat: x.i.cat, tipo: x.g === 'fixa' ? 'Fixa' : x.g === 'parcela' ? 'Parcela ' + (x.k + 1) + ' de ' + x.i.parcelas : x.i.kind === 'renda' ? 'De momento' : 'À vista', tipoMin: x.g === 'fixa' ? 'fixa' : x.g === 'parcela' ? 'parcela ' + (x.k + 1) + ' de ' + x.i.parcelas : x.i.kind === 'renda' ? 'de momento' : 'à vista', pag: x.i.kind === 'renda' ? 'Recebido' : nomeForma(x.i.forma), valor: comSinal(sinal(x)), cor: x.i.kind === 'renda' ? '#5B34A3' : '#221C2E', editar: () => this.editarItem(x.i), editarAlt: 'Editar ' + x.i.nome })),
+      nLinhas: String(vis.length), totalLinhas: comSinal(soma(vis, sinal)), semLinhas: !vis.length,
+      invTitulo: real(tg) + ' guardados', invResumo: !at.length ? 'Crie uma caixinha para planejar quanto guardar por mês.' : falta.length ? 'Em ' + nomeMes(m) + ' ainda ' + (falta.length > 1 ? 'faltam ' : 'falta ') + real(soma(falta, (x) => this.plano(x, m))) + ' do planejado.' : 'Todos os depósitos de ' + nomeMes(m) + ' estão feitos.',
+      caixas: s.caixas.map((x) => { const on = c === x, ok = !!x.feitos[m]; return { nome: x.nome, on, total: real(this.totalCaixa(x, m)), bg: on ? '#2A1452' : '#F4F3F7', fg: on ? '#FFFFFF' : '#221C2E', ponto: ok ? '#C29A2B' : 'transparent', status: x.inicio > m ? 'Começa em ' + nomeMes(x.inicio) : ok ? 'Depósito de ' + nomeMes(m) + ' feito' : 'Falta depositar ' + real(this.plano(x, m)), abrir: () => this.setState({ cx: x.id }) }; }),
+      temCaixa: !!c, cx, novaCaixa: () => this.abrir({ k: 'caixa', nome: '', valor: '' }),
+      cartTitulo: !s.cartoes.length ? 'Seus cartões' : real(soma(s.cartoes, (x) => pf[x.id] || 0)) + ' nos cartões', novoCartao: () => this.abrir({ k: 'cartao', nome: '', cor: CORES[3][1], img: '' }),
+      cartoes: s.cartoes.map((x) => { const l = T.d.filter((o) => o.i.forma === x.id); return { nome: x.nome, arte: arte(x), semImagem: !x.img, fatura: real(pf[x.id] || 0), vazio: !l.length, compras: l.sort((a, b) => b.valor - a.valor).map((o) => ({ nome: o.i.nome, det: o.g === 'parcela' ? (o.k + 1) + ' de ' + o.i.parcelas : '', valor: real(o.valor) })), editar: () => this.abrir({ k: 'cartao', id: x.id, nome: x.nome, cor: x.cor, img: x.img }) }; }),
+      dialogo: !!f, f: f || {}, set, foco: this.foco, fechar: () => this.setState({ f: null, erro: '' }), tecla: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'file') { e.preventDefault(); this.salvar(); } }, salvar: this.salvar, erro: s.erro, dica, perigos, aviso: s.aviso,
+      dTitulo: titulos[f && f.id ? 1 : 0], dAcao: titulos[2], eItem, eDespesa: k === 'despesa', eCartao: k === 'cartao', eValor: k === 'valor', pedeNome: k !== 'valor' && k !== 'backup', pedeValor: k !== 'cartao' && k !== 'backup' && !(k === 'caixa' && f.id), pedeParcela: k === 'despesa' && !!mom, parcelada, catNova: eItem && f.cat === '__nova',
+      rotNome: { cartao: 'Nome do cartão', caixa: 'Para que é essa caixinha?' }[k] || 'Descrição', rotValor: parcelada ? 'Valor total da compra' : k === 'caixa' ? 'Quanto guardar por mês' : k === 'valor' ? 'Novo valor' : 'Valor', rotData: f && f.tipo === 'fixa' ? (f.id ? 'Vale a partir de' : 'Primeiro mês e dia') : k === 'renda' ? 'Data' : 'Data da compra',
+      opTipo: [['fixa', 'Fixa', 'Repete todo mês'], ['momento', 'De momento', 'Acontece uma vez']].map(([id, nome, dc]) => ({ nome, dica: dc, ...this.op(f && f.tipo === id), pick: () => this.muda({ tipo: id }) })),
+      opModo: [['vista', 'À vista'], ['parc', 'Parcelada']].map(([id, nome]) => ({ nome, ...this.op(f && f.modo === id), pick: () => this.muda({ modo: id }) })),
+      catsForm: k === 'renda' ? extras('renda', CATS_R) : extras('despesa', CATS), opForma: formas.map((x) => ({ nome: x.nome, arte: x.arte, ...this.op(f && f.forma === x.id), pick: () => this.muda({ forma: x.id }) })),
+      opEscopo: k === 'valor' ? [esco('um', 'Só em ' + nomeMes(f.m), 'Depois volta ao valor de antes'), esco('alguns', 'Por alguns meses', 'Você escolhe quantos, a partir de ' + nomeMes(f.m)), esco('sempre', 'De ' + nomeMes(f.m) + ' em diante', 'Vira o novo valor da caixinha')] : [], algunsMeses: k === 'valor' && f.escopo === 'alguns',
+      previa: k === 'cartao' ? arte(f) : '#ccc', previaNome: k === 'cartao' && !f.img ? f.nome || 'Seu cartão' : '', temImagem: k === 'cartao' && !!f.img, tirarImagem: () => this.muda({ img: '' }), opCor: k === 'cartao' ? CORES.map(([nome, cor]) => ({ nome, cor, on: f.cor === cor && !f.img, anel: f.cor === cor && !f.img ? '#221C2E' : 'transparent', pick: () => this.muda({ cor, img: '' }) })) : [],
+      lerImagem: async (e) => {
+        const arq = e.target.files && e.target.files[0];
+        if (!arq) return;
+        try { const img = await reduzirImagem(arq); if (this.state.f && this.state.f.k === 'cartao') this.muda({ img }); }
+        catch (x) { this.setState({ erro: 'Não consegui abrir essa imagem. Tente um arquivo PNG ou JPG.' }); }
+      }
+    };
+  }
+}
+
+const MODELO = lerModelo(document.getElementById('modelo').textContent);
+const app = new App();
+app.desenhar();
+addEventListener('hashchange', () => { const t = location.hash.slice(1) || 'painel'; if (TELAS.includes(t) && t !== app.state.tela) app.setState({ tela: t, f: null, menu: false }); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && (app.state.f || app.state.menu)) app.setState({ f: null, menu: false, erro: '' }); });
+/* Mantém duas abas abertas com os mesmos dados. */
+addEventListener('storage', (e) => { if (e.key === CHAVE && e.newValue) { try { Object.assign(app.state, conferir(JSON.parse(e.newValue)), { volta: null }); app.desenhar(); } catch (x) { /* ignora escrita inválida */ } } });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>
