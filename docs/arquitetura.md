@@ -1,0 +1,33 @@
+# Como o código se organiza
+
+O app é uma página estática. O `index.html` só lista os arquivos; a ordem importa, porque cada um usa o que veio antes.
+
+| Camada | Pode usar | Não pode |
+| --- | --- | --- |
+| `js/dominio` | Só ela mesma | Tela, navegador, armazenamento |
+| `js/dados` | Contas | Tela |
+| `js/telas` | Contas e dados, por meio do app | Fazer conta por conta própria |
+| `js/app.js` e `js/acoes.js` | Tudo | |
+
+## O caminho de um toque
+
+1. O botão chama uma ação de `js/acoes.js`, que confere o que foi digitado.
+2. A ação chama `setState`, que guarda o estado novo e grava no navegador.
+3. `valores()` pede à tela atual os nomes que ela mostra. Os números vêm de `app.calc`, um `Calculo` sobre os dados de agora.
+4. `js/motor.js` compara com o que está na página e atualiza só o que mudou.
+
+## Modelos de tela
+
+Cada arquivo de `js/telas` tem a função que prepara os dados e, no fim, o modelo em HTML. No modelo, `{{ nome }}` busca o valor devolvido pela função, `sc-if` mostra ou esconde e `sc-for` repete. O texto entra sempre como texto, nunca como HTML.
+
+## Por que não há `import`
+
+O navegador bloqueia módulos quando a página é aberta direto do computador, e o app promete funcionar com dois cliques no `index.html`. Por isso são scripts comuns, em ordem. Um teste garante que todos os arquivos estão na lista.
+
+## Ao publicar uma versão
+
+1. Mude o número em `js/versao.js`, no `data-versao` do `index.html` e em todos os `?v=` dele.
+2. Escreva o que mudou no `CHANGELOG.md`.
+3. Rode `node testes/rodar.js`. Ele acusa se algum número ficou diferente.
+
+O número evita que o navegador misture arquivos antigos e novos. Se isso acontecer, o app recarrega uma vez antes de tocar nos dados.
