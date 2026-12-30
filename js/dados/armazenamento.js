@@ -26,13 +26,15 @@ function carregar() {
 /* ---------- Preferências ---------- */
 const OPCOES = {
   tema: ['claro', 'escuro', 'auto'], nav: ['dock', 'lateral'], grafico: ['regua', 'colunas'], texto: ['normal', 'grande'],
-  inicio: ['painel', 'lancamentos', 'investimentos', 'cartoes'], lembrete: ['0', '15', '30'], animar: [true, false], ocultar: [false, true], converter: [true, false]
+  inicio: ['painel', 'lancamentos', 'contas', 'cartoes', 'caixinhas'], periodo: ['6', '3', '12'], lembrete: ['0', '15', '30'], animar: [true, false], ocultar: [false, true], converter: [true, false]
 };
 /* A primeira opção de cada lista é a padrão, menos no lembrete. */
 function conferirConfig(c) {
   const r = {};
+  if (c && c.inicio === 'investimentos') c = { ...c, inicio: 'caixinhas' };
   Object.keys(OPCOES).forEach((k) => { r[k] = c && OPCOES[k].includes(c[k]) ? c[k] : k === 'lembrete' ? '30' : OPCOES[k][0]; });
   ['ultimoBackup', 'desde', 'adiado'].forEach((k) => { r[k] = c && DATA.test(c[k]) ? c[k] : ''; });
+  r.novidade = c && typeof c.novidade === 'string' ? c.novidade : '';
   return r;
 }
 function carregarConfig() {

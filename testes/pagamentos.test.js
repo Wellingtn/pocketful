@@ -22,7 +22,7 @@ test('fatura inteira pela página do cartão', () => {
 });
 test('nova despesa: à vista já nasce paga, e dá para dizer que não', () => {
   const p = abre(); p.app.novoItem('despesa')(); p.campo('Descrição', 'Padaria'); p.campo('Valor', '20'); p.salvar(); ok.equal(saldo(p), 1980);
-  p.app.novoItem('despesa')(); p.campo('Descrição', 'Boleto'); p.campo('Valor', '70'); p.ligar('Já foi pago', false); p.salvar(); ok.equal(saldo(p), 1980); ok.match(p.texto('.contas'), /BoletoVence hoje/);
+  p.app.novoItem('despesa')(); p.campo('Descrição', 'Boleto'); p.campo('Valor', '70'); p.ligar('Já foi pago', false); p.salvar(); ok.equal(saldo(p), 1980); ok.match(p.texto('.contas'), /BoletoHoje/);
   p.app.novoItem('despesa', 'fixa')(); p.campo('Descrição', 'Luz'); p.campo('Valor', '90'); p.ligar('Já foi pago', true); p.escolher('origem', 'Reserva'); p.salvar(); ok.equal(saldo(p), 1980); ok.equal(p.contas.totalCaixa(p.app.state.caixas[0], Infinity), 110);
 });
 test('parcelas: só esta', () => { const p = abre({ tela: 'lancamentos' }); pagar(p, 'TV'); mesmos(quais(p).map((b) => b.textContent), ['Só esta', 'Algumas', 'Todas']); p.salvar(); mesmos([saldo(p), valor(p, 'TV', DEZ), valor(p, 'TV', DEZ + 1)], [1900, [100], [100]]); ok.equal(situacao(p, 'TV').textContent, 'Pago'); });
@@ -50,7 +50,7 @@ test('a pergunta das parcelas só aparece onde faz sentido', () => {
   p.app.setState({ mes: DEZ + 1 }); pagar(p, 'Fone'); ok.equal(quais(p).length, 0, 'última parcela'); p.tocar('Fechar'); p.app.setState({ mes: DEZ }); p.ir('painel'); p.tocar('Marcar Sofá como pago'); ok.equal(quais(p).length, 3);
 });
 test('retirar da caixinha: para a conta, para outros, tudo e excluir', () => {
-  const p = abre(); p.ir('investimentos', 'r'); p.tocar('Retirar dinheiro'); p.campo('Quanto vai', '300'); p.salvar(); ok.equal(p.erro(), 'A caixinha tem só R$ 200,00.');
+  const p = abre(); p.ir('caixinhas', 'r'); p.tocar('Retirar dinheiro'); p.campo('Quanto vai', '300'); p.salvar(); ok.equal(p.erro(), 'A caixinha tem só R$ 200,00.');
   p.campo('Quanto vai', '50'); p.salvar(); mesmos([p.texto('.guardado'), saldo(p)], ['R$ 150,00', 2050]);
   p.tocar('Retirar dinheiro'); p.tocar('Retirar tudo'); p.tocar('Outros'); p.campo('Para onde', 'Viagem'); p.salvar(); mesmos([p.texto('.guardado'), saldo(p)], ['R$ 0,00', 2050]); ok.match(p.texto('.saidas'), /Foi para Viagem/); reabre(p);
 });

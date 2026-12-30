@@ -23,7 +23,7 @@ test('depósito atrasado sai do saldo no dia em que foi feito', () => {
   p.tocar('Desfazer'); p.app.depositar(p.app.state.caixas[0], DEZ - 1); p.campo('Quando depositou', '2026-11-20'); p.salvar(); ok.equal(saldo(p), 1000, 'feito antes do saldo informado, já estava nele');
 });
 test('desfazer volta só a última ação, sem apagar a anterior nem a seguinte', () => {
-  const p = com({ itens: [compra('x', 'Pneu', 50, '2026-12-05', 'dinheiro')], caixas: [caixinha('r', 'Reserva', 200, { feitos: {} })] }); p.app.editarItem(p.app.state.itens[0]); excluir(p); ok.equal(p.app.state.itens.length, 0); p.ir('investimentos', 'r'); p.tocar('Marcar depósito'); ok.equal(saldo(p), 800);
+  const p = com({ itens: [compra('x', 'Pneu', 50, '2026-12-05', 'dinheiro')], caixas: [caixinha('r', 'Reserva', 200, { feitos: {} })] }); p.app.editarItem(p.app.state.itens[0]); excluir(p); ok.equal(p.app.state.itens.length, 0); p.ir('caixinhas', 'r'); p.tocar('Marcar depósito'); ok.equal(saldo(p), 800);
   p.tocar('Desfazer'); mesmos([p.app.state.itens.length, saldo(p)], [0, 1000]);
   p.app.avisa('algo', { itens: [...p.app.state.itens] }, true); p.app.setState({ caixas: [...p.app.state.caixas] }); ok.equal(p.app.state.volta, null, 'mudança sem aviso também encerra o desfazer');
 });

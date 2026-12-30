@@ -19,7 +19,7 @@ Object.assign(App.prototype, {
       moedaExemplo: 'Os valores aparecem como ' + dinheiro.formato.format(1234.5) + '.',
       converter: chave('converter'), ocultar: chave('ocultar'), animar: chave('animar'),
       converterTexto: c.converter ? 'Ao trocar de moeda, os valores são convertidos pela cotação do dia.' : 'Ao trocar de moeda, só o símbolo muda. Os números ficam iguais.',
-      listaInicio: this.lista('inicio', { rotulo: 'Tela inicial', valor: c.inicio, escolher: (inicio) => this.configurar({ inicio }), opcoes: [['painel', 'Painel'], ['lancamentos', 'Lançamentos'], ['investimentos', 'Investimentos'], ['cartoes', 'Cartões']].map(([id, nome]) => ({ id, nome, ic: ICONES[id] })) }),
+      listaInicio: this.lista('inicio', { rotulo: 'Tela inicial', valor: c.inicio, escolher: (inicio) => this.configurar({ inicio }), opcoes: [['painel', 'Painel'], ['lancamentos', 'Lançamentos'], ['contas', 'Contas'], ['cartoes', 'Cartões'], ['caixinhas', 'Caixinhas']].map(([id, nome]) => ({ id, nome, ic: ICONES[id] || ICONES.relogio })) }),
       temas: escolher('tema', [['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Igual ao aparelho']]), navs: escolher('nav', [['dock', 'Dock embaixo'], ['lateral', 'Barra lateral']]), graficos: escolher('grafico', [['regua', 'Régua'], ['colunas', 'Colunas']]),
       textos: escolher('texto', [['normal', 'Normal'], ['grande', 'Grande']]), lembretes: escolher('lembrete', [['0', 'Nunca'], ['15', '15 dias'], ['30', '30 dias']]),
       gruposCat: [grupo('despesa', 'Despesas'), grupo('renda', 'Rendas')],
@@ -29,7 +29,7 @@ Object.assign(App.prototype, {
       temSeparados: s.separados.length > 0, separadosTexto: s.separados.length ? 'O app não conseguiu ler ' + plural(s.separados.length, 'registro', 'registros') + ' e deixou de lado, sem apagar: ' + s.separados.slice(0, 3).map((x) => ((x.registro && x.registro.nome) || x.tipo) + ' (' + x.motivo + ')').join(', ') + (s.separados.length > 3 ? ' e outros' : '') + '.' : '', baixarSeparados: () => this.baixarSeparados(), descartarSeparados: () => this.descartarSeparados(),
       usoTexto: plural(s.itens.length, 'lançamento', 'lançamentos') + ', ' + plural(this.cartoesAtivos().length, 'cartão', 'cartões') + ' e ' + plural(this.caixasAtivas().length, 'caixinha', 'caixinhas') + ', ocupando ' + NUM.format(tamanho) + ' KB.',
       versao: 'Versão ' + VERSAO, versaoData: DATA_VERSAO, linkProblema: REPOSITORIO + '/issues/new', linkCodigo: REPOSITORIO,
-      novidades: ['Editar ou excluir não muda mais o que já foi pago', 'Informar o valor realmente pago ou recebido', 'Fatura paga em partes, com desconto ou com juros', 'Dia de fechamento do cartão', 'Pausar e retomar contas fixas, e estornar compras', 'Marcar como pagas só uma, algumas ou todas as parcelas', 'Simulação dos próximos meses', 'Marcar despesas como pagas, com a origem do dinheiro']
+      novidades: ['Telas em quatro áreas: Painel, Movimentos, Planejar e Análises', 'Painel novo, com o que já foi pago separado do que falta', 'Tela de contas a pagar e a receber', 'Fixas e parcelas em um só lugar', 'Análise do mês e da evolução', 'Busca em todos os meses', 'Editar ou excluir não muda mais o que já foi pago', 'Fatura paga em partes e dia de fechamento do cartão']
     };
   }
 });

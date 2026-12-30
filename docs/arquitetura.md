@@ -20,6 +20,18 @@ Cadastros são o que deve acontecer; movimentos são o que aconteceu, com valor 
 3. `valores()` pede à tela atual os nomes que ela mostra. Os números vêm de `app.calc`, um `Calculo` sobre os dados de agora.
 4. `js/motor.js` compara com o que está na página e atualiza só o que mudou.
 
+## Áreas e telas
+
+`AREAS`, em `js/app.js`, é a lista de áreas e das telas de cada uma. O dock, a barra lateral e as abas saem dela. O endereço usa o nome da tela, como `#contas`; nomes antigos ficam em `NOMES_ANTIGOS` e continuam abrindo.
+
+Para criar uma tela: acrescente-a em `AREAS`, escreva a função dela em `js/telas`, com o modelo no mesmo arquivo, e ligue os dois nomes em `valores()` e em `js/telas/casca.js`.
+
+## Regras do visual
+
+- O bloco roxo aparece uma vez por tela e traz a resposta principal.
+- Roxo é gasto e ação, dourado é dinheiro guardado e vinho é atraso ou falta. Listrado é o que ainda não aconteceu.
+- São sete tamanhos de letra (`--l1` a `--l7`) e três cantos (`--r-barra`, `--r-campo`, `--r-folha`), em `css/base.css`.
+
 ## Modelos de tela
 
 Cada arquivo de `js/telas` tem a função que prepara os dados e, no fim, o modelo em HTML. No modelo, `{{ nome }}` busca o valor devolvido pela função, `sc-if` mostra ou esconde e `sc-for` repete. O texto entra sempre como texto, nunca como HTML.

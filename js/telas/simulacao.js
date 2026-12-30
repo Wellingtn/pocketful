@@ -6,7 +6,7 @@ Object.assign(App.prototype, {
     const valores = [...com, ...sem].map((x) => x.fim), alto = Math.max(0, ...valores), baixo = Math.max(0, ...valores.map((v) => -v)), esc = 170 / ((alto + baixo) || 1), media = this.calc.mediaDoDia(), previstos = soma(this.caixasAtivas(), (c) => this.calc.plano(c, foco));
     const tira = (id) => sim.lista.filter((h) => h.id !== id), troca = (id) => sim.lista.map((h) => (h.id === id ? { ...h, on: !h.on } : h));
     return {
-      voltar: this.ir('painel'), voltarNome: 'Painel', titulo: this.veredito(p),
+      titulo: this.veredito(p),
       texto: 'Você começaria com ' + real(p.ini) + ' e terminaria o mês com ' + real(p.fim) + '.' + (ha && dif ? ' São ' + real(Math.abs(dif)) + (dif > 0 ? ' a mais' : ' a menos') + ' que sem a simulação.' : ''),
       semSaldoSim: !s.saldo, cadastrarSaldo: () => this.abrir({ k: 'saldo', valor: '' }),
       fatos: [

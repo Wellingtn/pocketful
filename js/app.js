@@ -1,9 +1,19 @@
 'use strict';
 /* Estado, navegação e o que é comum a todas as telas. */
-const TELAS = ['painel', 'lancamentos', 'investimentos', 'cartoes', 'simulacao', 'configuracoes'];
+/* Cada área responde a uma pergunta. A tela é o que muda na área; o nome dela vai no endereço. */
+const AREAS = [
+  { id: 'painel', nome: 'Painel', telas: [['painel', 'Painel']] },
+  { id: 'movimentos', nome: 'Movimentos', telas: [['lancamentos', 'Lançamentos'], ['contas', 'Contas'], ['cartoes', 'Cartões'], ['fixas', 'Fixas e parcelas']] },
+  { id: 'planejar', nome: 'Planejar', telas: [['caixinhas', 'Caixinhas'], ['simulacao', 'Simulação']] },
+  { id: 'analises', nome: 'Análises', telas: [['mes', 'Mês'], ['evolucao', 'Evolução']] }
+];
+const TELAS = [...AREAS.flatMap((a) => a.telas.map(([id]) => id)), 'configuracoes'];
+const areaDe = (tela) => AREAS.find((a) => a.telas.some(([id]) => id === tela));
+/* Endereços que mudaram de nome continuam abrindo. */
+const NOMES_ANTIGOS = { investimentos: 'caixinhas' };
 const SECOES = ['geral', 'aparencia', 'categorias', 'dados', 'sobre'];
 /* O endereço diz onde a pessoa está: #investimentos/abc abre a caixinha abc. */
-const lerRota = (inicio) => { const [tela, sub] = location.hash.slice(1).split('/'); return TELAS.includes(tela) ? { tela, sub: decodeURIComponent(sub || '') } : { tela: inicio, sub: '' }; };
+const lerRota = (inicio) => { const [pedida, sub] = location.hash.slice(1).split('/'), tela = NOMES_ANTIGOS[pedida] || pedida; return TELAS.includes(tela) ? { tela, sub: decodeURIComponent(sub || '') } : { tela: inicio, sub: '' }; };
 const escreverRota = ({ tela, sub }) => '#' + tela + (sub ? '/' + encodeURIComponent(sub) : '');
 const marcaDe = (cartao) => 'cartao-' + cartao.id.replace(/[^\w-]/g, '');
 const temaDoSistema = matchMedia('(prefers-color-scheme: dark)');
@@ -12,8 +22,10 @@ class App {
   constructor() {
     ['foco', 'fechar', 'salvar', 'baixar', 'restaurar', 'exportar', 'copiarSuporte', 'novoCartao'].forEach((nome) => { this[nome] = this[nome].bind(this); });
     this.modelo = lerModelo(MODELOS.casca.replace(/\[\[(\w+)\]\]/g, (_, nome) => MODELOS[nome]));
-    const config = carregarConfig();
-    this.state = { ...carregar(), config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '', todasContas: false, simMes: 0 };
+    const config = carregarConfig(), dados = carregar();
+    /* Quem começa agora não precisa saber onde as telas ficavam antes. */
+    if (!dados.itens.length) config.novidade = '3.0';
+    this.state = { ...dados, config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '', todasContas: false, simMes: 0, explica: false, contasMeses: 1, contasTipo: 'tudo', fixasAba: 'fixas', achados: 60, ultimas: {} };
     this.registrarDia();
   }
   /* As contas sobre os dados de agora. */
@@ -65,12 +77,15 @@ class App {
     return () => {
       const destino = escreverRota({ tela, sub });
       if (location.hash !== destino) location.hash = destino;
-      this.setState({ tela, sub, menu: false, f: null, dia: null, lista: '', ...extra });
+      const area = areaDe(tela);
+      this.setState({ tela, sub, menu: false, f: null, dia: null, lista: '', ...(area ? { ultimas: { ...this.state.ultimas, [area.id]: tela } } : {}), ...extra });
       scrollTo(0, 0);
-      const aba = document.querySelector('.indice nav [aria-current]');
-      if (aba) aba.parentElement.scrollLeft = aba.offsetLeft - aba.parentElement.offsetLeft - 60;
+      /* No celular, as abas rolam para o lado: a atual precisa ficar à vista. */
+      document.querySelectorAll('.indice nav [aria-current], .abas-area [aria-current]').forEach((aba) => { aba.parentElement.scrollLeft = aba.offsetLeft - aba.parentElement.offsetLeft - 60; });
     };
   }
+  /* Tocar na área volta para a última tela vista nela; se já está nela, vai para a primeira. */
+  irArea(a) { return () => this.ir(areaDe(this.state.tela) === a ? a.telas[0][0] : this.state.ultimas[a.id] || a.telas[0][0])(); }
   configurar(x) { this.setState({ config: { ...this.state.config, ...x } }); }
   foco(el) { if (el && this.querFoco) { this.querFoco = false; el.focus(); } }
   abrir(f) {
@@ -93,16 +108,16 @@ class App {
   /* Cada função devolve os nomes usados entre {{ }} no modelo. */
   valores() {
     const s = this.state, { tela, sub, config: c } = s, b = this.base();
-    const caixa = tela === 'investimentos' && this.caixasAtivas().find((x) => x.id === sub), cartao = tela === 'cartoes' && this.cartoesAtivos().find((x) => x.id === sub);
+    const caixa = tela === 'caixinhas' && this.caixasAtivas().find((x) => x.id === sub), cartao = tela === 'cartoes' && this.cartoesAtivos().find((x) => x.id === sub);
     const qual = tela === 'painel' && !s.itens.length && !this.caixasAtivas().length ? 'telaInicio' : caixa ? 'caixaAberta' : cartao ? 'cartaoAberto'
-      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', investimentos: 'telaInvestimentos', cartoes: 'telaCarteira', simulacao: 'telaSimulacao', configuracoes: 'telaConfiguracoes' }[tela];
-    const item = (id, nome) => ({ nome, ic: ICONES[id], placa: 'p-' + id, atual: tela === id ? 'page' : undefined, ir: this.ir(id) });
+      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', contas: 'telaContas', cartoes: 'telaCarteira', fixas: 'telaFixas', caixinhas: 'telaCaixinhas', simulacao: 'telaSimulacao', mes: 'telaMes', evolucao: 'telaEvolucao', configuracoes: 'telaConfiguracoes' }[tela];
+    const area = areaDe(tela), item = (a) => ({ nome: a.nome, ic: ICONES[a.id], placa: 'p-' + a.id, atual: area === a ? 'page' : undefined, ir: this.irArea(a), telas: a.telas.length > 1 ? a.telas.map(([id, nome]) => ({ nome, atual: tela === id ? 'page' : undefined, ir: this.ir(id) })) : [] });
     return {
-      em: { [qual]: true }, temCabeca: qual !== 'telaCarteira' && qual !== 'telaConfiguracoes', temMes: qual !== 'telaInicio' && qual !== 'telaSimulacao', cabecaClasse: qual === 'telaPainel' ? 'escura' : '',
+      em: { [qual]: true }, temCabeca: qual !== 'telaPainel' && qual !== 'telaConfiguracoes', temMes: ['telaPainel', 'telaLancamentos', 'cartaoAberto', 'telaCaixinhas', 'caixaAberta', 'telaMes'].includes(qual),
+      abasArea: area && area.telas.length > 1 && !caixa && !cartao ? { nome: 'Telas de ' + area.nome, telas: item(area).telas } : null,
       mesNome: b.N + ' ' + ano(b.m), mesCurto: b.N, mesMin: nomeMes(b.m), foraDeHoje: b.m !== mk(hoje()),
       mesAnterior: () => this.setState({ mes: b.m - 1, dia: null }), mesSeguinte: () => this.setState({ mes: b.m + 1, dia: null }), irHoje: () => this.setState({ mes: mk(hoje()), dia: null }),
-      dockA: [item('painel', 'Painel'), item('lancamentos', 'Lançamentos')], dockB: [item('investimentos', 'Investimentos'), item('cartoes', 'Cartões')],
-      irSimulacao: this.ir('simulacao'), simAtual: tela === 'simulacao' ? 'page' : undefined, icSimulacao: ICONES.simulacao,
+      dockA: AREAS.slice(0, 2).map(item), dockB: AREAS.slice(2).map(item),
       abrirConfiguracoes: this.ir('configuracoes'), configAtual: tela === 'configuracoes' ? 'page' : undefined,
       olhoIc: c.ocultar ? ICONES.olhoFechado : ICONES.olho, olhoNome: c.ocultar ? 'Mostrar valores' : 'Ocultar valores', alternarOlho: () => this.configurar({ ocultar: !c.ocultar }),
       menuAberto: s.menu, navClasse: s.menu ? 'aberta' : '', alternarMenu: () => this.setState({ menu: !s.menu }), fecharMenu: () => this.setState({ menu: false }),

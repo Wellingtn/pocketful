@@ -7,7 +7,7 @@ const fim = (p, com) => p.contas.projetar(com).map((x) => x.fim), sim = (p, x) =
 test('seis meses: o fim de um é o começo do outro', () => { const p = abre(), l = p.contas.projetar(false); mesmos(fim(p, false), [2000, 3900, 5800, 7700, 9600, 11500]); l.slice(1).forEach((x, i) => ok.equal(x.ini, l[i].fim)); });
 test('dia a dia e caixinhas entram só quando ligados', () => { const p = abre(); ok.equal(p.contas.mediaDoDia(), 400); sim(p, { diaADia: true }); ok.equal(fim(p, false)[1], 3487.1); sim(p, { guardar: true }); ok.equal(fim(p, false)[1], 3287.1); });
 test('entrada, gasto, parcelado e fixo simulados, sem tocar nos dados', () => {
-  const p = abre(), antes = JSON.stringify([p.dados().itens, p.dados().caixas]); p.tocar('Simular'); ok.equal(p.texto('h1'), 'Em janeiro dá para pagar tudo');
+  const p = abre(), antes = JSON.stringify([p.dados().itens, p.dados().caixas]); p.tocar('Previsto para'); ok.equal(p.texto('h1'), 'Em janeiro dá para pagar tudo');
   p.tocar('Entrar dinheiro'); p.campo('Descrição', 'Freela'); p.campo('Valor', '500'); p.campo('Quando entra', '2027-01-15'); p.salvar(); mesmos([fim(p, true)[1], fim(p, false)[1]], [4400, 3900]);
   p.tocar('Ter um gasto'); p.campo('Descrição', 'Viagem'); p.campo('Valor', '2500'); p.campo('Quando sai', '2027-01-03'); p.salvar(); ok.equal(p.texto('h1'), 'Em janeiro dá, mas aperta no dia 3');
   p.ligar('Considerar Viagem', false); ok.equal(p.texto('h1'), 'Em janeiro dá para pagar tudo'); p.ligar('Considerar Viagem', true);

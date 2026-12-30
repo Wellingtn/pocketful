@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test'), ok = require('node:assert/strict');
 const { abrir, mesmos } = require('./apoio/pagina'), { DEZ, renda, fixa, compra, cartao, caixinha, usar } = require('./apoio/dados');
-const TELAS = [['painel'], ['lancamentos'], ['investimentos'], ['investimentos', 'r'], ['cartoes'], ['cartoes', 'c1'], ['simulacao'], ...['geral', 'aparencia', 'categorias', 'dados', 'sobre'].map((s) => ['configuracoes', s])];
+const TELAS = [['painel'], ['lancamentos'], ['contas'], ['cartoes'], ['cartoes', 'c1'], ['fixas'], ['caixinhas'], ['caixinhas', 'r'], ['simulacao'], ['mes'], ['evolucao'], ...['geral', 'aparencia', 'categorias', 'dados', 'sobre'].map((s) => ['configuracoes', s])];
 const cheio = { itens: [renda('s', 'Salário', 3000, '2026-10-05'), fixa('a', 'Aluguel', 1000, '2026-10-10'), compra('t', 'TV', 1200, '2026-12-15', 'credito', 12), compra('m', 'Mercado', 400, '2026-12-15', 'dinheiro')], cartoes: [cartao(), cartao('c2', 'Banco Norte', 0)], caixas: [caixinha(), caixinha('v', 'Viagem', 50, { feitos: {} })] };
 const semLixo = (p, onde) => { const t = p.texto('#app'); ok.doesNotMatch(t, /undefined|NaN|\[object|null|\{\{/, onde); ok.ok(t.length > 60, onde); };
 

@@ -2,6 +2,22 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
+## 3.0.0 (30 de dezembro de 2026)
+
+O app foi reorganizado em quatro áreas, cada uma com uma pergunta.
+
+- **Painel:** como estou agora? Passou de dez blocos para cinco. O que já aconteceu aparece cheio, e o que falta, listrado.
+- **Movimentos:** o que entrou, saiu e falta pagar? Reúne Lançamentos, Contas, Cartões e Fixas e parcelas.
+- **Planejar:** o que quero fazer com o dinheiro? Reúne Caixinhas e Simulação.
+- **Análises:** o que mudou com o tempo? Reúne Mês e Evolução.
+- Tela nova de contas a pagar, a receber e a guardar, das atrasadas às dos próximos meses.
+- Tela nova de contas fixas e parcelas, com o que já está comprometido em cada mês.
+- A busca procura em todos os meses, também por categoria e banco.
+- No cadastro, o valor vem primeiro.
+- Letras em sete tamanhos e cantos em três, no lugar de dezessete e mais de vinte.
+
+Nenhuma função saiu do app. Os endereços antigos das telas continuam abrindo.
+
 ## 2.6.0 (30 de dezembro de 2026)
 
 O app passa a guardar o que aconteceu separado do que foi planejado.

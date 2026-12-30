@@ -1,13 +1,13 @@
 'use strict';
 /* Caixinhas de investimento e o detalhe de cada uma. */
 Object.assign(App.prototype, {
-  telaInvestimentos({ m }) {
+  telaCaixinhas({ m }) {
     const todas = this.caixasAtivas(), ativas = todas.filter((c) => c.inicio <= m), falta = ativas.filter((c) => !this.calc.deposito(c, m));
     return {
       titulo: todas.length ? real(soma(todas, (x) => this.calc.totalCaixa(x, m))) + ' guardados' : 'Suas caixinhas',
       texto: !todas.length ? 'Cada caixinha é um objetivo com um valor para guardar por mês.' : !ativas.length ? 'Nenhuma caixinha tinha começado em ' + nomeMes(m) + '.' : falta.length ? 'Em ' + nomeMes(m) + ' ainda ' + (falta.length > 1 ? 'faltam ' : 'falta ') + real(soma(falta, (x) => this.calc.plano(x, m))) + ' do planejado.' : 'Todos os depósitos de ' + nomeMes(m) + ' estão feitos.',
       novaCaixa: () => this.abrir({ k: 'caixa', nome: '', valor: '' }),
-      cofres: todas.map((c) => ({ nome: c.nome, total: real(this.calc.totalCaixa(c, m)), classe: this.calc.deposito(c, m) ? 'feito' : '', status: this.situacao(c, m), barras: this.acumulado(c, m, 12), abrir: this.ir('investimentos', c.id) }))
+      cofres: todas.map((c) => ({ nome: c.nome, total: real(this.calc.totalCaixa(c, m)), classe: this.calc.deposito(c, m) ? 'feito' : '', status: this.situacao(c, m), barras: this.acumulado(c, m, 12), abrir: this.ir('caixinhas', c.id) }))
     };
   },
   caixaAberta({ m }, c) {
@@ -22,7 +22,7 @@ Object.assign(App.prototype, {
       };
     };
     return {
-      voltar: this.ir('investimentos'), voltarNome: 'Todas as caixinhas', titulo: c.nome, texto: 'Plano atual de ' + real(this.calc.plano(c, m)) + ' por mês, desde ' + nomeMes(c.inicio) + ' de ' + ano(c.inicio) + '.',
+      voltar: this.ir('caixinhas'), voltarNome: 'Todas as caixinhas', titulo: c.nome, texto: 'Plano atual de ' + real(this.calc.plano(c, m)) + ' por mês, desde ' + nomeMes(c.inicio) + ' de ' + ano(c.inicio) + '.',
       retirar: () => this.abrir({ k: 'retirar', cx: c.id, valor: '', data: hoje(), destino: 'conta', nota: '' }), podeRetirar: this.calc.totalCaixa(c, Infinity) > 0,
       acaoTopo: { nome: 'Editar caixinha', pick: () => this.abrir({ k: 'caixa', id: c.id, nome: c.nome, valor: '' }) },
       cx: {
@@ -41,8 +41,8 @@ Object.assign(App.prototype, {
   }
 });
 
-MODELOS.investimentos = `
-<sc-if value="{{ em.telaInvestimentos }}">
+MODELOS.caixinhas = `
+<sc-if value="{{ em.telaCaixinhas }}">
 <div class="cofres">
 <sc-for list="{{ cofres }}" as="c"><button type="button" class="cofre" onClick="{{ c.abrir }}"><span class="cofre-nome">{{ c.nome }}</span><b>{{ c.total }}</b><span class="cofre-situacao"><i class="{{ c.classe }}"></i>{{ c.status }}</span><span class="cofre-barras" aria-hidden="true"><sc-for list="{{ c.barras }}" as="b"><i style="height: {{ b.h }}"></i></sc-for></span></button></sc-for>
 <button type="button" class="cofre novo" onClick="{{ novaCaixa }}"><span class="mais-roda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>Criar caixinha</button>

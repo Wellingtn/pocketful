@@ -15,41 +15,48 @@ Controle de gastos pessoal que roda inteiro no navegador, sem conta e sem servid
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="prints/painel-escuro.webp">
-  <img src="prints/painel-claro.webp" alt="Painel de dezembro, com o resultado do mês, a divisão dos gastos e o saldo estimado" width="100%">
+  <img src="prints/painel-claro.webp" alt="Painel de dezembro, com o saldo de hoje, a previsão, as receitas e despesas do mês e as próximas contas" width="100%">
 </picture>
 
 </div>
 
 ## O que dá para fazer
 
-**Registrar o que entra e o que sai.** Receitas e despesas podem ser fixas, que se repetem todo mês, ou de momento. Compras aceitam Pix, débito, dinheiro ou crédito, à vista ou parceladas no Pix e no crédito.
+O app tem quatro áreas, e cada uma responde a uma pergunta.
 
-**Ver para onde o dinheiro vai.** O painel mostra se o mês está positivo, quanto foi para cada tipo de gasto e as categorias que mais pesam. O gráfico pode ser uma barra única ou colunas.
+**Painel: como estou agora?** Mostra o saldo, a previsão, as receitas e as despesas do mês. O que já aconteceu aparece cheio, e o que falta, listrado. Embaixo ficam as próximas contas, as categorias que mais pesaram e as caixinhas.
 
-**Saber o que falta pagar.** As contas dos próximos 30 dias aparecem em uma lista. Ao marcar como paga, você diz quanto pagou e de onde saiu o dinheiro. A fatura do cartão pode ser paga em partes. Em compra parcelada, dá para marcar só uma, algumas ou todas as parcelas.
+**Movimentos: o que entrou, saiu e falta pagar?**
 
-**Testar antes de decidir.** A simulação responde se dá para pagar as contas deste mês e dos cinco seguintes e mostra o que muda se entrar mais dinheiro, se surgir um gasto ou se você antecipar parcelas.
+- **Lançamentos** fixos ou de momento, no Pix, débito, dinheiro ou crédito, à vista ou parcelados. A busca procura em todos os meses.
+- **Contas** a pagar, a receber e a guardar, das atrasadas às dos próximos meses. Ao marcar como paga, você diz quanto pagou e de onde saiu o dinheiro. A fatura pode ser paga em partes, e a compra parcelada, uma, algumas ou todas as parcelas.
+- **Cartões** só para organizar: nome, cor ou foto, vencimento e fechamento da fatura. Nunca é preciso informar o número.
+- **Fixas e parcelas**, com o que já está comprometido em cada mês. Dá para pausar, encerrar, antecipar e estornar.
 
-**Mudar de ideia sem bagunçar o passado.** Contas fixas podem ser pausadas ou encerradas, e compras podem ser estornadas. O que já foi pago continua no histórico, com o valor e a data de verdade.
+**Planejar: o que quero fazer com o dinheiro?** Cada **caixinha** tem um valor por mês, os depósitos feitos e as retiradas. A **simulação** responde se dá para pagar tudo neste mês e nos cinco seguintes, e mostra o que muda se entrar mais dinheiro, se surgir um gasto ou se você antecipar parcelas.
 
-**Guardar com um plano.** Cada caixinha tem um valor por mês, a marcação de depósito feito e as retiradas, com o destino do dinheiro.
+**Análises: o que mudou com o tempo?** O mês comparado com o anterior, quanto sobrou em cada mês e as categorias mês a mês.
 
-**Lembrar qual cartão foi usado.** Os cartões servem só para organizar. Cadastre nome, cor ou foto, o vencimento e o fechamento da fatura. Nunca é preciso informar o número.
+Editar ou excluir algo não muda o que já foi pago: o histórico guarda o valor e a data de verdade.
 
 <table>
   <tr>
-    <td width="50%"><img src="prints/lancamentos.webp" alt="Lista de lançamentos de dezembro, com o botão de marcar como pago em cada despesa"><br>Lançamentos do mês, com busca e filtros</td>
-    <td width="50%"><img src="prints/parcelas.webp" alt="Janela de pagamento com as parcelas 2, 3 e 4 de uma compra selecionadas"><br>Escolha de quais parcelas foram pagas</td>
+    <td width="50%"><img src="prints/contas.webp" alt="Contas a pagar, a receber e a guardar até o fim de janeiro"><br>Contas, das mais próximas às mais distantes</td>
+    <td width="50%"><img src="prints/fixas.webp" alt="Contas fixas e parcelas comprometidas nos próximos seis meses"><br>O que já está comprometido em cada mês</td>
   </tr>
   <tr>
-    <td><img src="prints/simulacao.webp" alt="Simulação de janeiro, com o saldo previsto para seis meses"><br>Simulação, aqui com a barra lateral</td>
+    <td><img src="prints/parcelas.webp" alt="Janela de pagamento com duas parcelas de uma compra selecionadas"><br>Escolha de quais parcelas foram pagas</td>
+    <td><img src="prints/evolucao.webp" alt="Quanto sobrou em cada mês e gastos por categoria, com a barra lateral"><br>Evolução, aqui com a barra lateral</td>
+  </tr>
+  <tr>
+    <td><img src="prints/simulacao.webp" alt="Simulação de janeiro, com o saldo previsto para seis meses"><br>Simulação dos próximos meses</td>
     <td><img src="prints/cartoes.webp" alt="Cartões cadastrados, lado a lado"><br>Cartões, com os gastos de cada um</td>
   </tr>
 </table>
 
 No celular, com o tema escuro:
 
-<img src="prints/celular.webp" alt="Painel, caixinhas e cartões em telas de celular, no tema escuro" width="100%">
+<img src="prints/celular.webp" alt="Painel, contas e caixinhas em telas de celular, no tema escuro" width="100%">
 
 <sub>Os valores, compras e bancos dos prints são inventados.</sub>
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-versao="2.6.0">
+<html lang="pt-BR" data-versao="3.0.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,50 +13,54 @@
 <!-- Só carrega arquivos deste site. A única conversa com fora é a cotação de moedas (ExchangeRate-API). O estilo permite medidas escritas nos elementos, usadas nos gráficos. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://open.er-api.com; base-uri 'none'; form-action 'none'">
 <!-- O número depois de ?v= muda a cada versão, para o navegador não misturar arquivos antigos e novos. -->
-<script src="js/tema.js?v=2.6.0"></script>
-<link rel="stylesheet" href="css/fonte.css?v=2.6.0">
-<link rel="stylesheet" href="css/marca.css?v=2.6.0">
-<link rel="stylesheet" href="css/base.css?v=2.6.0">
-<link rel="stylesheet" href="css/telas.css?v=2.6.0">
-<link rel="stylesheet" href="css/telas-menores.css?v=2.6.0">
-<link rel="stylesheet" href="css/componentes.css?v=2.6.0">
-<link rel="stylesheet" href="css/configuracoes.css?v=2.6.0">
-<link rel="stylesheet" href="css/preferencias.css?v=2.6.0">
+<script src="js/tema.js?v=3.0.0"></script>
+<link rel="stylesheet" href="css/fonte.css?v=3.0.0">
+<link rel="stylesheet" href="css/marca.css?v=3.0.0">
+<link rel="stylesheet" href="css/base.css?v=3.0.0">
+<link rel="stylesheet" href="css/telas.css?v=3.0.0">
+<link rel="stylesheet" href="css/telas-menores.css?v=3.0.0">
+<link rel="stylesheet" href="css/componentes.css?v=3.0.0">
+<link rel="stylesheet" href="css/areas.css?v=3.0.0">
+<link rel="stylesheet" href="css/configuracoes.css?v=3.0.0">
+<link rel="stylesheet" href="css/preferencias.css?v=3.0.0">
 </head>
 <body>
 <div id="vinheta" aria-hidden="true"><img alt="" width="300" height="300" src="assets/vinheta.webp"></div>
 <div id="app"></div>
 <noscript>Ative o JavaScript para usar o Pocketful.</noscript>
 <!-- A ordem importa: contas, dados, motor, telas e, por último, o início. -->
-<script defer src="js/versao.js?v=2.6.0"></script>
-<script defer src="js/dominio/datas.js?v=2.6.0"></script>
-<script defer src="js/dominio/dinheiro.js?v=2.6.0"></script>
-<script defer src="js/dominio/lancamentos.js?v=2.6.0"></script>
-<script defer src="js/dominio/parcelas.js?v=2.6.0"></script>
-<script defer src="js/dominio/pagamentos.js?v=2.6.0"></script>
-<script defer src="js/dominio/caixinhas.js?v=2.6.0"></script>
-<script defer src="js/dominio/saldo.js?v=2.6.0"></script>
-<script defer src="js/dominio/previsao.js?v=2.6.0"></script>
-<script defer src="js/dados/catalogo.js?v=2.6.0"></script>
-<script defer src="js/dados/validacao.js?v=2.6.0"></script>
-<script defer src="js/dados/formato4.js?v=2.6.0"></script>
-<script defer src="js/dados/migracao.js?v=2.6.0"></script>
-<script defer src="js/dados/armazenamento.js?v=2.6.0"></script>
-<script defer src="js/dados/arquivos.js?v=2.6.0"></script>
-<script defer src="js/dados/cotacao.js?v=2.6.0"></script>
-<script defer src="js/motor.js?v=2.6.0"></script>
-<script defer src="js/telas/casca.js?v=2.6.0"></script>
-<script defer src="js/app.js?v=2.6.0"></script>
-<script defer src="js/acoes.js?v=2.6.0"></script>
-<script defer src="js/telas/painel.js?v=2.6.0"></script>
-<script defer src="js/telas/lancamentos.js?v=2.6.0"></script>
-<script defer src="js/telas/caixinhas.js?v=2.6.0"></script>
-<script defer src="js/telas/cartoes.js?v=2.6.0"></script>
-<script defer src="js/telas/carnes.js?v=2.6.0"></script>
-<script defer src="js/telas/simulacao.js?v=2.6.0"></script>
-<script defer src="js/telas/configuracoes.js?v=2.6.0"></script>
-<script defer src="js/telas/pagamento.js?v=2.6.0"></script>
-<script defer src="js/telas/janelas.js?v=2.6.0"></script>
-<script defer src="js/inicio.js?v=2.6.0"></script>
+<script defer src="js/versao.js?v=3.0.0"></script>
+<script defer src="js/dominio/datas.js?v=3.0.0"></script>
+<script defer src="js/dominio/dinheiro.js?v=3.0.0"></script>
+<script defer src="js/dominio/lancamentos.js?v=3.0.0"></script>
+<script defer src="js/dominio/parcelas.js?v=3.0.0"></script>
+<script defer src="js/dominio/pagamentos.js?v=3.0.0"></script>
+<script defer src="js/dominio/caixinhas.js?v=3.0.0"></script>
+<script defer src="js/dominio/saldo.js?v=3.0.0"></script>
+<script defer src="js/dominio/previsao.js?v=3.0.0"></script>
+<script defer src="js/dados/catalogo.js?v=3.0.0"></script>
+<script defer src="js/dados/validacao.js?v=3.0.0"></script>
+<script defer src="js/dados/formato4.js?v=3.0.0"></script>
+<script defer src="js/dados/migracao.js?v=3.0.0"></script>
+<script defer src="js/dados/armazenamento.js?v=3.0.0"></script>
+<script defer src="js/dados/arquivos.js?v=3.0.0"></script>
+<script defer src="js/dados/cotacao.js?v=3.0.0"></script>
+<script defer src="js/motor.js?v=3.0.0"></script>
+<script defer src="js/telas/casca.js?v=3.0.0"></script>
+<script defer src="js/app.js?v=3.0.0"></script>
+<script defer src="js/acoes.js?v=3.0.0"></script>
+<script defer src="js/telas/painel.js?v=3.0.0"></script>
+<script defer src="js/telas/lancamentos.js?v=3.0.0"></script>
+<script defer src="js/telas/contas.js?v=3.0.0"></script>
+<script defer src="js/telas/fixas.js?v=3.0.0"></script>
+<script defer src="js/telas/caixinhas.js?v=3.0.0"></script>
+<script defer src="js/telas/cartoes.js?v=3.0.0"></script>
+<script defer src="js/telas/carnes.js?v=3.0.0"></script>
+<script defer src="js/telas/simulacao.js?v=3.0.0"></script>
+<script defer src="js/telas/analises.js?v=3.0.0"></script>
+<script defer src="js/telas/configuracoes.js?v=3.0.0"></script>
+<script defer src="js/telas/pagamento.js?v=3.0.0"></script>
+<script defer src="js/telas/janelas.js?v=3.0.0"></script>
+<script defer src="js/inicio.js?v=3.0.0"></script>
 </body>
 </html>
