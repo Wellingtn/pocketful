@@ -1,0 +1,20 @@
+'use strict';
+/* Datas e textos em português. */
+const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/* Um mês é um número só: ano * 12 + mês. Assim dá para somar e comparar direto. */
+const mk = (d) => { const p = d.split('-'); return +p[0] * 12 + +p[1] - 1; };
+const nomeMes = (m) => MES[m % 12];
+const curto = (m) => MES[m % 12].slice(0, 3);
+const ano = (m) => Math.floor(m / 12);
+const diasNo = (m) => new Date(ano(m), m % 12 + 1, 0).getDate();
+const iso = (m, d) => ano(m) + '-' + String(m % 12 + 1).padStart(2, '0') + '-' + String(Math.min(d, diasNo(m))).padStart(2, '0');
+const hoje = () => { const d = new Date(); return iso(d.getFullYear() * 12 + d.getMonth(), d.getDate()); };
+const diasDesde = (d) => Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5);
+const diaMes = (d) => +d.slice(8) + ' de ' + nomeMes(mk(d));
+const maiusc = (t) => t[0].toUpperCase() + t.slice(1);
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+/* [8, 9, 10] vira "8 a 10"; [2, 5] vira "2 e 5". */
+const emLista = (n) => (n.length > 2 && n.every((x, i) => !i || x === n[i - 1] + 1) ? n[0] + ' a ' + n[n.length - 1] : [n.slice(0, -1).join(', '), n[n.length - 1]].filter((x) => x !== '').join(' e '));
+const soma = (a, f) => a.reduce((t, x) => t + f(x), 0);

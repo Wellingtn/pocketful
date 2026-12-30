@@ -73,7 +73,10 @@ function abrir({ agora = '2026-12-30T10:00:00', guardado = {}, hash = '' } = {})
     vm.runInContext(src ? fs.readFileSync(path.join(pasta, src), 'utf8') : dentro, ctx, { filename: src || 'index.html' });
   }
   const do_ = (codigo) => vm.runInContext(codigo, ctx), app = do_('app');
-  return { ctx, app, documento, memoria, baixados, janela, local, pegar: do_, armazem, ...ferramentas({ app, documento, do_ }) };
+  const p = { ctx, app, documento, memoria, baixados, janela, local, pegar: do_, armazem, ...ferramentas({ app, documento, do_ }) };
+  /* As contas são sempre as dos dados de agora. Até a 2.4 elas ficavam no próprio app. */
+  Object.defineProperty(p, 'contas', { get: () => app.calc || app });
+  return p;
 }
 
 /* ---------- Usar a tela como uma pessoa ---------- */
@@ -90,8 +93,6 @@ function ferramentas({ app, documento, do_ }) {
     salvar() { const l = raiz().todos('.pe button'); l[l.length - 1].click(); },
     erro: () => limpo((documento.querySelector('[role=alert]') || { textContent: '' }).textContent),
     ir: (tela, sub) => app.ir(tela, sub)(),
-    /* As contas ficam em app.calc; até a 2.4 ficavam no próprio app. */
-    get contas() { return app.calc || app; },
     dados: () => JSON.parse(JSON.stringify(do_('soDados(app.state)'))),
     linha: (nome) => documento.todos('.com-sit').find((x) => limpo(x.textContent).includes(nome))
   };

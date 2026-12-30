@@ -2,6 +2,13 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
+## 2.5.0 (30 de dezembro de 2026)
+
+- O app foi separado em arquivos: contas, dados, telas e estilos. Na tela, nada muda.
+- Testes automáticos das contas, dos dados e das telas, na pasta `testes`.
+- A fonte das letras agora vem junto com o app, sem buscar no Google.
+- Se o navegador misturar arquivos de versões diferentes, o app recarrega antes de abrir.
+
 ## 2.4.1 (30 de dezembro de 2026)
 
 - Novo endereço: [wellingtn.github.io/pocketful](https://wellingtn.github.io/pocketful/). O antigo, `/controle-de-gastos/`, saiu do ar, mas os dados salvos no navegador continuam aparecendo no novo.

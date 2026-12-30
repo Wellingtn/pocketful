@@ -1,0 +1,121 @@
+'use strict';
+/* Estado, navegação e o que é comum a todas as telas. */
+const TELAS = ['painel', 'lancamentos', 'investimentos', 'cartoes', 'simulacao', 'configuracoes'];
+const SECOES = ['geral', 'aparencia', 'categorias', 'dados', 'sobre'];
+/* O endereço diz onde a pessoa está: #investimentos/abc abre a caixinha abc. */
+const lerRota = (inicio) => { const [tela, sub] = location.hash.slice(1).split('/'); return TELAS.includes(tela) ? { tela, sub: decodeURIComponent(sub || '') } : { tela: inicio, sub: '' }; };
+const escreverRota = ({ tela, sub }) => '#' + tela + (sub ? '/' + encodeURIComponent(sub) : '');
+const marcaDe = (cartao) => 'cartao-' + cartao.id.replace(/[^\w-]/g, '');
+const temaDoSistema = matchMedia('(prefers-color-scheme: dark)');
+
+class App {
+  constructor() {
+    ['foco', 'fechar', 'salvar', 'baixar', 'restaurar', 'exportar', 'copiarSuporte', 'novoCartao'].forEach((nome) => { this[nome] = this[nome].bind(this); });
+    this.modelo = lerModelo(MODELOS.casca.replace(/\[\[(\w+)\]\]/g, (_, nome) => MODELOS[nome]));
+    const config = carregarConfig();
+    this.state = { ...carregar(), config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '', todasContas: false, simMes: 0 };
+    if (migrou) this.guardar(CHAVE, soDados(this.state));
+  }
+  /* As contas sobre os dados de agora. */
+  get calc() {
+    if (!this.contas || this.contas.dados !== this.state) this.contas = new Calculo(this.state);
+    return this.contas;
+  }
+  setState(x) {
+    const antes = this.state, s = { ...antes, ...x };
+    this.state = s;
+    if (Object.keys(soDados(s)).some((k) => s[k] !== antes[k])) {
+      this.guardar(CHAVE, soDados(s));
+      if (!s.config.desde && s.itens.length) s.config = { ...s.config, desde: hoje() };
+    }
+    if (s.config !== antes.config) this.guardar(CHAVE_CONFIG, s.config);
+    if (location.hash !== escreverRota(s)) history.replaceState(null, '', escreverRota(s));
+    if (antes.f && !s.f && this.voltarFoco) { const el = this.voltarFoco; this.voltarFoco = null; depois.push(() => { if (el.isConnected) el.focus(); }); }
+    this.desenhar();
+  }
+  guardar(chave, valor) {
+    if (!gravar(chave, valor)) { this.state.aviso = 'Não consegui salvar neste navegador. Baixe um backup agora.'; clearTimeout(this.t); }
+  }
+  desenhar() {
+    const { config: c, moeda, f, tela } = this.state, escuro = c.tema === 'escuro' || (c.tema === 'auto' && temaDoSistema.matches);
+    usarMoeda(moeda, c.ocultar);
+    Object.assign(document.documentElement.dataset, { tema: escuro ? 'escuro' : 'claro', nav: c.nav, texto: c.texto, animar: c.animar ? 'sim' : 'nao', tela });
+    document.querySelector('meta[name=theme-color]').content = escuro ? '#1D1829' : '#FFFFFF';
+    document.documentElement.style.overflow = f ? 'hidden' : '';
+    encaixar(document.getElementById('app'), expandir(this.modelo.c, this.valores(), '', []), false);
+    depois.splice(0).forEach((g) => g());
+  }
+  ir(tela, sub = '', extra) {
+    return () => {
+      const destino = escreverRota({ tela, sub });
+      if (location.hash !== destino) location.hash = destino;
+      this.setState({ tela, sub, menu: false, f: null, dia: null, lista: '', ...extra });
+      scrollTo(0, 0);
+      const aba = document.querySelector('.indice nav [aria-current]');
+      if (aba) aba.parentElement.scrollLeft = aba.offsetLeft - aba.parentElement.offsetLeft - 60;
+    };
+  }
+  configurar(x) { this.setState({ config: { ...this.state.config, ...x } }); }
+  foco(el) { if (el && this.querFoco) { this.querFoco = false; el.focus(); } }
+  abrir(f) {
+    /* No celular, focar a busca abriria o teclado por cima da lista. */
+    this.querFoco = f.k !== 'carnes' || matchMedia('(hover: hover)').matches;
+    if (!this.state.f) this.voltarFoco = document.activeElement;
+    this.setState({ f, menu: false, erro: '', lista: '' });
+  }
+  /* Quem abriu Antecipar a partir da lista de carnês volta para ela ao fechar ou salvar. */
+  fechar() { this.setState({ f: (this.state.f && this.state.f.volta) || null, menu: false, erro: '', lista: '' }); }
+  muda(x) { this.setState({ f: { ...this.state.f, ...x }, erro: '' }); }
+  avisa(aviso, extra, reversivel) {
+    const antes = soDados(this.state);
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ aviso: '', volta: null }), reversivel ? 8000 : 3000);
+    this.setState({ f: null, erro: '', lista: '', aviso, volta: reversivel ? antes : null, ...extra });
+  }
+  categorias(kind) { return this.state.cats.filter((c) => c.kind === kind).map((c) => c.nome); }
+  icone(nome, kind) { const c = this.state.cats.find((x) => x.nome === nome && x.kind === kind); return ICONES[c ? c.ic : 'etiqueta']; }
+  /* Cada função devolve os nomes usados entre {{ }} no modelo. */
+  valores() {
+    const s = this.state, { tela, sub, config: c } = s, b = this.base();
+    const caixa = tela === 'investimentos' && s.caixas.find((x) => x.id === sub), cartao = tela === 'cartoes' && s.cartoes.find((x) => x.id === sub);
+    const qual = tela === 'painel' && !s.itens.length && !s.caixas.length ? 'telaInicio' : caixa ? 'caixaAberta' : cartao ? 'cartaoAberto'
+      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', investimentos: 'telaInvestimentos', cartoes: 'telaCarteira', simulacao: 'telaSimulacao', configuracoes: 'telaConfiguracoes' }[tela];
+    const item = (id, nome) => ({ nome, ic: ICONES[id], placa: 'p-' + id, atual: tela === id ? 'page' : undefined, ir: this.ir(id) });
+    return {
+      em: { [qual]: true }, temCabeca: qual !== 'telaCarteira' && qual !== 'telaConfiguracoes', temMes: qual !== 'telaInicio' && qual !== 'telaSimulacao', cabecaClasse: qual === 'telaPainel' ? 'escura' : '',
+      mesNome: b.N + ' ' + ano(b.m), mesCurto: b.N, mesMin: nomeMes(b.m), foraDeHoje: b.m !== mk(hoje()),
+      mesAnterior: () => this.setState({ mes: b.m - 1, dia: null }), mesSeguinte: () => this.setState({ mes: b.m + 1, dia: null }), irHoje: () => this.setState({ mes: mk(hoje()), dia: null }),
+      dockA: [item('painel', 'Painel'), item('lancamentos', 'Lançamentos')], dockB: [item('investimentos', 'Investimentos'), item('cartoes', 'Cartões')],
+      irSimulacao: this.ir('simulacao'), simAtual: tela === 'simulacao' ? 'page' : undefined, icSimulacao: ICONES.simulacao,
+      abrirConfiguracoes: this.ir('configuracoes'), configAtual: tela === 'configuracoes' ? 'page' : undefined,
+      olhoIc: c.ocultar ? ICONES.olhoFechado : ICONES.olho, olhoNome: c.ocultar ? 'Mostrar valores' : 'Ocultar valores', alternarOlho: () => this.configurar({ ocultar: !c.ocultar }),
+      menuAberto: s.menu, navClasse: s.menu ? 'aberta' : '', alternarMenu: () => this.setState({ menu: !s.menu }), fecharMenu: () => this.setState({ menu: false }),
+      novaRenda: this.novoItem('renda'), novaDespesa: this.novoItem('despesa'),
+      aviso: s.aviso, podeDesfazer: !!s.volta, desfazer: () => this.avisa('Desfeito', s.volta),
+      inerte: !!s.f, dialogo: !!s.f, f: {}, set: {},
+      ...this[qual](b, caixa || cartao),
+      ...(s.f ? this.formulario(b) : {})
+    };
+  }
+  /* Contas usadas por mais de uma tela. */
+  base() {
+    const s = this.state, m = s.mes, T = this.calc.tot(m);
+    const arte = (c) => (c.img ? 'center / cover url("' + c.img + '")' : c.cor);
+    /* Como o pagamento de um lançamento aparece nas telas: "Crédito Nubank", "Pix Inter", "Dinheiro". */
+    const forma = (i) => {
+      const meio = FORMAS.find((x) => x.id === i.forma) || FORMAS[0], b = i.banco && (s.cartoes.find((c) => c.id === i.banco) || { nome: '(banco removido)', cor: '#8D87A0' });
+      return { nome: meio.nome + (b ? ' ' + b.nome : ''), frase: meio.frase + (b ? ' ' + b.nome : ''), arte: b ? arte(b) : meio.arte };
+    };
+    const pagos = {};
+    T.d.forEach((x) => { const k = x.i.forma + '|' + (x.i.banco || ''); (pagos[k] = pagos[k] || { ...forma(x.i), v: 0 }).v += x.valor; });
+    return { m, T, N: maiusc(nomeMes(m)), arte, forma, pagos: Object.values(pagos).sort((a, b) => b.v - a.v) };
+  }
+  novoItem(kind, tipo) {
+    const m = this.state.mes, cats = this.categorias(kind), querida = kind === 'renda' ? 'Salário' : tipo === 'fixa' ? 'Moradia' : 'Mercado';
+    return () => this.abrir({
+      k: kind, nome: '', valor: '', cat: cats.includes(querida) ? querida : cats[0] || '__nova', novaCat: '', tipo: tipo || (kind === 'renda' ? 'fixa' : 'momento'),
+      data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix', origem: 'conta', nota: '', banco: this.state.cartoes.length === 1 ? this.state.cartoes[0].id : ''
+    });
+  }
+  novoCartao() { this.abrir({ k: 'cartao', nome: '', cor: CORES[3][1], img: '', vence: '' }); }
+}

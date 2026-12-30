@@ -1,0 +1,28 @@
+/* Ajustes do que vem antes para tablet e celular. */
+/* ---------- Telas menores ---------- */
+@media (max-width: 1020px) {
+  .gasto { grid-template-columns: minmax(140px, 1fr) minmax(90px, 1fr) 98px minmax(0, 2.3fr); } .gasto .dif, .gastos-topo > :nth-child(4) { display: none; }
+  .filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 200px); } .filtros .segmento { grid-column: 1 / -1; overflow-x: auto; }
+  .investir { grid-template-columns: minmax(0, 1fr); } .caixas { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+}
+@media (max-width: 760px) {
+  .cabeca.escura { padding: 16px 16px 10px; } .linha-mes { gap: 0; margin-bottom: 14px; } .linha-mes .mes { flex: 1 1 100%; justify-content: space-between; } .linha-mes .discreto { flex: 1 1 100%; justify-content: center; margin-bottom: -10px; } .abertura .botao { width: 100%; } .marcas .impar { display: none; }
+  .legenda { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; } .legenda b { font-size: 17px; }
+  main { padding-block: 14px 150px !important; gap: 14px; }
+  .dupla, .dupla.larga { grid-template-columns: minmax(0, 1fr); } .dupla > .bloco + .bloco { border-left: 0; border-top: 1px solid var(--linha); }
+  .gasto { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } .gasto .trilho { grid-row: 2; grid-column: 1 / -1; } .gasto .celas { grid-column: 1 / -1; font-size: 12px; } .gastos-topo > :not(.celas) { display: none; }
+  button.gasto { padding-block: 10px; } .cela { padding: 3px 0; }
+  .filtros { grid-template-columns: minmax(0, 1fr); } .filtros .segmento { flex-wrap: wrap; } .segmento button { padding-inline: 10px; } .filtros .segmento button { flex: 1 1 30%; }
+  .dia { grid-template-columns: minmax(0, 1fr); padding-block: 14px 8px; } .dia h2 { padding: 0 10px 4px; font-size: 18px; }
+  .lanc { grid-template-columns: 38px minmax(0, 1fr) auto; } .lanc .det, .lanc .lapis { display: none; } .so-celular { display: inline; }
+  .meses th, .meses td { padding-inline: 4px; } .deposito { width: 44px; padding: 0; justify-content: center; } .so-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .meses .elo { margin: 0; padding: 0 6px; }
+  .passos li { grid-template-columns: 44px minmax(0, 1fr); } .passos .botao { grid-column: 2; justify-self: start; margin-top: 8px; }
+  .nav { width: 100%; max-width: 440px; gap: 0; padding: 6px; border-radius: 22px; } .nav button.item, .nav .mais { flex: 1 1 0; width: auto; min-width: 0; } .nav .mais > .item { width: 100%; }
+  .nav-area .item { font-size: 12px; font-stretch: 84%; padding: 6px 0 5px; } .placa { width: 44px; height: 44px; border-radius: 13px; } .nav-area { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .aviso { bottom: 116px; }
+  .cortina { padding: 28px 0 0; display: flex; } .janela { width: 100%; margin-top: auto; border-radius: 20px 20px 0 0; }
+  .janela-topo { padding: 16px 10px 2px 20px; } .corpo { padding: 12px 20px 20px; } .pe { position: sticky; bottom: 0; border-radius: 0; background: var(--folha); padding: 12px 20px max(18px, env(safe-area-inset-bottom)); } .pe .cheio { order: -1; flex: 1 1 100%; } .pe .perigo { flex: 1 1 auto; margin: 0 !important; }
+  .pagos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arte { grid-template-columns: minmax(0, 1fr); } .arte .cartao { width: 200px; }
+}
