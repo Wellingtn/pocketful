@@ -68,7 +68,7 @@ Object.assign(App.prototype, {
       pedeOrigem: (ePagar && !renda) || pago, listaOrigem: (ePagar && !renda) || pago ? this.listaDeOrigem(f) : {}, pedeNota: ((ePagar || pago) && f.origem === 'outros') || (pedeDestino && f.destino === 'outros'), rotNota: pedeDestino ? 'Para onde foi (opcional)' : 'De onde veio (opcional)',
       ...(ePagar ? this.escolhaDeParcelas(f) : {}), retirarTudo: () => this.muda({ valor: escreve(tem) }), temNaCaixa: c ? 'Tem ' + dinheiro.formato.format(tem) + ' guardados.' : '',
       rotTotal: renda ? 'Quanto recebeu' : f.escopo === 'esta' ? 'Quanto pagou' : 'Quanto pagou no total', pedeResto: !!f.fatura && digitado > 0 && digitado < f.total, opResto: ePagar ? [['aberto', 'Continua em aberto'], ['desconto', 'Foi desconto']].map(([id, nome]) => ({ nome, on: f.resto === id, pick: () => this.muda({ resto: id }) })) : [],
-      pedeQuando: ePagar || eRetirar || eDeposito || !!x.pedeEstorno, rotQuando: renda ? 'Quando recebeu' : ePagar ? 'Quando pagou' : eRetirar ? 'Quando retirou' : eDeposito ? 'Quando depositou' : 'Quando voltou',
+      pedeQuando: ePagar || eRetirar || eDeposito, rotQuando: renda ? 'Quando recebeu' : ePagar ? 'Quando pagou' : eRetirar ? 'Quando retirou' : 'Quando depositou',
       pedeDestino, textoCaixa: eExcluir && c ? (tem > 0 ? 'Tem ' + dinheiro.formato.format(tem) + ' guardados. Para onde vai esse dinheiro?' : 'Ela sai da lista. O histórico continua nas contas.') : '',
       opDestino: pedeDestino ? destinos.map(([id, nome, dica]) => ({ nome, dica, on: f.destino === id, pick: () => this.muda({ destino: id }) })) : [], ...x
     };

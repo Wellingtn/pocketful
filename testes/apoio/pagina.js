@@ -24,6 +24,7 @@ class No {
   get isConnected() { let p = this; while (p.parentNode) p = p.parentNode; return !!p.raiz; }
   get parentElement() { return this.parentNode; }
   insertBefore(no, antes) { no.remove(); this.childNodes.splice(antes ? this.childNodes.indexOf(antes) : this.childNodes.length, 0, no); no.parentNode = this; return no; }
+  append(no) { this.insertBefore(no, null); }
   remove() { if (!this.parentNode) return; const l = this.parentNode.childNodes; l.splice(l.indexOf(this), 1); this.parentNode = null; }
   get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
   set textContent(t) { [...this.childNodes].forEach((n) => n.remove()); this.insertBefore(new Texto(t), null); }
@@ -34,7 +35,7 @@ class No {
 class Texto extends No { constructor(t) { super(); this.data = String(t); } get textContent() { return this.data; } }
 class Elemento extends No {
   constructor(tag) { super(); this.tagName = tag.toUpperCase(); this.attrs = new Map(); this.ouvintes = {}; this.style = {}; this.dataset = {}; this.value = ''; this.scrollLeft = 0; this.offsetLeft = 0; }
-  get id() { return this.attrs.get('id') || ''; } get type() { return this.attrs.get('type') || ''; } get disabled() { return this.attrs.has('disabled'); }
+  get id() { return this.attrs.get('id') || ''; } get type() { return this.attrs.get('type') || ''; } set type(v) { this.attrs.set('type', v); } set className(v) { this.attrs.set('class', v); } get disabled() { return this.attrs.has('disabled'); }
   setAttribute(k, v) { this.attrs.set(k, String(v)); } getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; } removeAttribute(k) { this.attrs.delete(k); }
   addEventListener(t, f) { (this.ouvintes[t] = this.ouvintes[t] || []).push(f); }
   dispara(tipo, extra = {}) { for (let p = this; p; p = p.parentNode) ((p.ouvintes || {})[tipo] || []).forEach((f) => f({ target: this, currentTarget: p, preventDefault() {}, ...extra })); }
@@ -44,7 +45,8 @@ class Elemento extends No {
 }
 
 /* ---------- Abrir ---------- */
-function abrir({ agora = '2026-12-30T10:00:00', guardado = {}, hash = '' } = {}) {
+/* Com tolerar, devolve a página mesmo quando o app para de propósito, com o motivo em falha. */
+function abrir({ agora = '2026-12-30T10:00:00', guardado = {}, hash = '', cheio = false, tolerar = false } = {}) {
   const html = fs.readFileSync(INDICE, 'utf8'), pasta = path.dirname(INDICE), documento = new Elemento('html'), baixados = [], janela = {};
   documento.raiz = true;
   const novo = (tag, attrs = {}, pai = documento) => { const e = new Elemento(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); pai.insertBefore(e, null); return e; };
@@ -67,11 +69,14 @@ function abrir({ agora = '2026-12-30T10:00:00', guardado = {}, hash = '' } = {})
     document: { documentElement: documento, activeElement: null, createElement: criar, createElementNS: (_, t) => criar(t), createTextNode: (t) => new Texto(t), querySelector: (s) => documento.querySelector(s), querySelectorAll: (s) => documento.todos(s), getElementById: (id) => documento.querySelector('#' + id), body: documento }
   });
   ctx.window = ctx.globalThis = ctx;
+  armazem.cheio = cheio;
   for (const [, attrs, dentro] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     const src = (attrs.match(/src="([^"?]*)/) || [])[1];
     if (/type="text\/plain"/.test(attrs)) { const m = novo('script', { id: (attrs.match(/id="([^"]*)"/) || [])[1] }); m.textContent = dentro; continue; }
-    vm.runInContext(src ? fs.readFileSync(path.join(pasta, src), 'utf8') : dentro, ctx, { filename: src || 'index.html' });
+    try { vm.runInContext(src ? fs.readFileSync(path.join(pasta, src), 'utf8') : dentro, ctx, { filename: src || 'index.html' }); }
+    catch (e) { armazem.cheio = false; if (!tolerar) throw e; return { falha: e, ctx, documento, memoria, baixados, texto: (sel) => documento.querySelector(sel).textContent }; }
   }
+  armazem.cheio = false;
   const do_ = (codigo) => vm.runInContext(codigo, ctx), app = do_('app');
   const p = { ctx, app, documento, memoria, baixados, janela, local, pegar: do_, armazem, ...ferramentas({ app, documento, do_ }) };
   /* As contas são sempre as dos dados de agora. Até a 2.4 elas ficavam no próprio app. */

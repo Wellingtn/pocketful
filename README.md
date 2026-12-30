@@ -26,13 +26,15 @@ Controle de gastos pessoal que roda inteiro no navegador, sem conta e sem servid
 
 **Ver para onde o dinheiro vai.** O painel mostra se o mês está positivo, quanto foi para cada tipo de gasto e as categorias que mais pesam. O gráfico pode ser uma barra única ou colunas.
 
-**Saber o que falta pagar.** As contas dos próximos 30 dias aparecem em uma lista. Ao marcar como paga, você diz de onde saiu o dinheiro. Em compra parcelada, dá para marcar só uma, algumas ou todas as parcelas.
+**Saber o que falta pagar.** As contas dos próximos 30 dias aparecem em uma lista. Ao marcar como paga, você diz quanto pagou e de onde saiu o dinheiro. A fatura do cartão pode ser paga em partes. Em compra parcelada, dá para marcar só uma, algumas ou todas as parcelas.
 
 **Testar antes de decidir.** A simulação responde se dá para pagar as contas deste mês e dos cinco seguintes e mostra o que muda se entrar mais dinheiro, se surgir um gasto ou se você antecipar parcelas.
 
+**Mudar de ideia sem bagunçar o passado.** Contas fixas podem ser pausadas ou encerradas, e compras podem ser estornadas. O que já foi pago continua no histórico, com o valor e a data de verdade.
+
 **Guardar com um plano.** Cada caixinha tem um valor por mês, a marcação de depósito feito e as retiradas, com o destino do dinheiro.
 
-**Lembrar qual cartão foi usado.** Os cartões servem só para organizar. Cadastre nome, cor ou foto e o dia do vencimento. Nunca é preciso informar o número.
+**Lembrar qual cartão foi usado.** Os cartões servem só para organizar. Cadastre nome, cor ou foto, o vencimento e o fechamento da fatura. Nunca é preciso informar o número.
 
 <table>
   <tr>

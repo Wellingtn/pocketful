@@ -4,7 +4,21 @@ O número segue o padrão `maior.menor.correção`. Os dados salvos em versões 
 
 ## 2.6.0 (30 de dezembro de 2026)
 
-- (a escrever)
+O app passa a guardar o que aconteceu separado do que foi planejado.
+
+- Editar ou excluir um lançamento, uma caixinha ou um cartão não muda mais o que já foi pago, recebido ou depositado.
+- Ao marcar como pago ou recebido, dá para informar o valor de verdade. O salário continua entrando sozinho e aceita ajuste.
+- A fatura pode ser paga em partes, com desconto ou com juros.
+- O cartão ganha o dia de fechamento, que define em qual fatura cada compra cai.
+- Contas fixas podem ser pausadas, retomadas e encerradas. Compras podem ser estornadas ou canceladas.
+- Cada depósito das caixinhas guarda o valor e a data em que foi feito.
+- O painel e a simulação mostram a mesma previsão. A média de gastos do dia a dia virou uma opção da simulação.
+- Um registro com problema fica separado, em vez de impedir os outros de abrir.
+- Backup de uma versão mais nova e datas que não existem são recusados.
+- Desfazer volta só a última ação.
+- Editar uma hipótese da simulação voltou a funcionar.
+
+Na primeira abertura, os dados passam para um formato novo. Os antigos continuam guardados no navegador, sem alteração.
 
 ## 2.5.0 (30 de dezembro de 2026)
 

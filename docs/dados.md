@@ -1,36 +1,65 @@
 # Formato dos dados
 
-Tudo fica no `localStorage` do navegador. Este é o formato 4, usado da versão 2.3 até a 2.5. Os formatos anteriores continuam sendo lidos.
+Tudo fica no `localStorage` do navegador. Este é o **formato 5**, usado a partir da versão 2.6. Os formatos anteriores continuam sendo lidos.
+
+A ideia central: o **item** diz o que deve acontecer, e o **movimento** diz o que aconteceu. Mudar um item nunca muda um movimento.
 
 ## Chaves
 
 | Chave | O que guarda |
 | --- | --- |
-| `controle-de-gastos` | Os dados. O nome é o antigo do app e não muda, para ninguém perder nada |
+| `pocketful` | Os dados, no formato 5 |
+| `controle-de-gastos` | Os dados até a versão 2.5. O app só lê, na primeira abertura, e nunca altera |
 | `controle-de-gastos-config` | Preferências: tema, navegação, gráfico, tela inicial, lembrete |
-| `controle-de-gastos-com-problema` | Cópia do que não pôde ser lido |
+| `pocketful-antes-da-conversao` | Cópia de antes da última troca de moeda, para voltar com os centavos exatos |
+| `...-com-problema` | Cópia do que não pôde ser lido |
 
-O backup é um arquivo JSON com os mesmos campos, mais `app`, `versao`, `criadoEm` e `config`.
+O backup é um arquivo JSON com os mesmos campos de `pocketful`, mais `versao`, `criadoEm` e `config`.
+
+## Convenções
+
+- **Valores** são números inteiros na menor unidade da moeda: R$ 12,50 é `1250`.
+- **Mês** é um número só: ano × 12 + mês, com janeiro igual a 0. Dezembro de 2026 é 24323.
+- **Chave de uma cobrança** é o mês dela, como `"24323"`. Parcelas antecipadas juntas usam `"a"` mais o instante em que foram antecipadas.
+- `em` é o instante do registro. Ele decide se algo do mesmo dia em que o saldo foi informado já estava nele.
 
 ## Campos
 
-`itens`, `cartoes` e `caixas` são obrigatórios. Os outros têm valor padrão.
-
 | Campo | Conteúdo |
 | --- | --- |
-| `itens` | Lançamentos: `id`, `kind` (`renda` ou `despesa`), `tipo` (`fixa` ou `momento`), `nome`, `valor`, `cat`, `data`, `forma`, `banco`, `parcelas`, `fim`, `criado`, `pagas`, `pagos` |
-| `cartoes` | `id`, `nome`, `cor`, `img`, `vence` (0 quando não informado) |
-| `caixas` | `id`, `nome`, `valor` por mês, `inicio`, `ajustes`, `feitos`, `retiradas` |
+| `formato`, `app` | `5` e `pocketful` |
+| `itens` | O previsto: `id`, `kind` (`renda` ou `despesa`), `tipo` (`fixa` ou `momento`), `nome`, `valor`, `cat`, `data`, `forma`, `banco`, `parcelas`, `fim`, `criado`, `pagas` (parcelas antecipadas), `pendentes` ("ainda não paguei"), `pausas`. Opcionais: `arquivado`, `cancelada`, `segue` (o pedaço seguinte de uma conta fixa que mudou), `juros` |
+| `movimentos` | O realizado, descrito abaixo |
+| `cartoes` | `id`, `nome`, `cor`, `img`, `vence`, `fecha`, `arquivado` |
+| `caixas` | `id`, `nome`, `valor` por mês, `inicio`, `ajustes` do plano, `arquivada` |
 | `moeda`, `cats`, `saldo` | Moeda em uso, categorias e saldo informado (`valor`, `data`, `em`) |
-| `pagoDesde` | O que venceu antes desta data e não tem marca conta como pago |
+| `pagoDesde` | O que venceu antes desta data conta como pago |
 | `sim` | Hipóteses da simulação |
+| `separados` | Registros que não puderam ser lidos, com o motivo |
 
-- **Mês** é um número só: ano × 12 + mês, com janeiro igual a 0. Dezembro de 2026 é 24323.
-- **Valores** são números na moeda em uso, arredondados para os centavos dela.
-- `pagas` guarda as parcelas antecipadas, pelo número da parcela.
-- `pagos` guarda o que foi marcado como pago, pelo mês da cobrança, com data e origem do dinheiro.
-- `feitos` guarda os depósitos feitos, pelo mês.
+## Movimentos
 
-## Limite conhecido
+Todos têm `id`, `tipo`, `data`, `valor`, `em` e `nota`.
 
-`pagos` e `feitos` não guardam o valor. Se o lançamento ou o plano mudar depois, o passado muda junto. Os casos estão em `testes/conhecidos.test.js` e serão corrigidos na versão 2.6, com o formato 5.
+| Tipo | Campos próprios | Efeito no saldo da conta |
+| --- | --- | --- |
+| `receita` | `item`, `chave` | Soma |
+| `pagamento` | `item`, `chave`, `origem` | Subtrai, se `origem` é `conta` |
+| `fatura` | `cartao`, `mes`, `origem`, e `alvos` com `quita`, ou `parcial` | Subtrai, se `origem` é `conta` |
+| `deposito` | `caixa`, `mes` | Subtrai |
+| `retirada` | `caixa`, `destino` | Soma, se `destino` é `conta` |
+| `estorno` | `item`, `destino` | Soma, se `destino` é `conta` |
+
+- `origem` é `conta`, `outros` ou `caixa:ID`.
+- `previsto` aparece quando o valor pago foi diferente do planejado.
+- `alvos` diz quais cobranças a fatura quitou e quanto coube a cada uma. `quita` lista os pagamentos parciais que entraram nessa conta.
+- O que acontece sozinho, como o salário, é registrado no dia. O `id` sai da própria cobrança, então não se repete.
+
+## Do formato 4 para o 5
+
+1. O app lê `controle-de-gastos` e separa registros com problema.
+2. Cria os movimentos do que já tinha sido recebido, pago, depositado ou retirado, com o valor que o app mostrava.
+3. Compara o antes e o depois: saldo, caixinhas, contas em aberto e cada mês, até dois anos à frente.
+4. Só grava em `pocketful` se tudo bater. Se não bater ou não couber, para, explica e oferece os dados para baixar.
+
+As regras antigas ficam em `js/dados/formato4.js`, usadas só para essa leitura.

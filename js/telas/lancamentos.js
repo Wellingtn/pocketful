@@ -8,7 +8,7 @@ Object.assign(App.prototype, {
     const entra = soma(vis.filter((x) => x.i.kind === 'renda'), (x) => x.valor), sai = soma(vis.filter((x) => x.i.kind === 'despesa'), (x) => x.valor);
     const pausadas = s.itens.filter((i) => !i.arquivado && (i.pausas || []).some((p) => p.ate === null));
     const linha = (x) => {
-      const renda = x.i.kind === 'renda', tipo = x.g === 'fixa' ? 'Fixa' : x.g === 'parcela' ? this.calc.rotuloParcela(x) : renda ? 'De momento' : 'À vista', pag = renda ? 'Recebido' : forma(x.i).nome;
+      const renda = x.i.kind === 'renda', tipo = x.g === 'fixa' ? 'Fixa' : x.g === 'parcela' ? this.calc.rotuloParcela(x) : renda ? 'De momento' : 'À vista', pag = renda ? (x.feito ? 'Recebido' : 'A receber') : forma(x.i).nome;
       return { nome: x.i.nome, cat: x.i.cat, ic: this.icone(x.i.cat, x.i.kind), tipo, pag, resto: tipo[0].toLowerCase() + tipo.slice(1) + (renda ? '' : ', ' + pag), valor: (renda ? '+ ' : '\u2212 ') + real(x.valor), classe: renda ? 'entra' : '', editar: () => this.editarItem(x.compra || x.i), ...this.selo(x) };
     };
     return {

@@ -91,7 +91,8 @@ function conferir4(d, separados) {
   const cats = Array.isArray(d.cats) ? d.cats.filter((c) => c && typeof c.nome === 'string' && c.nome.trim()).map((c) => ({ kind: c.kind === 'renda' ? 'renda' : 'despesa', nome: txt(c.nome), ic: Object.hasOwn(ICONES, c.ic) ? c.ic : 'etiqueta' })) : [...CATS_PADRAO];
   itens.forEach((i) => { if (!cats.some((c) => c.kind === i.kind && c.nome === i.cat)) cats.push({ kind: i.kind, nome: i.cat, ic: 'etiqueta' }); });
   return {
-    itens, cats, sim: conferirSim(d.sim), pagoDesde: DATA.test(d.pagoDesde) ? d.pagoDesde : hoje(), moeda: MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL',
+    itens, cats, sim: conferirSim(d.sim), /* Com o relógio do aparelho errado, a data de corte podia ficar no futuro. */
+    pagoDesde: dataReal(d.pagoDesde) && d.pagoDesde < hoje() ? d.pagoDesde : hoje(), moeda: MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL',
     cartoes: semRepetir(cada('cartão', d.cartoes, (c) => { if (!COR.test(c.cor) || (c.img && !IMAGEM.test(c.img))) throw new Error('cartão'); return { id: txt(c.id), nome: txt(c.nome), cor: c.cor, img: c.img || '', vence: Number.isInteger(c.vence) && c.vence >= 1 && c.vence <= 31 ? c.vence : 0 }; })),
     saldo: d.saldo && typeof d.saldo.valor === 'number' && isFinite(d.saldo.valor) && DATA.test(d.saldo.data) ? { valor: d.saldo.valor, data: d.saldo.data, em: instante(d.saldo.em) } : null,
     caixas: semRepetir(cada('caixinha', d.caixas, (c) => {

@@ -20,3 +20,7 @@ test('antecipar na simulação economiza e livra os meses certos', () => {
   ok.equal(fim(p, true)[1], 3720); ok.match(p.texto('.hipoteses'), /2 parcelas por R\$ 180,00, em 20 de janeiro\. Livra de outubro a novembro de 2027 e economiza R\$ 20,00\./); mesmos(p.contas.ocorr(DEZ).filter((x) => x.i.id === 't').length, 1);
 });
 test('sem saldo informado, avisa que começa do zero', () => { const p = abre({ saldo: null }); p.ir('simulacao'); ok.match(p.texto(), /começa do zero/); ok.equal(fim(p, false)[1], 1900); });
+test('editar uma hipótese abre com os dados dela e troca o valor', () => {
+  const p = abre(); p.ir('simulacao'); p.tocar('Entrar dinheiro'); p.campo('Descrição', 'Freela'); p.campo('Valor', '500'); p.campo('Quando entra', '2027-01-15'); p.salvar(); p.documento.querySelector('.hipoteses .hip').click();
+  ok.equal(p.texto('.janela h2'), 'Editar entrada simulada'); p.campo('Valor', '700'); p.salvar(); mesmos([p.app.state.sim.lista.length, fim(p, true)[1]], [1, 4600]);
+});
