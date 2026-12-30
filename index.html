@@ -384,6 +384,34 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 .talao button.antes[aria-pressed=true] { background: #A583EA; color: #1F1830; } .talao button.antes[aria-pressed=true] small { color: #1F1830; }
 .talao button.cobrada { background: var(--trilho); box-shadow: none; color: var(--apoio); cursor: default; }
 
+/* ---------- Simulação ---------- */
+.chamada-sim { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px 18px; padding: 18px clamp(18px, 2.4vw, 30px); } .chamada-sim h2 { font-size: 17px; font-weight: 600; } .chamada-sim .nota { margin-top: 2px; }
+.chamada-sim .selo, .hip .selo { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: var(--nevoa); color: var(--elo); } .hip .selo { width: 40px; height: 40px; border-radius: 11px; }
+.fatos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .fatos li { padding: 18px 22px; } .fatos h2 { font-size: 14px; font-weight: 500; color: var(--texto); } .fatos b { display: block; margin-top: 4px; font-size: 21px; line-height: 1.25; font-weight: 600; font-stretch: 106%; } .fatos .negativo, .extrato .negativo { color: var(--vinho-texto); }
+.sim-corpo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; } .sim-coluna { display: grid; gap: 20px; min-width: 0; }
+.sim-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .sim-botoes .botao { flex: 1 1 auto; padding-inline: 14px; }
+.hipoteses { margin-top: 12px; } .hipoteses li { display: grid; grid-template-columns: minmax(0, 1fr) 56px 44px; align-items: center; border-bottom: 1px solid var(--linha); } .hip { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 13px; min-height: 62px; margin-left: -8px; padding: 8px; border-radius: 12px; } .hip:hover { background: var(--nevoa); }
+.hip b { display: block; font-weight: 600; overflow-wrap: anywhere; } .hip small { display: block; color: var(--apoio); font-size: 13px; } .hipoteses .fora .hip { opacity: .62; }
+.sim-ligar { display: grid; gap: 8px; margin-top: 18px; }
+.coluna .cima, .coluna .baixo { position: relative; } .coluna .cima b, .coluna .baixo b { position: relative; z-index: 1; padding: 0 3px; background: var(--folha); } .coluna:hover .cima b, .coluna:hover .baixo b, .coluna[aria-pressed=true] .cima b, .coluna[aria-pressed=true] .baixo b { background: var(--nevoa); } .coluna b:empty { background: none !important; }
+.coluna u { position: absolute; left: 50%; width: 46px; margin-left: -23px; border-top: 2.5px dashed var(--ouro); } .chaves i.cheio { border-top-width: 8px; border-radius: 2px; } .sim-coluna .chaves i.antes { border-top: 2.5px dashed var(--ouro); }
+.extrato { margin-top: 10px; } .extrato li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--linha); } .extrato li:last-child { border: 0; padding-bottom: 0; } .dia-ext { color: var(--apoio); } .extrato .entra .num { color: var(--elo); } .extrato .marco { font-weight: 600; } .extrato .marco span:nth-child(2) { margin-left: -36px; }
+.extrato em { margin-left: 8px; padding: 2px 8px; border-radius: 7px; background: var(--ouro-claro); color: var(--ouro-texto); font-size: 12px; font-style: normal; font-weight: 500; }
+.so-lateral { display: none !important; } .p-simulacao { background: #4B2F86; color: #E6DDF6; }
+
+/* ---------- Pago e a pagar ---------- */
+.situacao-pg { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px 0 11px; border-radius: var(--r-campo); box-shadow: inset 0 0 0 1px var(--borda); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.situacao-pg .ic { width: 18px; height: 18px; stroke-width: 2; } .situacao-pg:hover { background: var(--nevoa); }
+.situacao-pg.pago { box-shadow: none; color: var(--elo); } .situacao-pg.vencida { box-shadow: inset 0 0 0 1px var(--vinho-borda); color: var(--vinho-texto); } .situacao-pg.vencida:hover { background: var(--vinho-nevoa); }
+.com-sit { display: grid; grid-template-columns: minmax(0, 1fr) 138px; align-items: center; gap: 4px; } .prazo.vencida, small.vencida { color: var(--vinho-texto) !important; }
+.contas { margin-top: 8px; } .contas li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 142px; align-items: center; gap: 4px 14px; padding: 9px 0; border-bottom: 1px solid var(--linha); } .contas li:last-child { border: 0; padding-bottom: 0; }
+.contas .selo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--nevoa); color: var(--elo); } .contas .mini { width: 40px; height: 26px; }
+.conta-nome b, .saidas b, .linha-chave b { display: block; font-weight: 600; } .conta-nome small, .saidas small, .linha-chave small { display: block; color: var(--apoio); font-size: 13px; }
+.fatura { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 20px clamp(18px, 2.4vw, 30px); } .fatura h2 { font-size: 15px; font-weight: 500; color: var(--texto); } .fatura b { font-size: 25px; font-weight: 600; font-stretch: 108%; } .fatura .nota { margin: 0; }
+.saidas li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 20px; min-height: 58px; padding: 7px 10px; border-bottom: 1px solid var(--linha); } .saidas li:last-child { border: 0; } .saidas .elo { margin: 0 -10px 0 0; }
+.linha-chave { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 8px 7px 14px; border-radius: var(--r-campo); box-shadow: inset 0 0 0 1px var(--linha); }
+.alvo { padding: 14px 16px; border-radius: var(--r-campo); background: var(--nevoa); font-size: 17px; } .alvo b { font-weight: 600; }
+
 /* ---------- Saldo estimado ---------- */
 .saldo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 34px; align-items: center; padding: 22px clamp(18px, 2.4vw, 30px); }
 .saldo h2, .saldo h3 { font-size: 15px; font-weight: 500; color: var(--texto); } .saldo-valor { display: block; font-size: 31px; line-height: 1.2; font-weight: 600; font-stretch: 110%; letter-spacing: -.015em; }
@@ -444,6 +472,7 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
   [data-nav=lateral] .nav .item:not([aria-current]):hover { background: var(--uva-2); }
   [data-nav=lateral] .placa { width: 36px; height: 36px; border-radius: 11px; } [data-nav=lateral] .placa .ic { width: 20px; height: 20px; }
   [data-nav=lateral] .item:hover .placa { transform: none; }
+  [data-nav=lateral] .so-lateral { display: flex !important; }
   [data-nav=lateral] .nav-pe { display: flex; gap: 6px; margin: auto 4px 0; }
   .nav-pe button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; color: #CFC5E4; } .nav-pe button:hover { background: var(--uva-2); color: #fff; } .nav-pe [aria-current] { background: #4B2F86; color: #fff; }
   [data-nav=lateral] .rodas { left: calc(100% + 26px); bottom: auto; top: -26px; transform: none; } [data-nav=lateral] .roda { --de: -90px; }
@@ -509,6 +538,9 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
   .abas-mes { margin-top: -34px; } .saldo { grid-template-columns: minmax(0, 1fr); } .saldo .botao { width: 100%; } .saldo-fim { padding-left: 0; border-left: 0; }
   .lista-carnes { height: 58vh; margin-inline: -20px; padding-inline: 20px; }
   .corpo .lista-painel { scroll-margin-bottom: 96px; }
+  .folha > .entre > .botao { width: 100%; }
+  .chamada-sim { grid-template-columns: 48px minmax(0, 1fr); } .chamada-sim .botao { grid-column: 1 / -1; } .fatos, .sim-corpo { grid-template-columns: minmax(0, 1fr); gap: 12px; } .fatos li { padding: 14px 18px; } .sim-coluna { gap: 14px; }
+  .com-sit { grid-template-columns: minmax(0, 1fr) 44px; gap: 0; } .com-sit .situacao-pg, .contas .situacao-pg { width: 44px; padding: 0; } .contas li { grid-template-columns: 40px minmax(0, 1fr) auto 44px; gap: 4px 11px; } .fatura .situacao-pg { width: 100%; }
   .rodas { gap: 20px; } .roda { width: 116px; height: 116px; font-size: 13px; }
   .ajuste { flex-wrap: wrap; padding: 16px 18px; } .ajuste .lista, .ajuste .botao, .ajuste .segmento { width: 100%; } .lista.flutua .lista-painel { width: 100%; } .ajuste:has(.chave) { flex-wrap: nowrap; } .ajuste:has(.chave) > div:first-child { flex: 1 1 0; } .ajuste > :last-child { flex: 0 1 auto; max-width: 100%; } .ajuste:has(.campo, .botao, .segmento) > :last-child { flex: 1 1 100%; }
   .quadros { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; } .quadros { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; } .quadro { width: auto; padding: 6px 6px 0; font-size: 13px; line-height: 1.25; }
@@ -610,6 +642,13 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <sc-if value="{{ semSaldo }}">
 <section class="folha saldo vazia"><div><h2>Saldo estimado</h2><p class="nota">Informe quanto tem na conta hoje. O app acompanha o que entra e sai e estima quanto você tem a cada dia.</p></div><button type="button" class="botao cheio" onClick="{{ abrirSaldo }}">Cadastrar saldo</button></section>
 </sc-if>
+<section class="folha chamada-sim"><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.500l5-6 4 3 7-9M15 5.500h5v5"></path></svg></span><div><h2>{{ simTitulo }}</h2><p class="nota">{{ simTexto }}</p></div><button type="button" class="botao linha" onClick="{{ abrirSimulacao }}">Simular</button></section>
+<section class="folha bloco contas-pagar">
+<h2>Contas a pagar</h2>
+<p class="nota">{{ contasTexto }}</p>
+<sc-if value="{{ temContas }}"><ul class="contas"><sc-for list="{{ contas }}" as="c"><li><sc-if value="{{ c.arte }}"><span class="mini" aria-hidden="true" style="background: {{ c.arte }}"></span></sc-if><sc-if value="{{ c.ic }}"><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ c.ic }}"></path></svg></span></sc-if><span class="conta-nome"><b>{{ c.nome }}</b><small class="{{ c.classe }}">{{ c.quando }}</small></span><span class="num">{{ c.valor }}</span><button type="button" class="situacao-pg {{ c.classe }}" aria-label="{{ c.alt }}" onClick="{{ c.pagar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg><span class="so-largo">Marcar pago</span></button></li></sc-for></ul></sc-if>
+<sc-if value="{{ maisContas }}"><button type="button" class="elo" onClick="{{ alternarContas }}" style="margin-block: 6px -12px">{{ maisContas }}</button></sc-if>
+</section>
 <section class="folha bloco">
 <h2>Onde você mais gasta</h2>
 <sc-if value="{{ temCategoria }}">
@@ -697,7 +736,7 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <sc-for list="{{ dias }}" as="d">
 <section class="dia">
 <h2>{{ d.dia }}<span>{{ d.semana }}</span></h2>
-<ul><sc-for list="{{ d.linhas }}" as="l"><li><button type="button" class="lanc" onClick="{{ l.editar }}"><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.ic }}"></path></svg></span><span><b>{{ l.nome }}</b><small>{{ l.cat }}<span class="so-celular">, {{ l.resto }}</span></small></span><span class="det">{{ l.tipo }}</span><span class="det">{{ l.pag }}</span><span class="num {{ l.classe }}">{{ l.valor }}</span><svg class="ic lapis" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-4L15.500 4.500l4 4L8 20H4Z"></path></svg><span class="sr">Editar</span></button></li></sc-for></ul>
+<ul><sc-for list="{{ d.linhas }}" as="l"><li class="com-sit"><button type="button" class="lanc" onClick="{{ l.editar }}"><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.ic }}"></path></svg></span><span><b>{{ l.nome }}</b><small>{{ l.cat }}<span class="so-celular">, {{ l.resto }}</span><sc-if value="{{ l.prazo }}"><span class="prazo {{ l.sitClasse }}">, {{ l.prazo }}</span></sc-if></small></span><span class="det">{{ l.tipo }}</span><span class="det">{{ l.pag }}</span><span class="num {{ l.classe }}">{{ l.valor }}</span><svg class="ic lapis" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-4L15.500 4.500l4 4L8 20H4Z"></path></svg><span class="sr">Editar</span></button><sc-if value="{{ l.temSit }}"><button type="button" class="situacao-pg {{ l.sitClasse }}" aria-label="{{ l.sitAlt }}" title="{{ l.sit }}" onClick="{{ l.pagar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.sitIc }}"></path></svg><span class="so-largo">{{ l.sit }}</span></button></sc-if></li></sc-for></ul>
 </section>
 </sc-for>
 <sc-if value="{{ semLinhas }}"><div class="sem"><span>{{ semLinhasTexto }}</span><sc-if value="{{ filtrando }}"><button type="button" class="botao linha" onClick="{{ limparFiltros }}">Limpar filtros</button></sc-if></div></sc-if>
@@ -713,7 +752,7 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 
 <sc-if value="{{ em.caixaAberta }}">
 <section class="folha bloco">
-<div class="entre"><span class="guardado">{{ cx.total }}</span><span class="situacao"><i class="{{ cx.classe }}"></i>{{ cx.status }}</span></div>
+<div class="entre" style="align-items: center"><span class="guardado">{{ cx.total }}</span><span class="situacao"><i class="{{ cx.classe }}"></i>{{ cx.status }}</span><sc-if value="{{ podeRetirar }}"><button type="button" class="botao linha" onClick="{{ retirar }}">Retirar dinheiro</button></sc-if></div>
 <div class="degraus" role="img" aria-label="Total guardado mês a mês"><sc-for list="{{ cx.barras }}" as="b"><div><b>{{ b.v }}</b><span class="degrau"><i style="height: {{ b.h }}"></i></span><span>{{ b.mes }}</span></div></sc-for></div>
 <sc-for list="{{ cx.tabelas }}" as="t">
 <h3 class="subtitulo">{{ t.nome }}</h3>
@@ -722,6 +761,7 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <tbody><sc-for list="{{ t.meses }}" as="l"><tr><th scope="row" class="{{ l.classe }}">{{ l.nome }}</th><td class="dir num">{{ l.valor }}</td><td><button type="button" class="deposito {{ l.estado }}" aria-pressed="{{ l.feito }}" onClick="{{ l.marcar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.icone }}"></path></svg><span class="so-largo">{{ l.status }}</span></button></td><td class="dir"><button type="button" class="elo" aria-label="{{ l.mudarAlt }}" onClick="{{ l.mudar }}">Mudar<span class="so-largo">&nbsp;valor</span></button></td></tr></sc-for></tbody>
 </table>
 </sc-for>
+<sc-if value="{{ cx.temSaidas }}"><h3 class="subtitulo">O que já saiu</h3><ul class="saidas"><sc-for list="{{ cx.saidas }}" as="x"><li><span><b>{{ x.nome }}</b><small>{{ x.dia }}</small></span><span class="num">{{ x.valor }}</span><sc-if value="{{ x.excluir }}"><button type="button" class="elo" onClick="{{ x.excluir }}">Excluir</button></sc-if></li></sc-for></ul></sc-if>
 </section>
 </sc-if>
 
@@ -737,6 +777,7 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <div class="aberto">
 <div class="cartao {{ aberto.classe }}" style="background: {{ aberto.arte }}; view-transition-name: {{ aberto.marca }}" role="img" aria-label="Cartão {{ aberto.nome }}"><sc-if value="{{ aberto.semImagem }}"><span>{{ aberto.nome }}</span><span class="base"><svg aria-hidden="true" width="42" height="32" viewBox="0 0 48 36" fill="none" stroke="#6E5210" stroke-width="1.3"><rect x=".7" y=".7" width="46.6" height="34.6" rx="7" fill="#DDB544"></rect><path d="M1 12h15v12H1M47 12H32v12h15M16 12c0-5 3-6 3-11M32 12c0-5-3-6-3-11M16 24c0 5 3 6 3 11M32 24c0 5-3 6-3 11"></path></svg><svg class="ic ondas" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.500a5 5 0 0 1 0 5M11 7a10 10 0 0 1 0 10M15 4.500a15 15 0 0 1 0 15"></path></svg></span></sc-if></div>
 <div class="aberto-corpo">
+<sc-if value="{{ aberto.fatura.tem }}"><section class="folha fatura {{ aberto.fatura.classe }}"><div><h2>{{ aberto.fatura.nome }}</h2><b>{{ aberto.fatura.valor }}</b><p class="nota">{{ aberto.fatura.texto }}</p></div><button type="button" class="situacao-pg {{ aberto.fatura.classe }}" onClick="{{ aberto.fatura.pagar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ aberto.fatura.ic }}"></path></svg><span>{{ aberto.fatura.botao }}</span></button></section></sc-if>
 <section class="folha bloco">
 <h2>Gasto por mês</h2>
 <div class="colunas"><sc-for list="{{ aberto.meses }}" as="b"><button type="button" class="coluna" aria-pressed="{{ b.on }}" aria-label="{{ b.alt }}" onClick="{{ b.abrir }}"><span class="cima" style="height: 146px"><b>{{ b.v }}</b><i class="sobe" style="height: {{ b.h }}"></i></span><span class="rot">{{ b.mes }}</span></button></sc-for></div>
@@ -757,6 +798,35 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <sc-if value="{{ aberto.maisCarnes }}"><button type="button" class="botao linha todos-carnes" onClick="{{ aberto.abrirCarnes }}">{{ aberto.maisCarnes }}</button></sc-if>
 </section>
 </sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ em.telaSimulacao }}">
+<sc-if value="{{ semSaldoSim }}"><div class="lembrete" role="note"><span>Sem o saldo da conta, a simulação começa do zero.</span><span class="lembrete-acoes"><button type="button" class="elo" onClick="{{ cadastrarSaldo }}">Cadastrar saldo</button></span></div></sc-if>
+<ul class="fatos"><sc-for list="{{ fatos }}" as="x"><li class="folha"><h2>{{ x.nome }}</h2><b class="{{ x.classe }}">{{ x.valor }}</b><p class="nota">{{ x.nota }}</p></li></sc-for></ul>
+<div class="sim-corpo">
+<div class="sim-coluna">
+<section class="folha bloco">
+<h2>E se…</h2>
+<p class="nota">Monte hipóteses e ligue ou desligue cada uma. Nada aqui muda suas contas de verdade.</p>
+<div class="sim-botoes"><button type="button" class="botao linha" onClick="{{ novaEntrada }}">Entrar dinheiro</button><button type="button" class="botao linha" onClick="{{ simAntecipar }}">Antecipar parcelas</button><button type="button" class="botao linha" onClick="{{ novoGasto }}">Ter um gasto</button></div>
+<sc-if value="{{ temHipotese }}"><ul class="hipoteses"><sc-for list="{{ hipoteses }}" as="h"><li class="{{ h.classe }}"><button type="button" class="hip" onClick="{{ h.editar }}"><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ h.ic }}"></path></svg></span><span><b>{{ h.nome }}</b><small>{{ h.texto }}</small></span></button><button type="button" class="chave" role="switch" aria-checked="{{ h.on }}" aria-label="{{ h.ligarAlt }}" onClick="{{ h.ligar }}"><i></i></button><button type="button" class="fechar" aria-label="{{ h.tirarAlt }}" onClick="{{ h.tirar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"></path></svg></button></li></sc-for></ul></sc-if>
+<div class="sim-ligar"><div class="linha-chave"><span><b>Contar gastos do dia a dia</b><small>{{ simDiaTexto }}</small></span><button type="button" class="chave" role="switch" aria-checked="{{ simDia.on }}" aria-label="Contar gastos do dia a dia" onClick="{{ simDia.pick }}"><i></i></button></div>
+<sc-if value="{{ temCaixasSim }}"><div class="linha-chave"><span><b>Contar depósitos nas caixinhas</b><small>{{ simGuardarTexto }}</small></span><button type="button" class="chave" role="switch" aria-checked="{{ simGuardar.on }}" aria-label="Contar depósitos nas caixinhas" onClick="{{ simGuardar.pick }}"><i></i></button></div></sc-if></div>
+</section>
+</div>
+<div class="sim-coluna">
+<section class="folha bloco">
+<h2>Saldo no fim de cada mês</h2>
+<p class="nota">Toque em um mês para ver o detalhe.</p>
+<div class="colunas"><sc-for list="{{ mesesSim }}" as="b"><button type="button" class="coluna" aria-pressed="{{ b.on }}" aria-label="{{ b.alt }}" onClick="{{ b.abrir }}"><span class="cima" style="height: {{ topoS }}"><b>{{ b.rotPos }}</b><i class="sobe" style="height: {{ b.hPos }}"></i><sc-if value="{{ b.baseCima }}"><u style="bottom: {{ b.baseCima.y }}"></u></sc-if></span><span class="baixo" style="height: {{ baseS }}"><i class="desce" style="height: {{ b.hNeg }}"></i><b>{{ b.rotNeg }}</b><sc-if value="{{ b.baseBaixo }}"><u style="top: {{ b.baseBaixo.y }}"></u></sc-if></span><span class="rot">{{ b.mes }}</span></button></sc-for></div>
+<sc-if value="{{ comparar }}"><div class="chaves"><span><i class="cheio"></i>Com a simulação</span><span><i class="antes"></i>Sem ela</span></div></sc-if>
+</section>
+<section class="folha bloco">
+<h2>{{ extratoTitulo }}</h2>
+<ul class="extrato"><sc-for list="{{ extrato }}" as="x"><li class="{{ x.classe }}"><span class="dia-ext">{{ x.dia }}</span><span>{{ x.nome }}<sc-if value="{{ x.sim }}"><em>simulado</em></sc-if></span><span class="num">{{ x.valor }}</span></li></sc-for></ul>
+</section>
 </div>
 </div>
 </sc-if>
@@ -856,6 +926,7 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 </sc-if>
 </div>
 <sc-for list="{{ dockB }}" as="a"><button type="button" class="item" aria-current="{{ a.atual }}" onClick="{{ a.ir }}"><span class="placa {{ a.placa }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.ic }}"></path></svg></span>{{ a.nome }}</button></sc-for>
+<button type="button" class="item so-lateral" aria-current="{{ simAtual }}" onClick="{{ irSimulacao }}"><span class="placa p-simulacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.500l5-6 4 3 7-9M15 5.500h5v5"></path></svg></span>Simulação</button>
 <div class="nav-pe">
 <button type="button" aria-label="{{ olhoNome }}" title="{{ olhoNome }}" onClick="{{ alternarOlho }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ olhoIc }}"></path></svg></button>
 <button type="button" aria-label="Configurações" title="Configurações" aria-current="{{ configAtual }}" onClick="{{ abrirConfiguracoes }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.200a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400ZM19.200 13.500l1.700 1.300-2 3.400-2-.800a7.400 7.400 0 0 1-2.500 1.500L14 21h-4l-.400-2.100a7.400 7.400 0 0 1-2.500-1.500l-2 .800-2-3.400 1.700-1.300a7.600 7.600 0 0 1 0-3L3.100 9.200l2-3.400 2 .800a7.400 7.400 0 0 1 2.500-1.500L10 3h4l.400 2.100a7.400 7.400 0 0 1 2.500 1.500l2-.800 2 3.400-1.700 1.300a7.600 7.600 0 0 1 0 3Z"></path></svg></button>
@@ -893,6 +964,21 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <div class="campo-lista"><span class="rotulo">Pago com</span><div class="lista  {{ listaMeio.classe }}" data-lista="{{ listaMeio.id }}" onKeyDown="{{ listaMeio.tecla }}"><sc-if value="{{ listaMeio.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaMeio.aberta }}" aria-label="{{ listaMeio.alt }}" onClick="{{ listaMeio.alternar }}"><sc-if value="{{ listaMeio.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaMeio.ic }}"></path></svg></sc-if><sc-if value="{{ listaMeio.sinal }}"><span class="sinal">{{ listaMeio.sinal }}</span></sc-if><sc-if value="{{ listaMeio.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaMeio.arte }}"></span></sc-if><span class="lista-nome">{{ listaMeio.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaMeio.aberta }}"><div class="lista-painel"><sc-if value="{{ listaMeio.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaMeio.q }}" onChange="{{ listaMeio.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaMeio.rotulo }}"><sc-for list="{{ listaMeio.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaMeio.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
 <sc-if value="{{ pedeBanco }}"><div class="campo-lista"><span class="rotulo">Banco</span><div class="lista  {{ listaBanco.classe }}" data-lista="{{ listaBanco.id }}" onKeyDown="{{ listaBanco.tecla }}"><sc-if value="{{ listaBanco.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaBanco.aberta }}" aria-label="{{ listaBanco.alt }}" onClick="{{ listaBanco.alternar }}"><sc-if value="{{ listaBanco.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaBanco.ic }}"></path></svg></sc-if><sc-if value="{{ listaBanco.sinal }}"><span class="sinal">{{ listaBanco.sinal }}</span></sc-if><sc-if value="{{ listaBanco.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaBanco.arte }}"></span></sc-if><span class="lista-nome">{{ listaBanco.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaBanco.aberta }}"><div class="lista-painel"><sc-if value="{{ listaBanco.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaBanco.q }}" onChange="{{ listaBanco.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaBanco.rotulo }}"><sc-for list="{{ listaBanco.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaBanco.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div></sc-if>
 </sc-if>
+<sc-if value="{{ ePagar }}"><div class="entre alvo"><b>{{ alvoNome }}</b><span class="num">{{ alvoValor }}</span></div></sc-if>
+<sc-if value="{{ eRetirar }}">
+<div class="entre" style="align-items: center; margin-top: -12px"><p class="nota" style="margin: 0">{{ temNaCaixa }}</p><button type="button" class="elo" onClick="{{ retirarTudo }}">Retirar tudo</button></div>
+<div><span class="rotulo" id="destino" style="margin-bottom: 6px">Para onde vai</span><div class="opcoes" role="group" aria-labelledby="destino"><sc-for list="{{ opDestino }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><b>{{ o.nome }}</b><small>{{ o.dica }}</small></button></sc-for></div></div>
+</sc-if>
+<sc-if value="{{ novaDespesa }}"><div class="linha-chave"><span><b>Já foi pago</b><sc-if value="{{ pagoNota }}"><small>{{ pagoNota }}</small></sc-if></span><button type="button" class="chave" role="switch" aria-checked="{{ pago }}" aria-label="Já foi pago" onClick="{{ alternarPago }}"><i></i></button></div></sc-if>
+<sc-if value="{{ pedeOrigem }}"><div class="campo-lista"><span class="rotulo">De onde saiu o dinheiro</span><div class="lista  {{ listaOrigem.classe }}" data-lista="{{ listaOrigem.id }}" onKeyDown="{{ listaOrigem.tecla }}"><sc-if value="{{ listaOrigem.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaOrigem.aberta }}" aria-label="{{ listaOrigem.alt }}" onClick="{{ listaOrigem.alternar }}"><sc-if value="{{ listaOrigem.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaOrigem.ic }}"></path></svg></sc-if><sc-if value="{{ listaOrigem.sinal }}"><span class="sinal">{{ listaOrigem.sinal }}</span></sc-if><sc-if value="{{ listaOrigem.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaOrigem.arte }}"></span></sc-if><span class="lista-nome">{{ listaOrigem.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaOrigem.aberta }}"><div class="lista-painel"><sc-if value="{{ listaOrigem.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaOrigem.q }}" onChange="{{ listaOrigem.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaOrigem.rotulo }}"><sc-for list="{{ listaOrigem.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaOrigem.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div></sc-if>
+<sc-if value="{{ pedeNota }}"><label class="rotulo">{{ rotNota }}<input class="campo" value="{{ f.nota }}" onChange="{{ set.nota }}"></label></sc-if>
+<sc-if value="{{ ePagar }}"><label class="rotulo">Quando pagou<input class="campo" type="date" value="{{ f.data }}" onChange="{{ set.data }}"></label></sc-if>
+<sc-if value="{{ eRetirar }}"><label class="rotulo">Quando retirou<input class="campo" type="date" value="{{ f.data }}" onChange="{{ set.data }}"></label></sc-if>
+<sc-if value="{{ eSimular }}">
+<div class="segmento" role="group" aria-label="Repetição"><sc-for list="{{ opRepete }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.nome }}</button></sc-for></div>
+<div class="lado"><label class="rotulo">{{ rotDataSim }}<input class="campo" type="date" value="{{ f.data }}" onChange="{{ set.data }}"></label><sc-if value="{{ pedeVezes }}"><label class="rotulo">Em quantas vezes<input class="campo" type="number" min="2" max="120" value="{{ f.parc }}" onChange="{{ set.parc }}"></label></sc-if></div>
+<p class="dica">É só uma simulação. Nada disso entra nos seus lançamentos.</p>
+</sc-if>
 <sc-if value="{{ eValor }}">
 <div class="opcoes" role="group" aria-label="Por quanto tempo"><sc-for list="{{ opEscopo }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><b>{{ o.nome }}</b><small>{{ o.dica }}</small></button></sc-for></div>
 <sc-if value="{{ algunsMeses }}"><label class="rotulo">Quantos meses<input class="campo" type="number" min="2" max="60" value="{{ f.n }}" onChange="{{ set.n }}"></label></sc-if>
@@ -918,11 +1004,11 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <sc-if value="{{ semResultado }}"><p class="lista-carnes nada" role="status">Nenhum carnê com essa busca. Confira o nome ou apague parte dele.</p></sc-if>
 </sc-if>
 <sc-if value="{{ eAntecipar }}">
-<div><p class="ante-nome">{{ anteNome }}</p><p class="nota">Toque nas parcelas que você já pagou antes da hora.</p>
+<div><p class="ante-nome">{{ anteNome }}</p><p class="nota">{{ anteNota }}</p>
 <div class="talao" role="group" aria-label="Parcelas"><sc-for list="{{ parcelasTalao }}" as="p"><button type="button" class="{{ p.classe }}" aria-pressed="{{ p.on }}" aria-label="{{ p.alt }}" disabled="{{ p.trava }}" onClick="{{ p.pick }}"><b>{{ p.n }}</b><small>{{ p.mes }}</small></button></sc-for></div>
 <sc-if value="{{ marcarTodas }}"><button type="button" class="elo" onClick="{{ marcarTodas }}">{{ marcarTodasNome }}</button></sc-if></div>
 <sc-if value="{{ temMarcadas }}">
-<div class="lado"><label class="rotulo">Quanto pagou por elas<input class="campo valor" inputmode="decimal" value="{{ f.valor }}" onChange="{{ set.valor }}"></label><label class="rotulo">Quando pagou<input class="campo" type="date" value="{{ f.data }}" onChange="{{ mudarDataPag }}"></label></div>
+<div class="lado"><label class="rotulo">{{ rotAnteValor }}<input class="campo valor" inputmode="decimal" value="{{ f.valor }}" onChange="{{ set.valor }}"></label><label class="rotulo">{{ rotAnteData }}<input class="campo" type="date" value="{{ f.data }}" onChange="{{ mudarDataPag }}"></label></div>
 </sc-if>
 <sc-if value="{{ perguntaSaida }}"><div><span class="rotulo" id="saiu-da-conta" style="margin-bottom: 6px">O dinheiro saiu da conta?</span><div class="segmento" role="group" aria-labelledby="saiu-da-conta"><sc-for list="{{ opSaida }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.nome }}</button></sc-for></div></div></sc-if>
 </sc-if>
@@ -1032,6 +1118,7 @@ const diasNo = (m) => new Date(ano(m), m % 12 + 1, 0).getDate();
 const iso = (m, d) => ano(m) + '-' + String(m % 12 + 1).padStart(2, '0') + '-' + String(Math.min(d, diasNo(m))).padStart(2, '0');
 const hoje = () => { const d = new Date(); return iso(d.getFullYear() * 12 + d.getMonth(), d.getDate()); };
 const diasDesde = (d) => Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5);
+const diaMes = (d) => +d.slice(8) + ' de ' + nomeMes(mk(d));
 const maiusc = (t) => t[0].toUpperCase() + t.slice(1);
 const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
@@ -1092,10 +1179,13 @@ const ICONES = {
   Presentes: 'M4 9h16v4H4ZM5.500 13v7h13v-7M12 9v11M12 9c-1.500-3-3-4.500-4.500-4.200C5.500 5.300 6 9 12 9ZM12 9c1.500-3 3-4.500 4.500-4.200C18.500 5.300 18 9 12 9Z', Lazer: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4ZM14 7.500v1.500M14 11.300v1.500M14 15v1.500',
   Compras: 'M6 8h12l1 12H5ZM9 8V7a3 3 0 0 1 6 0v1', 'Salário': 'M3 7h18v10H3ZM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM6 10h.01M18 14h.01', Freela: 'M5 6h14v9H5ZM3 18.500h18',
   pix: 'M12 3.500 20.500 12 12 20.500 3.500 12ZM7.800 7.700 12 11.900l4.200-4.200M7.800 16.300 12 12.100l4.200 4.200', debito: 'M4 9.500 12 4.500l8 5ZM6 10v7M10 10v7M14 10v7M18 10v7M4 19.500h16',
+  relogio: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM12 7.800V12l3 2',
+  simulacao: 'M4 17.500l5-6 4 3 7-9M15 5.500h5v5', antecipar: 'M5 6.500l5.500 5.500L5 17.500M12.500 6.500 18 12l-5.500 5.500',
   livro: 'M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500ZM12 6.500v13', pata: 'M12 12.500c-2.500 0-5 2.500-5 5 0 3 3 2 5 2s5 1 5-2c0-2.500-2.500-5-5-5ZM6 10.500h.01M9.500 6.500h.01M14.500 6.500h.01M18 10.500h.01',
   mala: 'M4 8h16v11H4ZM9 8V5h6v3M4 13h16', ferramenta: 'M14.500 6.500a4 4 0 0 1 5-1l-2.700 2.700 1 1.900 2 .9 1.700-2.500a4 4 0 0 1-5.500 4.700L8 20.500 4.500 17l7.500-7.500a4 4 0 0 1 2.500-3Z', camiseta: 'M8.500 4 3.500 7l2 4 2-1v10h9V10l2 1 2-4-5-3a3.500 3.500 0 0 1-7 0Z', celular: 'M7.500 3h9v18h-9ZM11 18h2'
 };
 ICONES.Presente = ICONES.Presentes;
+const VISTO = 'm5 12.500 4.500 4.500L19 7.500';
 const ICONES_CATEGORIA = ['Mercado', 'Moradia', 'Contas', 'Video game', 'Assinaturas', 'Restaurante', 'Transporte', 'Saúde', 'Presentes', 'Lazer', 'Compras', 'Salário', 'Freela', 'livro', 'pata', 'mala', 'ferramenta', 'camiseta', 'celular', 'etiqueta'];
 const CORES = [['Roxo', '#6B2FA0'], ['Laranja', '#C2560C'], ['Grafite', '#33313A'], ['Azul-marinho', '#1C3D7A'], ['Vermelho', '#B3202E'], ['Verde', '#1E6B4A'], ['Amarelo-escuro', '#8A6A08'], ['Cinza', '#6A6773']];
 const FORMAS = [
@@ -1118,8 +1208,9 @@ const CATS_PADRAO = [
 /* ---------- Dados salvos no navegador ---------- */
 const CHAVE = 'controle-de-gastos', CHAVE_CONFIG = 'controle-de-gastos-config';
 const COR = /^#[0-9a-f]{6}$/i, IMAGEM = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, DATA = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-const vazio = () => ({ itens: [], cartoes: [], caixas: [], moeda: 'BRL', cats: CATS_PADRAO, saldo: null });
-const soDados = ({ itens, cartoes, caixas, moeda, cats, saldo }) => ({ itens, cartoes, caixas, moeda, cats, saldo });
+const SIM_VAZIA = { lista: [], diaADia: true, guardar: true };
+const vazio = () => ({ itens: [], cartoes: [], caixas: [], moeda: 'BRL', cats: CATS_PADRAO, saldo: null, pagoDesde: hoje(), sim: SIM_VAZIA });
+const soDados = ({ itens, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim }) => ({ itens, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim });
 const novoId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 /* Confere cada registro, porque um arquivo de backup pode ter sido editado ou estar incompleto.
    Moeda, categorias, saldo e vencimento não existiam na versão 1, então faltarem não é erro. */
@@ -1132,18 +1223,18 @@ function conferir(d) {
   const talvez = (v) => (v === null || v === undefined ? null : mes(v));
   const itens = d.itens.map((i) => {
     if (!['renda', 'despesa'].includes(i.kind) || !['fixa', 'momento'].includes(i.tipo) || !DATA.test(i.data) || !Number.isInteger(i.parcelas) || i.parcelas < 1 || i.parcelas > 120) throw new Error('lançamento');
-    return { id: txt(i.id), kind: i.kind, tipo: i.tipo, nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat), data: i.data, ...conferirPagamento({ ...i, forma: txt(i.forma) }), parcelas: i.parcelas, fim: talvez(i.fim), criado: instante(i.criado), pagas: conferirPagas(i) };
+    return { id: txt(i.id), kind: i.kind, tipo: i.tipo, nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat), data: i.data, ...conferirPagamento({ ...i, forma: txt(i.forma) }), parcelas: i.parcelas, fim: talvez(i.fim), criado: instante(i.criado), pagas: conferirPagas(i), pagos: conferirPagos(i) };
   });
   const cats = Array.isArray(d.cats) ? d.cats.map((c) => ({ kind: c.kind === 'renda' ? 'renda' : 'despesa', nome: txt(c.nome), ic: Object.hasOwn(ICONES, c.ic) ? c.ic : 'etiqueta' })) : [...CATS_PADRAO];
   itens.forEach((i) => { if (!cats.some((c) => c.kind === i.kind && c.nome === i.cat)) cats.push({ kind: i.kind, nome: i.cat, ic: 'etiqueta' }); });
   return {
-    itens, cats, moeda: MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL',
+    itens, cats, sim: conferirSim(d.sim), pagoDesde: DATA.test(d.pagoDesde) ? d.pagoDesde : hoje(), moeda: MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL',
     cartoes: d.cartoes.map((c) => { if (!COR.test(c.cor) || (c.img && !IMAGEM.test(c.img))) throw new Error('cartão'); return { id: txt(c.id), nome: txt(c.nome), cor: c.cor, img: c.img || '', vence: Number.isInteger(c.vence) && c.vence >= 1 && c.vence <= 31 ? c.vence : 0 }; }),
     saldo: d.saldo && typeof d.saldo.valor === 'number' && isFinite(d.saldo.valor) && DATA.test(d.saldo.data) ? { valor: d.saldo.valor, data: d.saldo.data, em: instante(d.saldo.em) } : null,
     caixas: d.caixas.map((c) => {
       const feitos = {};
       Object.keys(c.feitos || {}).forEach((m) => { if (c.feitos[m]) feitos[mes(+m)] = instante(c.feitos[m]) || true; });
-      return { id: txt(c.id), nome: txt(c.nome), valor: din(c.valor), inicio: mes(c.inicio), feitos, ajustes: (c.ajustes || []).map((a) => ({ de: mes(a.de), ate: talvez(a.ate), valor: din(a.valor) })) };
+      return { id: txt(c.id), nome: txt(c.nome), valor: din(c.valor), inicio: mes(c.inicio), feitos, retiradas: (c.retiradas || []).map((x) => { if (!DATA.test(x.data)) throw new Error('retirada'); return { id: txt(x.id), data: x.data, valor: din(x.valor), destino: x.destino === 'conta' ? 'conta' : 'outros', nota: typeof x.nota === 'string' ? x.nota : '', em: instante(x.em) }; }), ajustes: (c.ajustes || []).map((a) => ({ de: mes(a.de), ate: talvez(a.ate), valor: din(a.valor) })) };
     })
   };
 }
@@ -1155,12 +1246,40 @@ function conferirPagas({ pagas, parcelas, data }) {
   });
   return r;
 }
+/* Marcas de pagamento: a chave é o mês da cobrança, ou "a" + instante para parcelas antecipadas juntas. Descarta as que não têm mais cobrança. */
+function conferirPagos({ pagos, tipo, parcelas, data, fim, pagas }) {
+  const r = {}, ini = mk(data), ultimo = tipo === 'fixa' ? (fim === null || fim === undefined ? 1e9 : fim) : ini + parcelas - 1;
+  Object.entries(pagos || {}).forEach(([k, p]) => {
+    const existe = /^a\d+$/.test(k) ? Object.values(pagas || {}).some((x) => 'a' + x.em === k) : /^\d+$/.test(k) && +k >= ini && +k <= ultimo;
+    if (!p || !existe) return;
+    if (p.aberta === true) r[k] = { aberta: true };
+    else if (DATA.test(p.data) && /^(conta|outros|caixa:.+)$/.test(p.origem)) r[k] = { data: p.data, origem: p.origem, nota: typeof p.nota === 'string' ? p.nota : '', em: Number.isInteger(p.em) ? p.em : 0 };
+  });
+  return r;
+}
+/* Hipóteses da simulação. São rascunho, então uma inválida é descartada em vez de recusar o arquivo. */
+function conferirSim(s) {
+  if (!s || !Array.isArray(s.lista)) return SIM_VAZIA;
+  const bom = (v) => typeof v === 'number' && v > 0 && isFinite(v), lista = [];
+  s.lista.forEach((h) => {
+    if (!h || typeof h.id !== 'string' || !DATA.test(h.data) || !bom(h.valor)) return;
+    const base = { id: h.id, tipo: h.tipo, valor: h.valor, data: h.data, on: h.on !== false };
+    if (h.tipo === 'antecipar' && typeof h.item === 'string' && Array.isArray(h.ks) && h.ks.length && h.ks.every(Number.isInteger)) lista.push({ ...base, item: h.item, ks: h.ks, em: Number.isInteger(h.em) ? h.em : 1 });
+    else if (h.tipo === 'lanc' && typeof h.nome === 'string' && h.nome.trim()) lista.push({ ...base, kind: h.kind === 'renda' ? 'renda' : 'despesa', nome: h.nome, repete: ['uma', 'mes', 'parc'].includes(h.repete) ? h.repete : 'uma', parcelas: Number.isInteger(h.parcelas) && h.parcelas >= 1 && h.parcelas <= 120 ? h.parcelas : 1 });
+  });
+  return { lista, diaADia: s.diaADia !== false, guardar: s.guardar !== false };
+}
+/* Verdadeiro quando os dados vieram de uma versão sem a marcação de pago: a data de corte precisa ser gravada logo. */
+let migrou = false;
 let avisoInicial = '';
 function carregar() {
   let bruto = null;
   try {
     bruto = localStorage.getItem(CHAVE);
-    return bruto ? conferir(JSON.parse(bruto)) : vazio();
+    if (!bruto) return vazio();
+    const d = JSON.parse(bruto);
+    migrou = !d.pagoDesde;
+    return conferir(d);
   } catch (e) {
     try { if (bruto) localStorage.setItem(CHAVE + '-com-problema', bruto); } catch (x) { /* sem espaço para a cópia */ }
     avisoInicial = bruto ? 'Não consegui ler os dados salvos. Restaure um backup.' : 'Este navegador está bloqueando o salvamento.';
@@ -1202,8 +1321,8 @@ function baixarArquivo(nome, tipo, conteudo) {
 }
 
 /* ---------- Aplicativo ---------- */
-const VERSAO = '2.2.0', DATA_VERSAO = '30 de dezembro de 2026', REPOSITORIO = 'https://github.com/Wellingtn/controle-de-gastos';
-const TELAS = ['painel', 'lancamentos', 'investimentos', 'cartoes', 'configuracoes'];
+const VERSAO = '2.3.0', DATA_VERSAO = '30 de dezembro de 2026', REPOSITORIO = 'https://github.com/Wellingtn/controle-de-gastos';
+const TELAS = ['painel', 'lancamentos', 'investimentos', 'cartoes', 'simulacao', 'configuracoes'];
 const SECOES = ['geral', 'aparencia', 'categorias', 'dados', 'sobre'];
 /* O endereço diz onde a pessoa está: #investimentos/abc abre a caixinha abc. */
 const lerRota = (inicio) => { const [tela, sub] = location.hash.slice(1).split('/'); return TELAS.includes(tela) ? { tela, sub: decodeURIComponent(sub || '') } : { tela: inicio, sub: '' }; };
@@ -1214,7 +1333,8 @@ const temaDoSistema = matchMedia('(prefers-color-scheme: dark)');
 class App {
   constructor() {
     const config = carregarConfig();
-    this.state = { ...carregar(), config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '' };
+    this.state = { ...carregar(), config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '', todasContas: false, simMes: 0 };
+    if (migrou) this.guardar(CHAVE, soDados(this.state));
   }
 
   setState(x) {
@@ -1278,12 +1398,12 @@ class App {
     this.state.itens.forEach((i) => {
       const ini = mk(i.data), k = m - ini, dia = Math.min(+i.data.slice(8), diasNo(m));
       if (k < 0) return;
-      if (i.tipo === 'fixa') { if (i.fim === null || m <= i.fim) r.push({ i, dia, valor: i.valor, g: 'fixa', k }); return; }
+      if (i.tipo === 'fixa') { if (i.fim === null || m <= i.fim) r.push({ i, m, chave: String(m), dia, valor: i.valor, g: 'fixa', k }); return; }
       const pagas = i.pagas || {}, juntas = {};
-      if (k < i.parcelas && !pagas[k]) r.push({ i, dia, k, g: i.parcelas > 1 ? 'parcela' : 'momento', valor: this.valorDaParcela(i, k) });
+      if (k < i.parcelas && !pagas[k]) r.push({ i, m, chave: String(m), dia, k, g: i.parcelas > 1 ? 'parcela' : 'momento', valor: this.valorDaParcela(i, k) });
       /* Parcela antecipada sai do mês dela e entra no mês em que foi paga. As que foram pagas juntas viram um lançamento só. */
       Object.keys(pagas).filter((j) => mk(pagas[j].data) === m).forEach((j) => { const p = pagas[j]; (juntas[p.data + p.em] = juntas[p.data + p.em] || { ante: p, ks: [], valor: 0 }).ks.push(+j); juntas[p.data + p.em].valor += p.valor; });
-      Object.values(juntas).forEach((x) => r.push({ i, dia: +x.ante.data.slice(8), k: x.ks[0], g: 'parcela', ...x, valor: cent(x.valor) }));
+      Object.values(juntas).forEach((x) => r.push({ i, m, chave: 'a' + x.ante.em, dia: +x.ante.data.slice(8), k: x.ks[0], g: 'parcela', ...x, valor: cent(x.valor) }));
     });
     return r;
   }
@@ -1297,26 +1417,31 @@ class App {
     return !x.ante ? 'Parcela ' + (x.k + 1) + de : x.ks.length === 1 ? 'Parcela ' + (x.k + 1) + de + ', antecipada' : 'Parcelas ' + emLista(x.ks.map((k) => k + 1)) + de + ', antecipadas';
   }
   plano(c, m) { let v = c.valor; c.ajustes.forEach((a) => { if (m >= a.de && (a.ate === null || m <= a.ate)) v = a.valor; }); return v; }
-  totalCaixa(c, ate) { return soma(Object.keys(c.feitos).filter((m) => c.feitos[m] && +m <= ate), (m) => this.plano(c, +m)); }
+  /* Depósitos até o mês, menos o que já saiu: retiradas e contas pagas com a caixinha. */
+  totalCaixa(c, ate) { return cent(soma(Object.keys(c.feitos).filter((m) => c.feitos[m] && +m <= ate), (m) => this.plano(c, +m)) - soma(this.saidasDaCaixa(c).filter((x) => mk(x.data) <= ate), (x) => x.valor)); }
   tot(m) {
     const o = this.ocorr(m), d = o.filter((x) => x.i.kind === 'despesa'), g = (n) => soma(d.filter((x) => x.g === n), (x) => x.valor);
     const renda = soma(o.filter((x) => x.i.kind === 'renda'), (x) => x.valor), desp = soma(d, (x) => x.valor);
     return { o, d, renda, desp, fixa: g('fixa'), parcela: g('parcela'), momento: g('momento'), guard: soma(this.state.caixas.filter((c) => c.feitos[m]), (c) => this.plano(c, m)), res: cent(renda - desp) };
   }
-  /* Saldo da conta: parte do valor informado e soma o que veio depois.
-     Compra em cartão com vencimento sai da conta no dia da fatura, no mês seguinte ao da compra. Sem vencimento, no dia da compra.
-     Parcela antecipada paga na hora sai no dia do pagamento.
-     No próprio dia em que o saldo foi informado só conta o que foi cadastrado depois dele; o resto já estava no valor do banco. */
-  movimento(ate) {
-    const s = this.state, { data, em } = s.saldo, r = { entrou: 0, saiu: 0, guardou: 0, semVencimento: false };
-    for (let m = mk(data) - 1; m <= mk(ate); m++) this.ocorr(m).forEach((x) => {
-      const renda = x.i.kind === 'renda', cartao = !renda && x.i.forma === 'credito' && s.cartoes.find((c) => c.id === x.i.banco), naHora = x.ante && !x.ante.naFatura, vence = !naHora && cartao && cartao.vence, dia = vence ? iso(m + 1, vence) : iso(m, x.dia);
-      if (dia > ate || dia < data || (dia === data && (vence || !((x.ante ? x.ante.em : x.i.criado) > em)))) return;
-      if (!renda && x.i.forma === 'credito' && !vence && !naHora) r.semVencimento = true;
-      r[renda ? 'entrou' : 'saiu'] += x.valor;
+  /* Saldo da conta: parte do valor informado e soma o que veio depois. Despesa só desconta quando está paga e o dinheiro saiu da conta.
+     Com prever, inclui o que ainda está em aberto e vence até a data; crédito sem vencimento entra no fim do mês seguinte ao da compra.
+     No próprio dia em que o saldo foi informado só conta o que foi marcado depois dele; o resto já estava no valor do banco. */
+  movimento(ate, prever) {
+    const s = this.state, { data, em } = s.saldo, r = { entrou: 0, saiu: 0, guardou: 0, voltou: 0, semVencimento: false }, dentro = (d, q) => d <= ate && (d > data || (d === data && q > em));
+    const marcados = s.itens.flatMap((i) => Object.keys(i.pagos || {}).filter((k) => k[0] !== 'a').map(Number));
+    for (let m = Math.min(mk(data), mk(s.pagoDesde), ...marcados) - 1; m <= Math.max(mk(ate), ...marcados); m++) this.ocorr(m).forEach((x) => {
+      if (x.i.kind === 'renda') { if (dentro(iso(m, x.dia), x.i.criado)) r.entrou += x.valor; return; }
+      const p = this.situacaoDe(x);
+      if (p.pago || p.naHora) { if (p.origem === 'conta' && dentro(p.data, p.em)) r.saiu += x.valor; return; }
+      if (!p.vence) r.semVencimento = true;
+      if (prever && (p.vence || iso(m + 1, 31)) <= ate) r.saiu += x.valor;
     });
-    s.caixas.forEach((c) => Object.keys(c.feitos).forEach((m) => { if (c.feitos[m] !== true && c.feitos[m] > em && +m >= mk(data)) r.guardou += this.plano(c, +m); }));
-    return { ...r, saldo: cent(s.saldo.valor + r.entrou - r.saiu - r.guardou) };
+    s.caixas.forEach((c) => {
+      Object.keys(c.feitos).forEach((m) => { if (c.feitos[m] !== true && c.feitos[m] > em && +m >= mk(data)) r.guardou += this.plano(c, +m); });
+      (c.retiradas || []).forEach((x) => { if (x.destino === 'conta' && dentro(x.data, x.em)) r.voltou += x.valor; });
+    });
+    return { ...r, saldo: cent(s.saldo.valor + r.entrou + r.voltou - r.saiu - r.guardou) };
   }
   porCat(d) { const r = {}; d.forEach((x) => { r[x.i.cat] = (r[x.i.cat] || 0) + x.valor; }); return r; }
   categorias(kind) { return this.state.cats.filter((c) => c.kind === kind).map((c) => c.nome); }
@@ -1325,7 +1450,7 @@ class App {
   /* ---------- Salvar ---------- */
   salvar = () => {
     const f = this.state.f, erro = (t) => this.setState({ erro: t });
-    const acao = { renda: 'salvarItem', despesa: 'salvarItem', cartao: 'salvarCartao', caixa: 'salvarCaixa', valor: 'salvarValor', categoria: 'salvarCategoria', antecipar: 'salvarAntecipacao', moeda: 'trocarMoeda', saldo: 'salvarSaldo', apagar: 'apagarTudo' }[f.k];
+    const acao = { renda: 'salvarItem', despesa: 'salvarItem', cartao: 'salvarCartao', caixa: 'salvarCaixa', valor: 'salvarValor', categoria: 'salvarCategoria', antecipar: 'salvarAntecipacao', pagar: 'salvarPagamento', retirar: 'salvarRetirada', simular: 'salvarSimulacao', moeda: 'trocarMoeda', saldo: 'salvarSaldo', apagar: 'apagarTudo' }[f.k];
     if (!acao) return;
     if ('nome' in f && !f.nome.trim()) return erro('Escreva um nome para salvar.');
     this[acao](f, lerValor(f.valor || ''), erro);
@@ -1344,29 +1469,44 @@ class App {
     const velho = f.id && s.itens.find((x) => x.id === f.id);
     novo.criado = velho ? velho.criado || 0 : Date.now();
     novo.pagas = velho ? conferirPagas({ ...novo, pagas: velho.pagas }) : {};
+    /* As marcas de pago acompanham a compra se o mês dela mudar. */
+    const anda = velho && velho.tipo === 'momento' ? mk(f.data) - mk(velho.data) : 0;
+    novo.pagos = velho ? conferirPagos({ ...novo, pagos: Object.fromEntries(Object.entries(velho.pagos || {}).map(([k, p]) => [k[0] === 'a' ? k : String(+k + anda), p])) }) : {};
+    if (!velho && f.k === 'despesa') {
+      const pago = f.pago === undefined ? this.pagoPadrao(f) : f.pago, sozinho = this.pagoPadrao(f), chave = String(mk(f.data)), falta = pago ? this.faltaNaCaixa(f.origem, f.tipo === 'fixa' ? valor : this.valorDaParcela(novo, 0)) : '';
+      if (falta) return erro(falta);
+      if (!pago && sozinho) novo.pagos = { [chave]: { aberta: true } };
+      else if (pago && !(sozinho && f.origem === 'conta')) novo.pagos = { [chave]: { data: f.data > hoje() ? hoje() : f.data, origem: f.origem, nota: f.origem === 'outros' ? f.nota.trim() : '', em: Date.now() } };
+    }
     const cats = this.categorias(f.k).includes(cat) ? s.cats : [...s.cats, { kind: f.k, nome: cat, ic: 'etiqueta' }];
     let itens;
     /* Mudar algo fixo não reescreve o passado: o antigo termina e o novo começa na data escolhida. */
     const ini = velho && velho.tipo === 'fixa' ? Math.max(mk(f.data), mk(velho.data)) : 0;
-    if (velho && ini > mk(velho.data) && s.mes > mk(velho.data)) itens = [...s.itens.map((x) => (x === velho ? { ...x, fim: ini - 1 } : x)), { ...novo, id: novoId('i'), fim: f.tipo === 'fixa' && velho.fim !== null && velho.fim >= ini ? velho.fim : null }];
+    if (velho && ini > mk(velho.data) && s.mes > mk(velho.data)) itens = [...s.itens.map((x) => (x === velho ? { ...x, fim: ini - 1, pagos: conferirPagos({ ...x, fim: ini - 1 }) } : x)), { ...novo, id: novoId('i'), fim: f.tipo === 'fixa' && velho.fim !== null && velho.fim >= ini ? velho.fim : null }];
     else if (velho) itens = s.itens.map((x) => (x === velho ? { ...novo, fim: velho.tipo === f.tipo ? velho.fim : null } : x));
     else itens = [...s.itens, novo];
     this.avisa((f.k === 'renda' ? 'Renda' : 'Despesa') + (velho ? ' atualizada' : ' adicionada'), { itens, cats, mes: velho ? s.mes : mk(f.data) });
   }
   /* Parcelas que dá para antecipar: as que ainda iam cair depois do mês do pagamento. */
   marcaveis(i, data) { return DATA.test(data) ? Array.from({ length: i.parcelas }, (_, k) => k).filter((k) => mk(i.data) + k > mk(data) && !(i.pagas || {})[k]) : []; }
+  /* Divide o que foi pago entre as parcelas, na proporção do valor de cada uma; a última leva a sobra do arredondamento. */
+  dividirValor(i, ks, valor, marca) {
+    const total = soma(ks, (k) => this.valorDaParcela(i, k)), r = {};
+    let resta = valor;
+    ks.forEach((k, j) => { const v = j === ks.length - 1 ? cent(resta) : cent(valor * this.valorDaParcela(i, k) / total); resta -= v; r[k] = { valor: v, ...marca }; });
+    return r;
+  }
   salvarAntecipacao(f, valor, erro) {
     const s = this.state, i = s.itens.find((x) => x.id === f.item), novas = this.marcaveis(i, f.data).filter((k) => f.marcadas.includes(k)), pagas = { ...i.pagas }, em = Date.now();
-    if (!novas.length && !f.tiradas.length) return erro('Toque nas parcelas que você já pagou.');
+    if (!novas.length && !f.tiradas.length) return erro(f.sim ? 'Toque nas parcelas que você anteciparia.' : 'Toque nas parcelas que você já pagou.');
     f.tiradas.forEach((k) => delete pagas[k]);
     if (novas.length) {
-      if (!DATA.test(f.data) || f.data > hoje()) return erro('A data do pagamento não pode ser no futuro.');
+      if (!DATA.test(f.data) || (!f.sim && f.data > hoje())) return erro('A data do pagamento não pode ser no futuro.');
+      if (f.sim && f.data < hoje()) return erro('Escolha uma data de hoje em diante.');
       if (f.data < i.data) return erro('A data do pagamento não pode ser antes da compra.');
       if (!valor) return erro('Informe quanto você pagou por elas.');
-      /* O desconto é dividido entre as parcelas, na proporção do valor de cada uma. */
-      const total = soma(novas, (k) => this.valorDaParcela(i, k));
-      let resta = valor;
-      novas.forEach((k, j) => { const v = j === novas.length - 1 ? cent(resta) : cent(valor * this.valorDaParcela(i, k) / total); resta -= v; pagas[k] = { data: f.data, valor: v, naFatura: f.saida === 'fatura', em }; });
+      if (f.sim) return this.mudarSim({ lista: [...s.sim.lista, { id: novoId('s'), tipo: 'antecipar', item: i.id, ks: novas, valor, data: f.data, on: true, em }] }, 'Entrou na simulação');
+      Object.assign(pagas, this.dividirValor(i, novas, valor, { data: f.data, naFatura: f.saida === 'fatura', em }));
     }
     this.avisa(novas.length ? plural(novas.length, 'parcela antecipada', 'parcelas antecipadas') : 'Antecipação desfeita', { itens: s.itens.map((x) => (x === i ? { ...i, pagas } : x)), f: f.volta || null }, true);
   }
@@ -1384,7 +1524,7 @@ class App {
     const s = this.state, nome = f.nome.trim();
     if (f.id) return this.avisa('Caixinha atualizada', { caixas: s.caixas.map((c) => (c.id === f.id ? { ...c, nome } : c)) });
     if (!valor) return erro('Informe um valor maior que zero.');
-    this.avisa('Caixinha criada', { caixas: [...s.caixas, { id: novoId('b'), nome, valor, inicio: s.mes, ajustes: [], feitos: {} }] });
+    this.avisa('Caixinha criada', { caixas: [...s.caixas, { id: novoId('b'), nome, valor, inicio: s.mes, ajustes: [], feitos: {}, retiradas: [] }] });
   }
   salvarValor(f, valor, erro) {
     const n = parseInt(f.n, 10);
@@ -1424,14 +1564,14 @@ class App {
     usarMoeda(f.para, s.config.ocultar);
     const novo = (v) => Math.max(cent(v * taxa), 1 / dinheiro.unidade);
     this.avisa('Valores convertidos para ' + nomeMoeda(f.para).toLowerCase(), {
-      moeda: f.para, volta: antes, saldo: s.saldo && { ...s.saldo, valor: cent(s.saldo.valor * taxa) }, itens: s.itens.map((i) => ({ ...i, valor: novo(i.valor), pagas: Object.fromEntries(Object.entries(i.pagas || {}).map(([k, p]) => [k, { ...p, valor: cent(p.valor * taxa) }])) })),
-      caixas: s.caixas.map((c) => ({ ...c, valor: novo(c.valor), ajustes: c.ajustes.map((a) => ({ ...a, valor: novo(a.valor) })) }))
+      moeda: f.para, volta: antes, sim: { ...s.sim, lista: s.sim.lista.map((h) => ({ ...h, valor: novo(h.valor) })) }, saldo: s.saldo && { ...s.saldo, valor: cent(s.saldo.valor * taxa) }, itens: s.itens.map((i) => ({ ...i, valor: novo(i.valor), pagas: Object.fromEntries(Object.entries(i.pagas || {}).map(([k, p]) => [k, { ...p, valor: cent(p.valor * taxa) }])) })),
+      caixas: s.caixas.map((c) => ({ ...c, valor: novo(c.valor), ajustes: c.ajustes.map((a) => ({ ...a, valor: novo(a.valor) })), retiradas: (c.retiradas || []).map((x) => ({ ...x, valor: novo(x.valor) })) }))
     }, true);
   }
 
   /* ---------- Backup e dados ---------- */
   baixar = () => {
-    baixarArquivo('pocketful-backup-' + hoje() + '.json', 'application/json', JSON.stringify({ app: CHAVE, versao: 3, criadoEm: new Date().toISOString(), ...soDados(this.state), config: this.state.config }, null, 1));
+    baixarArquivo('pocketful-backup-' + hoje() + '.json', 'application/json', JSON.stringify({ app: CHAVE, versao: 4, criadoEm: new Date().toISOString(), ...soDados(this.state), config: this.state.config }, null, 1));
     this.avisa('Backup baixado', { config: { ...this.state.config, ultimoBackup: hoje(), adiado: '' } });
   };
   restaurar = async (e) => {
@@ -1445,9 +1585,9 @@ class App {
   };
   /* Uma linha por cobrança, do primeiro mês até o atual, no formato que o Excel e o Google Planilhas brasileiros abrem. */
   exportar = () => {
-    const s = this.state, fim = mk(hoje()), ini = Math.min(fim, ...s.itens.map((i) => mk(i.data))), linhas = [['Data', 'Descrição', 'Tipo', 'Categoria', 'Pagamento', 'Banco', 'Frequência', 'Parcela', 'Valor (' + s.moeda + ')']];
+    const s = this.state, fim = mk(hoje()), ini = Math.min(fim, ...s.itens.map((i) => mk(i.data))), linhas = [['Data', 'Descrição', 'Tipo', 'Categoria', 'Pagamento', 'Banco', 'Frequência', 'Parcela', 'Situação', 'Origem do dinheiro', 'Valor (' + s.moeda + ')']];
     const campo = (v) => { const t = String(v); return '"' + (/^[=+\-@\t]/.test(t) ? "'" + t : t).replace(/"/g, '""') + '"'; };
-    for (let m = ini; m <= fim; m++) this.ocorr(m).sort((a, b) => a.dia - b.dia).forEach((x) => linhas.push([iso(m, x.dia).split('-').reverse().join('/'), x.i.nome, x.i.kind === 'renda' ? 'Renda' : 'Despesa', x.i.cat, x.i.kind === 'renda' ? '' : FORMAS.find((o) => o.id === x.i.forma).nome, x.i.banco ? (s.cartoes.find((o) => o.id === x.i.banco) || { nome: 'Banco removido' }).nome : '', x.g === 'fixa' ? 'Fixa' : 'De momento', x.g === 'parcela' ? this.rotuloParcela(x).replace(/^Parcelas? /, '') : '', escreve(x.valor)]));
+    for (let m = ini; m <= fim; m++) this.ocorr(m).sort((a, b) => a.dia - b.dia).forEach((x) => linhas.push([iso(m, x.dia).split('-').reverse().join('/'), x.i.nome, x.i.kind === 'renda' ? 'Renda' : 'Despesa', x.i.cat, x.i.kind === 'renda' ? '' : FORMAS.find((o) => o.id === x.i.forma).nome, x.i.banco ? (s.cartoes.find((o) => o.id === x.i.banco) || { nome: 'Banco removido' }).nome : '', x.g === 'fixa' ? 'Fixa' : 'De momento', x.g === 'parcela' ? this.rotuloParcela(x).replace(/^Parcelas? /, '') : '', ...((p) => (x.i.kind === 'renda' ? ['', ''] : p.pago ? ['Pago', maiusc(this.nomeOrigem(p.origem, p.nota))] : ['A pagar', '']))(x.i.kind === 'renda' ? {} : this.situacaoDe(x)), escreve(x.valor)]));
     baixarArquivo('pocketful-' + hoje() + '.csv', 'text/csv', '\uFEFF' + linhas.map((l) => l.map(campo).join(';')).join('\r\n'));
     this.avisa('Planilha baixada com ' + plural(linhas.length - 1, 'lançamento', 'lançamentos'));
   };
@@ -1463,13 +1603,14 @@ class App {
     const s = this.state, { tela, sub, config: c } = s, b = this.base();
     const caixa = tela === 'investimentos' && s.caixas.find((x) => x.id === sub), cartao = tela === 'cartoes' && s.cartoes.find((x) => x.id === sub);
     const qual = tela === 'painel' && !s.itens.length && !s.caixas.length ? 'telaInicio' : caixa ? 'caixaAberta' : cartao ? 'cartaoAberto'
-      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', investimentos: 'telaInvestimentos', cartoes: 'telaCarteira', configuracoes: 'telaConfiguracoes' }[tela];
+      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', investimentos: 'telaInvestimentos', cartoes: 'telaCarteira', simulacao: 'telaSimulacao', configuracoes: 'telaConfiguracoes' }[tela];
     const item = (id, nome) => ({ nome, ic: ICONES[id], placa: 'p-' + id, atual: tela === id ? 'page' : undefined, ir: this.ir(id) });
     return {
-      em: { [qual]: true }, temCabeca: qual !== 'telaCarteira' && qual !== 'telaConfiguracoes', temMes: qual !== 'telaInicio', cabecaClasse: qual === 'telaPainel' ? 'escura' : '',
+      em: { [qual]: true }, temCabeca: qual !== 'telaCarteira' && qual !== 'telaConfiguracoes', temMes: qual !== 'telaInicio' && qual !== 'telaSimulacao', cabecaClasse: qual === 'telaPainel' ? 'escura' : '',
       mesNome: b.N + ' ' + ano(b.m), mesCurto: b.N, mesMin: nomeMes(b.m), foraDeHoje: b.m !== mk(hoje()),
       mesAnterior: () => this.setState({ mes: b.m - 1, dia: null }), mesSeguinte: () => this.setState({ mes: b.m + 1, dia: null }), irHoje: () => this.setState({ mes: mk(hoje()), dia: null }),
       dockA: [item('painel', 'Painel'), item('lancamentos', 'Lançamentos')], dockB: [item('investimentos', 'Investimentos'), item('cartoes', 'Cartões')],
+      irSimulacao: this.ir('simulacao'), simAtual: tela === 'simulacao' ? 'page' : undefined, icSimulacao: ICONES.simulacao,
       abrirConfiguracoes: this.ir('configuracoes'), configAtual: tela === 'configuracoes' ? 'page' : undefined,
       olhoIc: c.ocultar ? ICONES.olhoFechado : ICONES.olho, olhoNome: c.ocultar ? 'Mostrar valores' : 'Ocultar valores', alternarOlho: () => this.configurar({ ocultar: !c.ocultar }),
       menuAberto: s.menu, navClasse: s.menu ? 'aberta' : '', alternarMenu: () => this.setState({ menu: !s.menu }), fecharMenu: () => this.setState({ menu: false }),
@@ -1485,7 +1626,7 @@ class App {
     const m = this.state.mes, cats = this.categorias(kind), querida = kind === 'renda' ? 'Salário' : tipo === 'fixa' ? 'Moradia' : 'Mercado';
     return () => this.abrir({
       k: kind, nome: '', valor: '', cat: cats.includes(querida) ? querida : cats[0] || '__nova', novaCat: '', tipo: tipo || (kind === 'renda' ? 'fixa' : 'momento'),
-      data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix', banco: this.state.cartoes.length === 1 ? this.state.cartoes[0].id : ''
+      data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix', origem: 'conta', nota: '', banco: this.state.cartoes.length === 1 ? this.state.cartoes[0].id : ''
     });
   }
 
@@ -1563,13 +1704,13 @@ class App {
     if (!s.saldo) return { semSaldo: true, abrirSaldo: abrir };
     const agora = this.movimento(hoje()), br = (d) => d.split('-').reverse().join('/');
     /* Se nada mais muda neste mês, a previsão que interessa é a do mês seguinte. */
-    let fim = iso(mk(hoje()), 31), depois = this.movimento(fim);
-    if (depois.saldo === agora.saldo) { fim = iso(mk(hoje()) + 1, 31); depois = this.movimento(fim); }
-    const partes = [agora.entrou && 'entraram ' + real(agora.entrou), agora.saiu && 'saíram ' + real(agora.saiu), agora.guardou && real(agora.guardou) + ' foram para as caixinhas'].filter(Boolean);
+    let fim = iso(mk(hoje()), 31), depois = this.movimento(fim, true);
+    if (depois.saldo === agora.saldo) { fim = iso(mk(hoje()) + 1, 31); depois = this.movimento(fim, true); }
+    const partes = [agora.entrou && 'entraram ' + real(agora.entrou), agora.voltou && real(agora.voltou) + ' voltaram das caixinhas', agora.saiu && 'saíram ' + real(agora.saiu), agora.guardou && real(agora.guardou) + ' foram para as caixinhas'].filter(Boolean);
     return {
       temSaldo: true, abrirSaldo: abrir, saldoHoje: real(agora.saldo), saldoClasse: agora.saldo < 0 ? 'negativo' : '', saldoFim: real(depois.saldo), saldoFimClasse: depois.saldo < 0 ? 'negativo' : '', saldoFimNome: 'Previsto para ' + +fim.slice(8) + ' de ' + nomeMes(mk(fim)),
-      saldoTexto: 'Você informou ' + real(s.saldo.valor) + ' em ' + br(s.saldo.data) + '. ' + (partes.length ? 'Depois disso, ' + [partes.slice(0, -1).join(', '), partes[partes.length - 1]].filter(Boolean).join(' e ') + '.' : 'Nada entrou nem saiu depois disso.') + ' A previsão considera só o que já está cadastrado.',
-      saldoAviso: depois.semVencimento ? 'Há compras no crédito sem cartão ou sem dia de vencimento. Elas contam na data da compra, e não quando a fatura é paga.' : ''
+      saldoTexto: 'Você informou ' + real(s.saldo.valor) + ' em ' + br(s.saldo.data) + '. ' + (partes.length ? 'Depois disso, ' + [partes.slice(0, -1).join(', '), partes[partes.length - 1]].filter(Boolean).join(' e ') + '.' : 'Nada entrou nem saiu depois disso.') + ' Conta em aberto só sai do saldo quando você marca como paga. A previsão já desconta as que estão cadastradas.',
+      saldoAviso: depois.semVencimento ? 'Há compras no crédito sem dia de vencimento, então o app não sabe quando a fatura vence.' : ''
     };
   }
 
@@ -1609,9 +1750,11 @@ class App {
     };
     return {
       voltar: this.ir('investimentos'), voltarNome: 'Todas as caixinhas', titulo: c.nome, texto: 'Plano atual de ' + real(this.plano(c, m)) + ' por mês, desde ' + nomeMes(c.inicio) + ' de ' + ano(c.inicio) + '.',
+      retirar: () => this.abrir({ k: 'retirar', cx: c.id, valor: '', data: hoje(), destino: 'conta', nota: '' }), podeRetirar: this.totalCaixa(c, Infinity) > 0,
       acaoTopo: { nome: 'Editar caixinha', pick: () => this.abrir({ k: 'caixa', id: c.id, nome: c.nome, valor: '' }) },
       cx: {
         total: real(this.totalCaixa(c, m)), status: this.situacao(c, m), classe: c.feitos[m] ? 'feito' : '', barras: this.acumulado(c, m, 8),
+        saidas: this.saidasDaCaixa(c).map((x) => ({ nome: x.nome, dia: diaMes(x.data) + ' de ' + x.data.slice(0, 4), valor: '\u2212 ' + real(x.valor), excluir: x.excluir })), temSaidas: this.saidasDaCaixa(c).length > 0,
         tabelas: [{ nome: 'Até ' + nomeMes(ult), meses: passados.map(linha) }, { nome: 'Próximos meses', meses: [1, 2, 3].map((d) => linha(ult + d)) }]
       }
     };
@@ -1641,6 +1784,7 @@ class App {
       voltar: this.comTransicao(this.ir('cartoes')), voltarNome: 'Carteira', titulo: x.nome, texto: (compras.length ? real(total) + ' em ' + plural(compras.length, 'compra', 'compras') + ' em ' + nomeMes(m) + (porMeio.length > 1 ? ': ' + porMeio.join(', ') : '') + '.' : 'Nenhuma compra em ' + nomeMes(m) + '.') + (x.vence ? ' A fatura vence no dia ' + x.vence + '.' : ''),
       acaoTopo: { nome: 'Editar cartão', pick: () => this.abrir({ k: 'cartao', id: x.id, nome: x.nome, cor: x.cor, img: x.img, vence: x.vence ? String(x.vence) : '' }) },
       aberto: {
+        fatura: this.faturaDe(x, T, m),
         nome: x.nome, arte: arte(x), marca: marcaDe(x), semImagem: !x.img, classe: x.img ? '' : 'liso', vazio: !compras.length, temCarne: carnes.length > 0, carnes, maisCarnes, abrirCarnes,
         compras: compras.map((o) => ({ dia: String(o.dia).padStart(2, '0'), nome: o.i.nome, det: o.i.cat + (o.g === 'parcela' ? ', ' + this.rotuloParcela(o).toLowerCase() : o.g === 'fixa' ? ', fixa' : '') + ', ' + FORMAS.find((f) => f.id === o.i.forma).nome.toLowerCase(), ic: this.icone(o.i.cat, 'despesa'), valor: real(o.valor), editar: () => this.editarItem(o.i) })),
         meses: meses.map(({ y, v }) => ({ mes: curto(y), on: y === m, alt: maiusc(nomeMes(y)) + ': ' + real(v), v: v ? inteiro(v) : '', h: v / maior * 120 + 'px', abrir: () => this.setState({ mes: y }) }))
@@ -1675,18 +1819,18 @@ class App {
       baixar: this.baixar, restaurar: this.restaurar, exportar: this.exportar, copiarSuporte: this.copiarSuporte, apagar: () => this.abrir({ k: 'apagar' }),
       usoTexto: plural(s.itens.length, 'lançamento', 'lançamentos') + ', ' + plural(s.cartoes.length, 'cartão', 'cartões') + ' e ' + plural(s.caixas.length, 'caixinha', 'caixinhas') + ', ocupando ' + NUM.format(tamanho) + ' KB.',
       versao: 'Versão ' + VERSAO, versaoData: DATA_VERSAO, linkProblema: REPOSITORIO + '/issues/new', linkCodigo: REPOSITORIO,
-      novidades: ['Pix, débito e crédito agora guardam o banco', 'Forma de pagamento e banco em listas que abrem', 'Compra parcelada só no Pix ou no crédito']
+      novidades: ['Simulação dos próximos meses', 'Marcar despesas como pagas, com a origem do dinheiro', 'Contas a pagar no painel e fatura paga de uma vez', 'Retirar dinheiro das caixinhas', 'Pix, débito e crédito agora guardam o banco', 'Forma de pagamento e banco em listas que abrem', 'Compra parcelada só no Pix ou no crédito']
     };
   }
 
-  telaPainel({ m, T, N, forma, pagos }) {
+  telaPainel({ m, T, N, forma, pagos, arte }) {
     const s = this.state, A = this.tot(m - 1);
     const primeiro = Math.min(m, ...s.itens.map((i) => mk(i.data)));
     const janela = [5, 4, 3, 2, 1, 0].map((d) => m - d).filter((x) => x >= primeiro);
     return {
       titulo: T.res === 0 ? N + ' está no zero a zero' : N + ' está ' + (T.res > 0 ? 'positivo' : 'negativo') + ' em ' + real(Math.abs(T.res)),
       texto: 'Entraram ' + real(T.renda) + ' e saíram ' + real(T.desp) + '.' + (T.guard ? ' Você também guardou ' + real(T.guard) + ' nas caixinhas.' : ''),
-      ...this.regua(T), ...this.gastosPorCategoria(T, A, janela, m), ...this.saldos(janela, m), ...this.ritmo(T, A, m), ...this.parcelas(T, m, forma), ...this.lembreteDeBackup(), ...this.saldoEstimado(),
+      ...this.regua(T), ...this.gastosPorCategoria(T, A, janela, m), ...this.saldos(janela, m), ...this.ritmo(T, A, m), ...this.parcelas(T, m, forma), ...this.lembreteDeBackup(), ...this.saldoEstimado(), ...this.painelDeContas(arte), ...this.chamadaSimulacao(),
       mesAntesCurto: maiusc(nomeMes(m - 1)),
       temDespesa: T.d.length > 0,
       formasMes: pagos.map((p) => ({ nome: p.nome, arte: p.arte, valor: real(p.v), w: p.v / pagos[0].v * 100 + '%' }))
@@ -1760,13 +1904,13 @@ class App {
     return { carnes: todos.slice(0, 3), maisCarnes: todos.length > 3 ? 'Mostrar todos os ' + todos.length + ' carnês' : '', abrirCarnes: () => this.abrir({ k: 'carnes', q: '', cartao: cartao || '' }) };
   }
   buscaCarnes(f, m, forma) {
-    const todos = this.carnes(m, forma, f.cartao), palavras = semAcento(f.q).split(/\s+/).filter(Boolean), lista = todos.filter((c) => palavras.every((p) => c.chave.includes(p)));
+    const todos = this.carnes(f.sim ? mk(hoje()) : m, forma, f.cartao).filter((c) => !f.sim || c.antecipar), palavras = semAcento(f.q).split(/\s+/).filter(Boolean), lista = todos.filter((c) => palavras.every((p) => c.chave.includes(p)));
     return { listaCarnes: lista, mudarBusca: (e) => this.muda({ q: e.target.value }), resumoCarnes: plural(lista.length, 'carnê', 'carnês') + ', ' + real(soma(lista, (c) => c.v)) + ' por mês em parcelas.', semResultado: !lista.length, temResultado: lista.length > 0 };
   }
   /* Só oferece antecipar quando ainda há parcela para os próximos meses. */
   anteciparDe(i, volta) {
     if (!i || !(i.parcelas > 1) || mk(i.data) + i.parcelas - 1 <= mk(hoje())) return null;
-    return () => this.abrir({ k: 'antecipar', item: i.id, data: hoje(), marcadas: [], tiradas: [], valor: '', saida: 'hora', volta: volta && volta.k === 'carnes' ? volta : null });
+    return () => this.abrir({ k: 'antecipar', item: i.id, data: hoje(), marcadas: [], tiradas: [], valor: '', saida: 'hora', sim: !!(volta && volta.sim), volta: volta && volta.k === 'carnes' && !volta.sim ? volta : null });
   }
   /* A janela mostra o carnê inteiro: tocar em uma parcela marca; tocar em uma já antecipada desfaz. */
   talao(f) {
@@ -1774,14 +1918,15 @@ class App {
     const marcar = (lista) => { const l = lista.filter((k) => livres.includes(k)); this.muda({ marcadas: l, valor: l.length ? escreve(soma(l, (k) => this.valorDaParcela(i, k))) : '' }); };
     const alternar = (lista, k) => (lista.includes(k) ? lista.filter((x) => x !== k) : [...lista, k]);
     return {
+      anteNota: f.sim ? 'Toque nas parcelas que você anteciparia. Nada muda nas suas contas de verdade.' : 'Toque nas parcelas que você já pagou antes da hora.', rotAnteValor: f.sim ? 'Quanto pagaria por elas' : 'Quanto pagou por elas', rotAnteData: f.sim ? 'Quando pagaria' : 'Quando pagou',
       anteNome: i.nome + ', ' + i.parcelas + ' parcelas de ' + dinheiro.formato.format(this.valorDaParcela(i, 0)),
       parcelasTalao: Array.from({ length: i.parcelas }, (_, k) => {
         const antes = (i.pagas || {})[k] && !f.tiradas.includes(k), cobrada = !(i.pagas || {})[k] && !livres.includes(k), on = marcadas.includes(k), mes = curto(ini + k) + '/' + String(ano(ini + k)).slice(2);
-        return { n: k + 1, mes: cobrada ? 'cobrada' : antes ? 'antecipada' : mes, on: !!(on || antes), trava: cobrada, classe: cobrada ? 'cobrada' : antes ? 'antes' : '', alt: 'Parcela ' + (k + 1) + ', ' + (cobrada ? 'já cobrada' : antes ? 'antecipada, toque para desfazer' : mes), pick: () => ((i.pagas || {})[k] ? this.muda({ tiradas: alternar(f.tiradas, k) }) : marcar(alternar(marcadas, k))) };
+        return { n: k + 1, mes: cobrada ? 'cobrada' : antes ? 'antecipada' : mes, on: !!(on || antes), trava: cobrada || (f.sim && !!antes), classe: cobrada ? 'cobrada' : antes ? 'antes' : '', alt: 'Parcela ' + (k + 1) + ', ' + (cobrada ? 'já cobrada' : antes ? 'antecipada, toque para desfazer' : mes), pick: () => ((i.pagas || {})[k] ? this.muda({ tiradas: alternar(f.tiradas, k) }) : marcar(alternar(marcadas, k))) };
       }),
       marcarTodas: livres.length > 1 ? () => marcar(marcadas.length === livres.length ? [] : livres) : null, marcarTodasNome: marcadas.length === livres.length ? 'Desmarcar todas' : 'Marcar todas as que faltam',
       temMarcadas: marcadas.length > 0, mudarDataPag: (e) => { const data = e.target.value, l = this.marcaveis(i, data).filter((k) => f.marcadas.includes(k)); this.muda({ data, marcadas: l, ...(l.length !== marcadas.length ? { valor: l.length ? escreve(soma(l, (k) => this.valorDaParcela(i, k))) : '' } : {}) }); },
-      perguntaSaida: marcadas.length > 0 && !!(cartao && cartao.vence), opSaida: [['hora', 'Já saiu'], ['fatura', 'Sai na próxima fatura']].map(([id, nome]) => ({ nome, on: f.saida === id, pick: () => this.muda({ saida: id }) }))
+      perguntaSaida: !f.sim && marcadas.length > 0 && !!(cartao && cartao.vence), opSaida: [['hora', 'Já saiu'], ['fatura', 'Sai na próxima fatura']].map(([id, nome]) => ({ nome, on: f.saida === id, pick: () => this.muda({ saida: id }) }))
     };
   }
   dicaAntecipar(f) {
@@ -1807,7 +1952,7 @@ class App {
     const entra = soma(vis.filter((x) => x.i.kind === 'renda'), (x) => x.valor), sai = soma(vis.filter((x) => x.i.kind === 'despesa'), (x) => x.valor);
     const linha = (x) => {
       const renda = x.i.kind === 'renda', tipo = x.g === 'fixa' ? 'Fixa' : x.g === 'parcela' ? this.rotuloParcela(x) : renda ? 'De momento' : 'À vista', pag = renda ? 'Recebido' : forma(x.i).nome;
-      return { nome: x.i.nome, cat: x.i.cat, ic: this.icone(x.i.cat, x.i.kind), tipo, pag, resto: tipo[0].toLowerCase() + tipo.slice(1) + (renda ? '' : ', ' + pag), valor: (renda ? '+ ' : '\u2212 ') + real(x.valor), classe: renda ? 'entra' : '', editar: () => this.editarItem(x.i) };
+      return { nome: x.i.nome, cat: x.i.cat, ic: this.icone(x.i.cat, x.i.kind), tipo, pag, resto: tipo[0].toLowerCase() + tipo.slice(1) + (renda ? '' : ', ' + pag), valor: (renda ? '+ ' : '\u2212 ') + real(x.valor), classe: renda ? 'entra' : '', editar: () => this.editarItem(x.i), ...this.selo(x) };
     };
     return {
       titulo: 'Lançamentos',
@@ -1824,7 +1969,7 @@ class App {
   formulario({ m, arte, forma }) {
     const s = this.state, f = s.f, k = f.k, novo = !f.id, eItem = k === 'renda' || k === 'despesa', eCartao = k === 'cartao', eCaixa = k === 'caixa', eValor = k === 'valor', eCategoria = k === 'categoria', eMoeda = k === 'moeda', eSaldo = k === 'saldo', eAntecipar = k === 'antecipar', eCarnes = k === 'carnes', eApagar = k === 'apagar';
     const parcelada = k === 'despesa' && f.tipo === 'momento' && f.modo === 'parc', set = {};
-    ['nome', 'valor', 'data', 'parc', 'cat', 'novaCat', 'n', 'cotacao', 'vence'].forEach((campo) => { set[campo] = (e) => this.muda({ [campo]: e.target.value }); });
+    ['nome', 'valor', 'data', 'parc', 'cat', 'novaCat', 'n', 'cotacao', 'vence', 'nota'].forEach((campo) => { set[campo] = (e) => this.muda({ [campo]: e.target.value }); });
     /* Virou parcelada com débito ou dinheiro marcado: passa para crédito. */
     const comRegra = (campo, ids) => (o, i) => ({ ...o, pick: () => { const g = { ...f, [campo]: ids[i] }, parcela = k === 'despesa' && g.tipo === 'momento' && g.modo === 'parc'; this.muda({ [campo]: ids[i], ...(parcela && !podeParcelar(f.forma) ? { forma: 'credito' } : {}) }); } });
     const escolha = (campo, itens) => itens.map(([id, nome, dica]) => ({ nome, dica, on: f[campo] === id, pick: () => this.muda({ [campo]: id }) }));
@@ -1832,10 +1977,10 @@ class App {
       f, set, foco: this.foco, salvar: this.salvar, erro: s.erro, dica: this.dica(f), perigos: this.perigos(f, m),
       fechar: this.fechar, tecla: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'file') { e.preventDefault(); this.salvar(); } },
       eItem, eDespesa: k === 'despesa', eCartao, eValor, eCategoria, eMoeda, eAntecipar, eApagar, parcelada, pedeParcela: k === 'despesa' && f.tipo === 'momento',
-      pedeNome: !eValor && !eMoeda && !eSaldo && !eAntecipar && !eCarnes && !eApagar, temSalvar: !eCarnes, eCarnes, ...(eCarnes ? this.buscaCarnes(f, m, forma) : {}), ...(eAntecipar ? this.talao(f) : {}), antecipar: k === 'despesa' && parcelada && f.id ? this.anteciparDe(s.itens.find((i) => i.id === f.id)) : null, teclado: eSaldo ? 'text' : 'decimal', pedeValor: eItem || eValor || eSaldo || (eCaixa && novo), catNova: eItem && f.cat === '__nova', algunsMeses: eValor && f.escopo === 'alguns',
-      dTitulo: { renda: novo ? 'Nova renda' : 'Editar renda', despesa: novo ? 'Nova despesa' : 'Editar despesa', cartao: novo ? 'Novo cartão' : 'Editar cartão', caixa: novo ? 'Nova caixinha' : 'Editar caixinha', valor: 'Mudar valor de ' + (eValor ? nomeMes(f.m) : ''), categoria: f.antes ? 'Editar categoria' : 'Nova categoria de ' + f.kind, moeda: 'Mudar para ' + (eMoeda ? nomeMoeda(f.para).toLowerCase() : ''), antecipar: 'Antecipar parcelas', carnes: 'Carnês em aberto', saldo: s.saldo ? 'Atualizar saldo' : 'Cadastrar saldo', apagar: 'Apagar tudo?' }[k],
-      dAcao: { renda: 'Salvar renda', despesa: 'Salvar despesa', cartao: 'Salvar cartão', caixa: novo ? 'Criar caixinha' : 'Salvar caixinha', valor: 'Mudar valor', categoria: 'Salvar categoria', moeda: 'Converter e mudar', antecipar: 'Salvar', saldo: 'Salvar saldo', apagar: 'Apagar tudo' }[k], acaoClasse: eApagar ? 'botao cheio vinho' : 'botao cheio',
-      rotNome: eCartao ? 'Nome do cartão' : eCaixa ? 'Para que é essa caixinha?' : eCategoria ? 'Nome da categoria' : 'Descrição', rotValor: eSaldo ? 'Quanto tem na conta agora' : parcelada ? 'Valor total da compra' : eCaixa ? 'Quanto guardar por mês' : eValor ? 'Novo valor' : 'Valor',
+      pedeNome: !eValor && !eMoeda && !eSaldo && !eAntecipar && !eCarnes && !eApagar && k !== 'pagar' && k !== 'retirar', ...this.formPagamento(f), ...this.formSimulacao(f), temSalvar: !eCarnes, eCarnes, ...(eCarnes ? this.buscaCarnes(f, m, forma) : {}), ...(eAntecipar ? this.talao(f) : {}), antecipar: k === 'despesa' && parcelada && f.id ? this.anteciparDe(s.itens.find((i) => i.id === f.id)) : null, teclado: eSaldo ? 'text' : 'decimal', pedeValor: eItem || eValor || eSaldo || k === 'retirar' || k === 'simular' || (eCaixa && novo), catNova: eItem && f.cat === '__nova', algunsMeses: eValor && f.escopo === 'alguns',
+      dTitulo: { renda: novo ? 'Nova renda' : 'Editar renda', despesa: novo ? 'Nova despesa' : 'Editar despesa', cartao: novo ? 'Novo cartão' : 'Editar cartão', caixa: novo ? 'Nova caixinha' : 'Editar caixinha', valor: 'Mudar valor de ' + (eValor ? nomeMes(f.m) : ''), categoria: f.antes ? 'Editar categoria' : 'Nova categoria de ' + f.kind, moeda: 'Mudar para ' + (eMoeda ? nomeMoeda(f.para).toLowerCase() : ''), antecipar: f.sim ? 'E se eu antecipar?' : 'Antecipar parcelas', carnes: f.sim ? 'Qual compra anteciparia?' : 'Carnês em aberto', pagar: f.jaPago ? 'Pagamento' : 'Marcar como pago', retirar: 'Retirar dinheiro', simular: (f.id ? 'Editar ' : '') + (f.kind === 'renda' ? (f.id ? 'entrada simulada' : 'E se entrar mais dinheiro?') : f.id ? 'gasto simulado' : 'E se eu gastar com isto?'), saldo: s.saldo ? 'Atualizar saldo' : 'Cadastrar saldo', apagar: 'Apagar tudo?' }[k],
+      dAcao: { renda: 'Salvar renda', despesa: 'Salvar despesa', cartao: 'Salvar cartão', caixa: novo ? 'Criar caixinha' : 'Salvar caixinha', valor: 'Mudar valor', categoria: 'Salvar categoria', moeda: 'Converter e mudar', antecipar: f.sim ? 'Simular' : 'Salvar', pagar: f.jaPago ? 'Salvar' : 'Marcar como pago', retirar: 'Retirar', simular: 'Simular', saldo: 'Salvar saldo', apagar: 'Apagar tudo' }[k], acaoClasse: eApagar ? 'botao cheio vinho' : 'botao cheio',
+      rotNome: eCartao ? 'Nome do cartão' : eCaixa ? 'Para que é essa caixinha?' : eCategoria ? 'Nome da categoria' : 'Descrição', rotValor: eSaldo ? 'Quanto tem na conta agora' : k === 'retirar' ? 'Quanto vai retirar' : parcelada ? 'Valor total da compra' : eCaixa ? 'Quanto guardar por mês' : eValor ? 'Novo valor' : 'Valor',
       rotData: f.tipo === 'fixa' ? (novo ? 'Primeiro mês e dia' : 'Vale a partir de') : k === 'renda' ? 'Data' : 'Data da compra',
       opTipo: escolha('tipo', [['fixa', 'Fixa, todo mês'], ['momento', 'De momento, uma vez']]).map(comRegra('tipo', ['fixa', 'momento'])), opModo: escolha('modo', [['vista', 'À vista'], ['parc', 'Parcelada']]).map(comRegra('modo', ['vista', 'parc'])),
       ...(k === 'despesa' ? this.listasDePagamento(f, parcelada, arte) : {}), listaCat: eItem ? this.listaDeCategorias(f) : {},
@@ -1902,6 +2047,237 @@ class App {
     };
   }
 
+  /* ---------- Pago ou a pagar ----------
+     Compra à vista no Pix, débito ou dinheiro sai na hora, então já nasce paga. Conta fixa, parcela e crédito esperam a pessoa marcar.
+     O que venceu antes de existir a marcação (pagoDesde) conta como pago, para o histórico não aparecer vencido.
+     Cada marca fica no lançamento, em pagos[chave]: { data, origem, nota, em } ou { aberta: true } para "ainda não paguei". */
+  situacaoDe(x) {
+    const s = this.state, i = x.i, marca = (i.pagos || {})[x.chave], credito = i.forma === 'credito', cartao = credito && s.cartoes.find((c) => c.id === i.banco), proprio = iso(x.m, x.dia);
+    const naHora = !marca && (x.ante ? !x.ante.naFatura : x.g === 'momento' && !credito), vence = !credito || (x.ante && !x.ante.naFatura) ? proprio : cartao && cartao.vence ? iso(x.m + 1, cartao.vence) : '';
+    if (marca && !marca.aberta) return { vence, pago: true, data: marca.data, origem: marca.origem, nota: marca.nota, em: marca.em };
+    if (naHora) return { vence, naHora, pago: proprio <= hoje(), data: proprio, origem: 'conta', em: x.ante ? x.ante.em : i.criado || 0 };
+    if (!marca && (vence || iso(x.m + 1, 1)) < s.pagoDesde) return { vence, pago: true, data: vence || iso(x.m + 1, 1), origem: 'conta', em: 0 };
+    return { vence, pago: false, vencida: !!vence && vence < hoje() };
+  }
+  nomeOrigem(origem, nota) {
+    if (origem === 'conta') return 'saldo em conta';
+    if (origem === 'outros') return nota || 'outros';
+    const c = this.state.caixas.find((x) => 'caixa:' + x.id === origem);
+    return c ? 'caixinha ' + c.nome : 'caixinha removida';
+  }
+  valorDaChave(i, chave) {
+    if (chave[0] === 'a') return cent(soma(Object.values(i.pagas || {}).filter((p) => 'a' + p.em === chave), (p) => p.valor));
+    return i.tipo === 'fixa' ? i.valor : this.valorDaParcela(i, +chave - mk(i.data));
+  }
+  marcar(alvos, marca) { return this.state.itens.map((i) => { const meus = alvos.filter((a) => a.id === i.id); return meus.length ? { ...i, pagos: { ...i.pagos, ...Object.fromEntries(meus.map((a) => [a.chave, marca])) } } : i; }); }
+  /* Mensagem de erro quando a caixinha escolhida não tem dinheiro para pagar. */
+  faltaNaCaixa(origem, valor, alvos = []) {
+    const c = this.state.caixas.find((x) => 'caixa:' + x.id === origem);
+    if (!c) return '';
+    const volta = soma(alvos.filter((a) => { const i = this.state.itens.find((x) => x.id === a.id), p = i && (i.pagos || {})[a.chave]; return p && p.origem === origem; }), (a) => this.valorDaChave(this.state.itens.find((x) => x.id === a.id), a.chave));
+    const tem = cent(this.totalCaixa(c, Infinity) + volta);
+    return valor > tem ? 'A caixinha ' + c.nome + ' tem só ' + dinheiro.formato.format(tem) + '.' : '';
+  }
+  abrirPagamento(alvos, nome, valor, sit) { return () => this.abrir({ k: 'pagar', alvos, alvo: nome, total: valor, jaPago: !!sit.pago, data: sit.pago ? sit.data : hoje(), origem: sit.pago ? sit.origem : 'conta', nota: sit.nota || '' }); }
+  salvarPagamento(f, _, erro) {
+    if (!DATA.test(f.data) || f.data > hoje()) return erro('A data do pagamento não pode ser no futuro.');
+    const falta = this.faltaNaCaixa(f.origem, f.total, f.alvos);
+    if (falta) return erro(falta);
+    this.avisa('Marcado como pago', { itens: this.marcar(f.alvos, { data: f.data, origem: f.origem, nota: f.origem === 'outros' ? f.nota.trim() : '', em: Date.now() }) }, true);
+  }
+
+  /* Contas em aberto até a data, com a fatura de cada cartão em uma linha só. */
+  contasAPagar(ate) {
+    const s = this.state, g = {};
+    for (let m = mk(s.pagoDesde) - 1; m <= mk(ate); m++) this.ocorr(m).filter((x) => x.i.kind === 'despesa').forEach((x) => {
+      const p = this.situacaoDe(x), cartao = x.i.forma === 'credito' && s.cartoes.find((c) => c.id === x.i.banco);
+      if (p.pago || p.naHora || (p.vence || iso(m + 1, 31)) > ate) return;
+      const k = cartao ? 'f' + cartao.id + '|' + m : x.i.id + '|' + x.chave;
+      g[k] = g[k] || { nome: cartao ? 'Fatura ' + cartao.nome + ' de ' + nomeMes(m) : x.i.nome, vence: p.vence, vencida: p.vencida, valor: 0, alvos: [], cartao, i: x.i };
+      g[k].valor = cent(g[k].valor + x.valor);
+      g[k].alvos.push({ id: x.i.id, chave: x.chave });
+    });
+    return Object.values(g).sort((a, b) => (a.vence || '9') < (b.vence || '9') ? -1 : 1);
+  }
+  painelDeContas(arte) {
+    const LIMITE = 4, s = this.state, d = new Date();
+    d.setDate(d.getDate() + 30);
+    const l = this.contasAPagar(iso(d.getFullYear() * 12 + d.getMonth(), d.getDate())), vencidas = l.filter((c) => c.vencida).length;
+    return {
+      temContas: l.length > 0, semContas: !l.length, contasTexto: l.length ? real(soma(l, (c) => c.valor)) + ' nos próximos 30 dias' + (vencidas ? ', com ' + plural(vencidas, 'conta vencida', 'contas vencidas') : '') + '.' : 'Nada em aberto nos próximos 30 dias.',
+      contas: l.slice(0, s.todasContas ? l.length : LIMITE).map((c) => ({
+        nome: c.nome, valor: real(c.valor), arte: c.cartao ? arte(c.cartao) : '', ic: c.cartao ? '' : this.icone(c.i.cat, 'despesa'), classe: c.vencida ? 'vencida' : '', pagar: this.abrirPagamento(c.alvos, c.nome, c.valor, {}), alt: 'Marcar ' + c.nome + ' como pago',
+        quando: !c.vence ? 'Cartão sem dia de vencimento' : c.vence === hoje() ? 'Vence hoje' : (c.vencida ? 'Venceu em ' : 'Vence em ') + diaMes(c.vence)
+      })),
+      maisContas: l.length <= LIMITE ? '' : s.todasContas ? 'Mostrar menos' : 'Mostrar todas as ' + l.length + ' contas', alternarContas: () => this.setState({ todasContas: !s.todasContas })
+    };
+  }
+  /* A fatura do mês em um cartão: o que foi no crédito e quanto disso já está pago. */
+  faturaDe(x, T, m) {
+    const l = T.d.filter((o) => o.i.banco === x.id && o.i.forma === 'credito' && !(o.ante && !o.ante.naFatura)).map((o) => ({ o, p: this.situacaoDe(o) })), abertas = l.filter((y) => !y.p.pago), valor = cent(soma(l, (y) => y.o.valor)), falta = cent(soma(abertas, (y) => y.o.valor));
+    if (!l.length) return { tem: false };
+    const pago = !abertas.length, alvos = (pago ? l : abertas).map((y) => ({ id: y.o.i.id, chave: y.o.chave })), v = l[0].p.vence, vencida = !pago && abertas.some((y) => y.p.vencida);
+    return {
+      tem: true, valor: real(valor), classe: pago ? 'pago' : vencida ? 'vencida' : '', nome: 'Fatura de ' + nomeMes(m), botao: pago ? 'Paga' : 'Marcar como paga', ic: pago ? VISTO : ICONES.relogio, pagar: this.abrirPagamento(alvos, 'Fatura ' + x.nome + ' de ' + nomeMes(m), pago ? valor : falta, pago ? l[0].p : {}),
+      texto: pago ? 'Paga em ' + diaMes(l[0].p.data) + ', com ' + this.nomeOrigem(l[0].p.origem, l[0].p.nota) + '.' : (falta < valor ? 'Faltam ' + real(falta) + '. ' : '') + (!v ? 'Informe o dia do vencimento em Editar cartão.' : v === hoje() ? 'Vence hoje.' : (vencida ? 'Venceu em ' : 'Vence em ') + diaMes(v) + '.')
+    };
+  }
+  /* O botão de situação ao lado de cada despesa em Lançamentos. */
+  selo(x) {
+    if (x.i.kind === 'renda') return { temSit: false };
+    const p = this.situacaoDe(x);
+    return {
+      temSit: true, sit: p.pago ? 'Pago' : p.naHora ? 'Agendado' : 'Marcar pago', sitClasse: p.pago ? 'pago' : p.vencida ? 'vencida' : '', sitIc: p.pago ? VISTO : ICONES.relogio,
+      sitAlt: x.i.nome + ': ' + (p.pago ? 'pago com ' + this.nomeOrigem(p.origem, p.nota) + ', toque para mudar' : p.vencida ? 'vencida, marcar como pago' : 'marcar como pago'), pagar: this.abrirPagamento([{ id: x.i.id, chave: x.chave }], x.i.nome, x.valor, p),
+      prazo: p.pago ? (p.origem === 'conta' ? '' : 'pago com ' + this.nomeOrigem(p.origem, p.nota)) : p.naHora ? '' : !p.vence ? '' : (p.vencida ? 'venceu em ' : 'vence em ') + diaMes(p.vence)
+    };
+  }
+
+  /* ---------- Retiradas da caixinha ---------- */
+  saidasDaCaixa(c) {
+    const r = (c.retiradas || []).map((x) => ({ data: x.data, valor: x.valor, nome: x.destino === 'conta' ? 'Voltou para o saldo em conta' : 'Foi para ' + (x.nota || 'outros'), excluir: () => this.avisa('Retirada excluída', { caixas: this.state.caixas.map((k) => (k.id === c.id ? { ...k, retiradas: k.retiradas.filter((y) => y.id !== x.id) } : k)) }, true) }));
+    this.state.itens.forEach((i) => Object.entries(i.pagos || {}).forEach(([k, p]) => { if (p.origem === 'caixa:' + c.id) r.push({ data: p.data, valor: this.valorDaChave(i, k), nome: 'Pagou ' + i.nome, excluir: null }); }));
+    return r.sort((a, b) => (a.data < b.data ? 1 : -1));
+  }
+  salvarRetirada(f, valor, erro) {
+    const s = this.state, c = s.caixas.find((x) => x.id === f.cx), tem = cent(this.totalCaixa(c, Infinity));
+    if (!valor) return erro('Informe quanto vai retirar.');
+    if (valor > tem) return erro('A caixinha tem só ' + dinheiro.formato.format(tem) + '.');
+    if (!DATA.test(f.data) || f.data > hoje()) return erro('A data da retirada não pode ser no futuro.');
+    const nova = { id: novoId('r'), data: f.data, valor, destino: f.destino, nota: f.destino === 'outros' ? f.nota.trim() : '', em: Date.now() };
+    this.avisa(f.destino === 'conta' ? 'Voltou para o saldo em conta' : 'Retirada registrada', { caixas: s.caixas.map((x) => (x === c ? { ...c, retiradas: [...(c.retiradas || []), nova] } : x)) }, true);
+  }
+
+  /* ---------- Escolhas das janelas de pagamento ---------- */
+  listaDeOrigem(f) {
+    return this.lista('origem', {
+      rotulo: 'De onde saiu o dinheiro', valor: f.origem, escolher: (origem) => this.muda({ origem }),
+      opcoes: [{ id: 'conta', nome: 'Saldo em conta', ic: ICONES.debito }, ...this.state.caixas.map((c) => ({ id: 'caixa:' + c.id, nome: c.nome, ic: ICONES.investimentos, detalhe: real(this.totalCaixa(c, Infinity)) })), { id: 'outros', nome: 'Outros', ic: ICONES.etiqueta }]
+    });
+  }
+  pagoPadrao(f) { return f.tipo === 'momento' && f.modo !== 'parc' && f.forma !== 'credito'; }
+  formPagamento(f) {
+    const novaDespesa = f.k === 'despesa' && !f.id, ePagar = f.k === 'pagar', eRetirar = f.k === 'retirar', pago = novaDespesa && (f.pago === undefined ? this.pagoPadrao(f) : f.pago), c = eRetirar && this.state.caixas.find((x) => x.id === f.cx), tem = c ? cent(this.totalCaixa(c, Infinity)) : 0;
+    return {
+      ePagar, eRetirar, novaDespesa, pago, alternarPago: () => this.muda({ pago: !pago }), pagoNota: f.tipo === 'fixa' ? 'Vale para o primeiro mês. Os outros você marca quando pagar.' : f.modo === 'parc' ? 'Vale para a primeira parcela.' : pago ? '' : 'Fica em Contas a pagar até você marcar.',
+      pedeOrigem: ePagar || pago, listaOrigem: ePagar || pago ? this.listaDeOrigem(f) : {}, pedeNota: ((ePagar || pago) && f.origem === 'outros') || (eRetirar && f.destino === 'outros'), rotNota: eRetirar ? 'Para onde foi (opcional)' : 'De onde veio (opcional)',
+      alvoNome: ePagar ? f.alvo : '', alvoValor: ePagar ? dinheiro.formato.format(f.total) : '', retirarTudo: () => this.muda({ valor: escreve(tem) }), temNaCaixa: c ? 'Tem ' + dinheiro.formato.format(tem) + ' guardados.' : '',
+      opDestino: eRetirar ? [['conta', 'Volta para o saldo em conta', this.state.saldo ? 'Soma no saldo estimado' : 'O dinheiro volta a ficar disponível'], ['outros', 'Outros', 'Saiu da caixinha direto para outro lugar']].map(([id, nome, dica]) => ({ nome, dica, on: f.destino === id, pick: () => this.muda({ destino: id }) })) : []
+    };
+  }
+
+  /* ---------- Simulação ----------
+     Um rascunho: as hipóteses ficam em sim.lista e são aplicadas sobre uma cópia dos lançamentos. Nada aqui altera os dados de verdade. */
+  itensSimulados() {
+    const s = this.state, ativas = s.sim.lista.filter((h) => h.on), aPartir = (d) => (d < hoje() ? hoje() : d);
+    let itens = s.itens;
+    ativas.filter((h) => h.tipo === 'antecipar').forEach((h) => {
+      itens = itens.map((i) => {
+        if (i.id !== h.item) return i;
+        const data = aPartir(h.data), ks = this.marcaveis(i, data).filter((k) => h.ks.includes(k)), cheio = soma(h.ks, (k) => this.valorDaParcela(i, k));
+        return ks.length ? { ...i, pagas: { ...i.pagas, ...this.dividirValor(i, ks, h.valor * soma(ks, (k) => this.valorDaParcela(i, k)) / cheio, { data, naFatura: false, em: h.em, sim: true }) } } : i;
+      });
+    });
+    return [...itens, ...ativas.filter((h) => h.tipo === 'lanc' && (h.repete !== 'uma' || h.data >= hoje())).map((h) => ({ id: h.id, kind: h.kind, tipo: h.repete === 'mes' ? 'fixa' : 'momento', nome: h.nome, valor: h.valor, cat: '', data: h.data, forma: 'pix', banco: '', parcelas: h.repete === 'parc' ? h.parcelas : 1, fim: null, criado: 0, pagas: {}, pagos: {}, sim: true }))];
+  }
+  /* Média do que foi gasto por mês em compras à vista, nos últimos três meses com lançamentos. */
+  mediaDoDia() {
+    const m0 = mk(hoje()), primeiro = Math.min(m0, ...this.state.itens.map((i) => mk(i.data))), l = [1, 2, 3].map((d) => m0 - d).filter((m) => m >= primeiro).map((m) => this.tot(m).momento);
+    return l.length ? cent(soma(l, (v) => v) / l.length) : 0;
+  }
+  /* Seis meses a partir de hoje: cada entrada e cada conta no dia em que o dinheiro se move. */
+  projetar(simulada) {
+    const real = this.state, h = hoje(), m0 = mk(h), ultimo = m0 + 5, { sim } = real, media = sim.diaADia ? this.mediaDoDia() : 0;
+    let saldo = real.saldo ? this.movimento(h).saldo : 0;
+    const itens = simulada ? this.itensSimulados() : real.itens, ev = {};
+    const por = (d, valor, nome, tipo, simulado) => { if (mk(d) > ultimo) return; const k = d + nome + tipo + !!simulado; ev[k] = ev[k] || { d, valor: 0, nome, tipo, sim: !!simulado }; ev[k].valor = cent(ev[k].valor + valor); };
+    this.state = { ...real, itens };
+    try {
+      for (let m = Math.min(m0, mk(real.pagoDesde)) - 1; m <= ultimo; m++) this.ocorr(m).forEach((x) => {
+        const simulado = x.i.sim || !!(x.ante && x.ante.sim);
+        if (x.i.kind === 'renda') { const d = iso(m, x.dia); if (d > h || (simulado && d === h)) por(d, x.valor, x.i.nome, 'renda', simulado); return; }
+        const p = this.situacaoDe(x), cartao = x.i.forma === 'credito' && !x.ante && real.cartoes.find((c) => c.id === x.i.banco);
+        if (p.pago && !simulado) return;
+        const d = p.pago || p.naHora ? p.data : p.vence || iso(m + 1, 31);
+        por(d < h ? h : d, x.valor, cartao ? 'Fatura ' + cartao.nome : x.ante ? 'Antecipação de ' + x.i.nome : x.i.nome, 'conta', simulado);
+      });
+      if (sim.guardar) real.caixas.forEach((c) => { for (let m = Math.max(m0, c.inicio); m <= ultimo; m++) if (!c.feitos[m]) por(iso(m, 31), this.plano(c, m), 'Guardar em ' + c.nome, 'guarda'); });
+    } finally { this.state = real; }
+    const todos = Object.values(ev).sort((a, b) => (a.d !== b.d ? (a.d < b.d ? -1 : 1) : a.tipo === 'renda' ? -1 : b.tipo === 'renda' ? 1 : b.valor - a.valor));
+    return Array.from({ length: 6 }, (_, n) => {
+      const m = m0 + n, l = todos.filter((e) => mk(e.d) === m), t = (tipo) => cent(soma(l.filter((e) => e.tipo === tipo), (e) => e.valor)), entra = t('renda'), contas = t('conta'), guarda = t('guarda');
+      const dia = cent(n ? media : media * (diasNo(m) - +h.slice(8)) / diasNo(m)), r = { m, ini: saldo, entra, contas, guarda, dia, eventos: l, menor: { v: saldo, d: '' } };
+      let v = saldo;
+      l.filter((e) => e.tipo !== 'guarda').forEach((e) => { v = cent(v + (e.tipo === 'renda' ? e.valor : -e.valor)); if (v < r.menor.v) r.menor = { v, d: e.d }; });
+      r.fim = saldo = cent(saldo + entra - contas - guarda - dia);
+      return r;
+    });
+  }
+  veredito(p) {
+    const mes = nomeMes(p.m);
+    if (p.fim < 0) return 'Em ' + mes + ' faltam ' + real(-p.fim);
+    if (p.menor.v < 0) return 'Em ' + mes + ' dá, mas aperta no dia ' + +p.menor.d.slice(8);
+    return 'Em ' + mes + ' dá para pagar tudo';
+  }
+  chamadaSimulacao() {
+    const p = this.projetar(true)[1];
+    return { abrirSimulacao: this.ir('simulacao'), simTitulo: this.veredito(p), simTexto: 'Entram ' + real(p.entra) + ' e vencem ' + real(p.contas) + ' em contas' + (p.dia ? ', mais ' + real(p.dia) + ' do dia a dia' : '') + (p.guarda ? (p.dia ? ' e ' : ', mais ') + real(p.guarda) + ' para as caixinhas' : '') + '.' + (p.fim >= 0 ? ' Terminaria o mês com ' + real(p.fim) + '.' : '') };
+  }
+  mudarSim(x, aviso, volta) { const sim = { ...this.state.sim, ...x }; if (aviso) this.avisa(aviso, { sim }, volta); else this.setState({ sim }); }
+  telaSimulacao() {
+    const s = this.state, { sim } = s, com = this.projetar(true), ha = sim.lista.some((h) => h.on), sem = ha ? this.projetar(false) : com, foco = Math.min(Math.max(s.simMes || com[1].m, com[0].m), com[5].m), p = com.find((x) => x.m === foco), b = sem.find((x) => x.m === foco), dif = cent(p.fim - b.fim), sobra = cent(p.entra - p.contas);
+    const valores = [...com, ...sem].map((x) => x.fim), alto = Math.max(0, ...valores), baixo = Math.max(0, ...valores.map((v) => -v)), esc = 170 / ((alto + baixo) || 1), media = this.mediaDoDia(), previstos = soma(s.caixas, (c) => this.plano(c, foco));
+    const tira = (id) => sim.lista.filter((h) => h.id !== id), troca = (id) => sim.lista.map((h) => (h.id === id ? { ...h, on: !h.on } : h));
+    return {
+      voltar: this.ir('painel'), voltarNome: 'Painel', titulo: this.veredito(p),
+      texto: 'Você começaria com ' + real(p.ini) + ' e terminaria o mês com ' + real(p.fim) + '.' + (ha && dif ? ' São ' + real(Math.abs(dif)) + (dif > 0 ? ' a mais' : ' a menos') + ' que sem a simulação.' : ''),
+      semSaldoSim: !s.saldo, cadastrarSaldo: () => this.abrir({ k: 'saldo', valor: '' }),
+      fatos: [
+        { nome: 'A renda do mês cobre as contas?', valor: sobra >= 0 ? 'Sim, sobram ' + real(sobra) : 'Não, faltam ' + real(-sobra), classe: sobra < 0 ? 'negativo' : '', nota: 'Entram ' + real(p.entra) + ' e vencem ' + real(p.contas) + '.' },
+        { nome: 'Dia mais apertado', valor: p.menor.d ? real(p.menor.v) : 'Nenhum', classe: p.menor.v < 0 ? 'negativo' : '', nota: p.menor.d ? 'No dia ' + diaMes(p.menor.d) + ', antes de outras entradas.' : 'O saldo não cai abaixo do início do mês.' },
+        { nome: 'No fim de ' + nomeMes(foco), valor: real(p.fim), classe: p.fim < 0 ? 'negativo' : '', nota: 'Descontando o dia a dia e as caixinhas, se estiverem ligados.' }
+      ],
+      topoS: alto * esc + 24 + 'px', baseS: baixo ? baixo * esc + 24 + 'px' : '0px', comparar: ha,
+      mesesSim: com.map((x, n) => ({ mes: curto(x.m), on: x.m === foco, alt: maiusc(nomeMes(x.m)) + ': termina com ' + real(x.fim), abrir: () => this.setState({ simMes: x.m }), hPos: Math.max(0, x.fim * esc) + 'px', hNeg: Math.max(0, -x.fim * esc) + 'px', rotPos: x.fim >= 0 ? inteiro(x.fim) : '', rotNeg: x.fim < 0 ? '\u2212' + inteiro(-x.fim) : '', baseCima: ha && sem[n].fim >= 0 ? { y: sem[n].fim * esc + 'px' } : null, baseBaixo: ha && sem[n].fim < 0 ? { y: -sem[n].fim * esc + 'px' } : null })),
+      novaEntrada: () => this.abrir({ k: 'simular', kind: 'renda', nome: '', valor: '', data: iso(mk(hoje()) + 1, 5), repete: 'uma', parc: '2' }), novoGasto: () => this.abrir({ k: 'simular', kind: 'despesa', nome: '', valor: '', data: iso(mk(hoje()) + 1, 10), repete: 'uma', parc: '2' }),
+      simAntecipar: () => this.abrir({ k: 'carnes', q: '', cartao: '', sim: true }), temHipotese: sim.lista.length > 0, semHipotese: !sim.lista.length,
+      hipoteses: sim.lista.map((h) => {
+        const i = h.tipo === 'antecipar' && s.itens.find((x) => x.id === h.item), passou = h.tipo === 'lanc' && h.repete === 'uma' && h.data < hoje(), morta = h.tipo === 'antecipar' && (!i || !this.marcaveis(i, h.data < hoje() ? hoje() : h.data).some((k) => h.ks.includes(k)));
+        const nome = h.tipo === 'antecipar' ? 'Antecipar ' + (i ? i.nome : 'compra excluída') : h.nome;
+        return {
+          nome, on: h.on, classe: h.on && !passou && !morta ? '' : 'fora', ic: h.tipo === 'antecipar' ? ICONES.antecipar : h.kind === 'renda' ? 'M12 4.500v13M6.500 12l5.500 5.500 5.500-5.500' : 'M12 19.500v-13M6.500 12 12 6.500l5.500 5.500',
+          texto: morta ? 'Não vale mais: essas parcelas já foram pagas.' : passou ? 'Já passou de ' + diaMes(h.data) + '. Mude a data para continuar valendo.' : h.tipo === 'antecipar' ? plural(h.ks.length, 'parcela', 'parcelas') + ' por ' + real(h.valor) + ', em ' + diaMes(h.data) + '. ' + this.alivio(i, h) : (h.kind === 'renda' ? 'Entra ' : 'Sai ') + (h.repete === 'mes' ? real(h.valor) + ' todo mês, desde ' + diaMes(h.data) : h.repete === 'parc' ? real(h.valor) + ' em ' + h.parcelas + ' vezes, desde ' + diaMes(h.data) : real(h.valor) + ' em ' + diaMes(h.data)),
+          ligar: () => this.mudarSim({ lista: troca(h.id) }), ligarAlt: 'Considerar ' + nome, tirar: () => this.mudarSim({ lista: tira(h.id) }, 'Hipótese removida', true), tirarAlt: 'Remover ' + nome,
+          editar: h.tipo === 'lanc' ? () => this.abrir({ k: 'simular', id: h.id, kind: h.kind, nome: h.nome, valor: escreve(h.valor), data: h.data, repete: h.repete, parc: String(h.parcelas || 2) }) : () => this.setState({ simMes: Math.min(com[5].m, Math.max(com[0].m, mk(h.data))) })
+        };
+      }),
+      simDia: { on: sim.diaADia, pick: () => this.mudarSim({ diaADia: !sim.diaADia }) }, simDiaTexto: media ? 'Média de ' + real(media) + ' por mês em compras à vista, nos últimos meses.' : 'Ainda não há compras à vista para tirar uma média.',
+      simGuardar: { on: sim.guardar, pick: () => this.mudarSim({ guardar: !sim.guardar }) }, simGuardarTexto: previstos ? 'O planejado é ' + real(previstos) + ' por mês.' : 'Nenhuma caixinha com depósito planejado.', temCaixasSim: s.caixas.length > 0,
+      extratoTitulo: maiusc(nomeMes(foco)) + ', dia a dia',
+      extrato: [{ nome: 'Começa com', valor: real(p.ini), classe: 'marco' }, ...p.eventos.map((e) => ({ dia: String(+e.d.slice(8)).padStart(2, '0'), nome: e.nome, sim: e.sim, valor: (e.tipo === 'renda' ? '+ ' : '\u2212 ') + real(e.valor), classe: e.tipo === 'renda' ? 'entra' : '' })), ...(p.dia ? [{ nome: 'Gastos do dia a dia', valor: '\u2212 ' + real(p.dia) }] : []), { nome: 'Termina com', valor: real(p.fim), classe: 'marco' + (p.fim < 0 ? ' negativo' : '') }]
+    };
+  }
+  /* Quando a antecipação começa a compensar: os meses que ficam sem a parcela e quanto se economiza. */
+  alivio(i, h) {
+    const m = h.ks.map((k) => mk(i.data) + k).sort((a, b) => a - b), a = m[0], b = m[m.length - 1], economia = cent(soma(h.ks, (k) => this.valorDaParcela(i, k)) - h.valor);
+    return (a === b ? 'Livra ' + nomeMes(a) + ' de ' + ano(a) : 'Livra de ' + nomeMes(a) + (ano(a) !== ano(b) ? ' de ' + ano(a) : '') + ' a ' + nomeMes(b) + ' de ' + ano(b)) + (economia > 0 ? ' e economiza ' + real(economia) : '') + '.';
+  }
+  salvarSimulacao(f, valor, erro) {
+    const s = this.state, parcelas = f.repete === 'parc' ? parseInt(f.parc, 10) : 1;
+    if (!valor) return erro('Informe um valor maior que zero.');
+    if (!DATA.test(f.data) || (f.data < hoje() && f.repete === 'uma')) return erro('Escolha uma data de hoje em diante.');
+    if (f.repete === 'parc' && !(parcelas >= 2 && parcelas <= 120)) return erro('Informe em quantas vezes, de 2 a 120.');
+    const h = { id: f.id || novoId('s'), tipo: 'lanc', kind: f.kind, nome: f.nome.trim(), valor, data: f.data, repete: f.repete, parcelas, on: true };
+    this.mudarSim({ lista: f.id ? s.sim.lista.map((x) => (x.id === f.id ? h : x)) : [...s.sim.lista, h] }, f.id ? 'Simulação atualizada' : 'Entrou na simulação');
+  }
+  formSimulacao(f) {
+    const e = f.k === 'simular', renda = f.kind === 'renda';
+    return {
+      eSimular: e, pedeVezes: e && f.repete === 'parc', rotDataSim: renda ? 'Quando entra' : 'Quando sai',
+      opRepete: e ? [['uma', 'Uma vez'], ['mes', 'Todo mês'], ...(renda ? [] : [['parc', 'Parcelado']])].map(([id, nome]) => ({ nome, on: f.repete === id, pick: () => this.muda({ repete: id }) })) : []
+    };
+  }
+
   dica(f) {
     const s = this.state;
     if (f.k === 'cartao') return 'Com a foto ou a arte do seu cartão, ele aparece na carteira igual ao original. O recorte é automático.';
@@ -1921,6 +2297,7 @@ class App {
   perigos(f, m) {
     const s = this.state, sem = (lista) => lista.filter((x) => x.id !== f.id);
     if (f.k === 'categoria' && f.antes && !this.usos(f)) return [{ nome: 'Excluir', pick: () => this.avisa('Categoria excluída', { cats: s.cats.filter((c) => c.kind !== f.kind || c.nome !== f.antes) }, true) }];
+    if (f.k === 'pagar' && f.jaPago) return [{ nome: 'Ainda não paguei', pick: () => this.avisa('Voltou para contas a pagar', { itens: this.marcar(f.alvos, { aberta: true }) }, true) }];
     if (f.k === 'saldo' && s.saldo) return [{ nome: 'Parar de estimar', pick: () => this.avisa('Saldo removido', { saldo: null }, true) }];
     if (!f.id) return [];
     if (f.k === 'cartao') return [{ nome: 'Excluir', pick: () => this.avisa('Cartão excluído', { cartoes: sem(s.cartoes), sub: '' }, true) }];
