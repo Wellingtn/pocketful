@@ -22,6 +22,8 @@ Object.assign(App.prototype, {
     if (parcelas > 120) return erro('O limite é de 120 parcelas.');
     const novo = { id: f.id || novoId('i'), kind: f.k, tipo: f.tipo, nome: f.nome.trim(), valor, cat, data: f.data, ...conferirPagamento({ kind: f.k, forma: f.forma, banco: f.banco }), parcelas, fim: null, criado: Date.now(), pagas: {}, pendentes: {}, pausas: [] };
     const cats = this.categorias(f.k).includes(cat) ? s.cats : [...s.cats, { kind: f.k, nome: cat, ic: 'etiqueta' }], nome = f.k === 'renda' ? 'Renda' : 'Despesa';
+    const recusa = f.id && this.recusaDaCompra(s.itens.find((x) => x.id === f.id), novo);
+    if (recusa) return erro(recusa);
     if (f.id) { const { itens, movimentos, aviso } = this.trocarItem(s.itens.find((x) => x.id === f.id), novo); return this.avisa(nome + ' atualizada' + (aviso ? '. ' + aviso : ''), { itens, movimentos, cats }, true); }
     let movimentos = s.movimentos;
     if (f.k === 'despesa') {
@@ -31,6 +33,14 @@ Object.assign(App.prototype, {
       else if (pago && !(sozinho && f.origem === 'conta')) movimentos = [...movimentos, { id: novoId('m'), tipo: 'pagamento', item: novo.id, chave, valor: parte, data: f.data > hoje() ? hoje() : f.data, ...this.origemDe(f), em: Date.now() }];
     }
     this.avisa(nome + ' adicionada', { itens: [...s.itens, novo], movimentos, cats, mes: mk(f.data) });
+  },
+  /* O total e o número de parcelas não podem contradizer o que já foi pago. */
+  recusaDaCompra(velho, novo) {
+    if (velho.parcelas === 1 || novo.parcelas === 1 || velho.tipo !== novo.tipo) return '';
+    const l = this.calc.quitadas(velho), pago = cent(soma(l, (q) => q.v)), ultima = Math.max(0, ...l.map((q) => q.n + 1)), br = dinheiro.formato.format(pago);
+    if (novo.valor < pago) return 'Já foram quitados ' + br + ' desta compra. O total não pode ser menor.';
+    if (novo.parcelas < ultima) return 'A parcela ' + ultima + ' já foi paga, então são pelo menos ' + ultima + '.';
+    return l.length >= novo.parcelas && novo.valor !== pago ? 'Todas as parcelas já foram pagas, somando ' + br + '. Para mudar o valor, mude os pagamentos.' : '';
   },
   origemDe(f) { return { origem: f.origem, nota: f.origem === 'outros' ? f.nota.trim() : '' }; },
   /* Troca um item preservando o que já aconteceu. Compra única à vista é um fato só, então o pagamento acompanha a correção. */

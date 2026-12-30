@@ -20,6 +20,11 @@ test('total corrigido depois de pagar: o que falta é dividido entre as parcelas
   const p = com({ itens: [compra('t', 'TV', 1200, '2026-12-02', 'pix', 12)] }, { tela: 'lancamentos' }); pagar(p, 'TV'); p.salvar(); p.app.editarItem(p.app.state.itens[0]); p.campo('Valor total', '1000'); p.salvar();
   const l = Array.from({ length: 12 }, (_, k) => desp(p, DEZ + k)); mesmos([l[0], l[1], Math.round(l.reduce((a, b) => a + b) * 100)], [100, 81.81, 100000]); ok.equal(saldo(p), 900);
 });
+test('corrigir a compra não pode contradizer o que já foi pago', () => {
+  const p = com({ itens: [compra('t', 'TV', 300, '2026-10-02', 'pix', 3)] }), abre = () => p.app.editarItem(p.app.state.itens[0]); mesmos(p.contas.quitadas(p.app.state.itens[0]).map((q) => q.v), [100, 100]);
+  abre(); p.campo('Valor total', '150'); p.salvar(); ok.match(p.erro(), /Já foram quitados R\$ 200,00/); p.campo('Valor total', '260'); p.salvar(); ok.equal(desp(p), 60); abre(); p.campo('Quantos meses', '2'); p.salvar(); ok.match(p.erro(), /somando R\$ 200,00/); p.tocar('Fechar');
+  p.ir('lancamentos'); pagar(p, 'TV'); p.salvar(); abre(); p.campo('Quantos meses', '2'); p.salvar(); ok.match(p.erro(), /A parcela 3 já foi paga/);
+});
 test('fatura: uma parte, depois o resto', () => {
   const p = com({ itens: duas() }); cartoes(p)(); p.campo('Quanto pagou', '150'); ok.match(p.texto('.janela'), /Ficam faltando R\$ 250,00/); p.salvar(); mesmos([saldo(p), falta(p), desp(p)], [850, 250, 400]);
   ok.equal(p.contas.contasAPagar('2027-01-31')[0].valor, 250); ok.equal(p.contas.previsto('2027-01-31').saldo, 600); reabre(p);

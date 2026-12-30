@@ -108,7 +108,7 @@ Object.assign(App.prototype, {
       pedeBanco: temBanco(f.forma),
       listaBanco: this.lista('banco', {
         rotulo: 'Banco', valor: f.banco, aviso: bancos.length ? 'Escolha o banco' : 'Nenhum banco cadastrado', opcoes: [...bancos, { id: '__novo', nome: 'Adicionar banco', ic: 'M12 5v14M5 12h14', sempre: true }],
-        escolher: (banco) => (banco === '__novo' ? this.abrir({ k: 'cartao', nome: '', cor: CORES[3][1], img: '', vence: '', volta: this.state.f }) : this.muda({ banco }))
+        escolher: (banco) => (banco === '__novo' ? this.abrir({ k: 'cartao', nome: '', cor: CORES[3][1], img: '', vence: '', fecha: '', volta: this.state.f }) : this.muda({ banco }))
       })
     };
   }

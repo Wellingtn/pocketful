@@ -12,13 +12,17 @@ Object.assign(Calculo.prototype, {
     this.abertas = this.abertas || new Map();
     let plano = this.abertas.get(i);
     if (!plano) {
-      const ini = mk(i.data), quitado = [], restam = [];
-      Array.from({ length: i.parcelas }, (_, n) => n).forEach((n) => { const a = (i.pagas || {})[n], f = !a && this.feito(i.id, String(ini + n)); if (a || f) quitado.push({ n, v: a ? a.previsto : this.previstoDe(f, i, n) }); else restam.push(n); });
+      const quitado = this.quitadas(i), restam = Array.from({ length: i.parcelas }, (_, n) => n).filter((n) => !quitado.some((q) => q.n === n));
       const mudou = cent(soma(quitado, (q) => q.v) - soma(quitado, (q) => this.valorDaParcela(i, q.n))) !== 0, falta = Math.max(0, cent(i.valor - soma(quitado, (q) => q.v)));
       plano = mudou && restam.length ? Object.fromEntries(restam.map((n, j) => [n, this.valorDaParcela({ valor: falta, parcelas: restam.length }, j)])) : {};
       this.abertas.set(i, plano);
     }
     return k in plano ? plano[k] : this.valorDaParcela(i, k);
+  },
+  /* Parcelas pagas ou antecipadas, com quanto da compra cada uma quitou. */
+  quitadas(i) {
+    const ini = mk(i.data);
+    return Array.from({ length: i.parcelas }, (_, n) => n).flatMap((n) => { const a = (i.pagas || {})[n], f = !a && this.feito(i.id, String(ini + n)); return a || f ? [{ n, v: a ? a.previsto : this.previstoDe(f, i, n) }] : []; });
   },
   /* Quanto da compra o pagamento quitou. Com juros ou desconto, é diferente do valor pago. */
   previstoDe({ v, valor }, i, k) {
