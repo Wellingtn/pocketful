@@ -24,7 +24,7 @@ Controle de gastos pessoal que roda inteiro no navegador, sem conta e sem servid
 
 O app tem quatro áreas, e cada uma responde a uma pergunta.
 
-**Painel: como estou agora?** Mostra o saldo, a previsão, as receitas e as despesas do mês. O que já aconteceu aparece cheio, e o que falta, listrado. Embaixo ficam as próximas contas, as categorias que mais pesaram e as caixinhas.
+**Painel: como estou agora?** Mostra o saldo, a previsão, as receitas e as despesas do mês. O que já aconteceu aparece cheio, e o que falta, listrado. Embaixo ficam as próximas contas, as categorias que mais pesaram, o orçamento e as metas.
 
 **Movimentos: o que entrou, saiu e falta pagar?**
 
@@ -33,7 +33,7 @@ O app tem quatro áreas, e cada uma responde a uma pergunta.
 - **Cartões** só para organizar: nome, cor ou foto, vencimento e fechamento da fatura. Nunca é preciso informar o número.
 - **Fixas e parcelas**, com o que já está comprometido em cada mês. Dá para pausar, encerrar, antecipar e estornar.
 
-**Planejar: o que quero fazer com o dinheiro?** Cada **caixinha** tem um valor por mês, os depósitos feitos e as retiradas. A **simulação** responde se dá para pagar tudo neste mês e nos cinco seguintes, e mostra o que muda se entrar mais dinheiro, se surgir um gasto ou se você antecipar parcelas.
+**Planejar: o que quero fazer com o dinheiro?** O **orçamento** tem um limite por categoria e avisa quando você chega perto dele. Cada **caixinha** tem um valor por mês, os depósitos e as retiradas, e pode ter uma **meta** com prazo: o app diz em que mês você chega lá. A **simulação** responde se dá para pagar tudo neste mês e nos cinco seguintes, e mostra o que muda se entrar mais dinheiro, se surgir um gasto ou se você antecipar parcelas.
 
 **Análises: o que mudou com o tempo?** O mês comparado com o anterior, quanto sobrou em cada mês e as categorias mês a mês.
 
@@ -41,8 +41,12 @@ Editar ou excluir algo não muda o que já foi pago: o histórico guarda o valor
 
 <table>
   <tr>
-    <td width="50%"><img src="prints/contas.webp" alt="Contas a pagar, a receber e a guardar até o fim de janeiro"><br>Contas, das mais próximas às mais distantes</td>
-    <td width="50%"><img src="prints/fixas.webp" alt="Contas fixas e parcelas comprometidas nos próximos seis meses"><br>O que já está comprometido em cada mês</td>
+    <td width="50%"><img src="prints/orcamento.webp" alt="Orçamento de dezembro, com o total disponível e o limite de cada categoria"><br>Orçamento, com o que ainda dá para gastar</td>
+    <td width="50%"><img src="prints/metas.webp" alt="Duas caixinhas com meta, o progresso e o mês em que cada uma é alcançada"><br>Metas, com o mês em que você chega lá</td>
+  </tr>
+  <tr>
+    <td><img src="prints/contas.webp" alt="Contas a pagar, a receber e a guardar até o fim de janeiro"><br>Contas, das mais próximas às mais distantes</td>
+    <td><img src="prints/fixas.webp" alt="Contas fixas e parcelas comprometidas nos próximos seis meses"><br>O que já está comprometido em cada mês</td>
   </tr>
   <tr>
     <td><img src="prints/parcelas.webp" alt="Janela de pagamento com duas parcelas de uma compra selecionadas"><br>Escolha de quais parcelas foram pagas</td>
@@ -56,7 +60,7 @@ Editar ou excluir algo não muda o que já foi pago: o histórico guarda o valor
 
 No celular, com o tema escuro:
 
-<img src="prints/celular.webp" alt="Painel, contas e caixinhas em telas de celular, no tema escuro" width="100%">
+<img src="prints/celular.webp" alt="Painel, orçamento e metas em telas de celular, no tema escuro" width="100%">
 
 <sub>Os valores, compras e bancos dos prints são inventados.</sub>
 
