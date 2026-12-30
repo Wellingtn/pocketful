@@ -368,8 +368,8 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 .lista.flutua .lista-painel { position: absolute; z-index: 25; top: 100%; left: 0; width: max(100%, 300px); } .lista.flutua.direita .lista-painel { left: auto; right: 0; } .lista.flutua .lista-opcoes { grid-template-columns: minmax(0, 1fr); }
 [data-tema=escuro] .lista-painel { box-shadow: 0 0 0 1px var(--borda), 0 14px 34px rgba(0, 0, 0, .5); } [data-tema=escuro] .lista.fixa .lista-painel { box-shadow: none; }
 
-.meios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
-.meios .opcao { box-shadow: inset 0 0 0 1px var(--borda); } .meios .opcao[aria-pressed=true] { background: var(--nevoa); box-shadow: inset 0 0 0 2px var(--roxo); font-weight: 600; } .meios .opcao[aria-pressed=true] .selo { background: var(--roxo); color: #fff; }
+.lista-campo .mini { width: 36px; height: 23px; border-radius: 4px; } .opcao .selo .mini { width: 38px; height: 25px; } .opcao .selo:has(.mini), .opcao:hover .selo:has(.mini), .opcao[aria-selected=true] .selo:has(.mini) { background: none; }
+.lista.sem-escolha .lista-nome { color: var(--apoio); font-weight: 400; }
 
 /* ---------- Antecipar parcelas ---------- */
 .pe-carne { flex-wrap: nowrap; align-items: center; } .pe-carne .suave { min-width: 0; } .pe-carne .elo { flex: none; margin-right: -10px; } .elo.antecipar { justify-self: start; margin-top: -10px; }
@@ -691,7 +691,7 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <div class="folha">
 <div class="filtros">
 <label class="com-ic"><span class="sr">Buscar lançamento</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar pelo nome" value="{{ busca }}" onChange="{{ setBusca }}"></label>
-<div class="lista flutua {{ listaFiltro.classe }}" data-lista="{{ listaFiltro.id }}" onKeyDown="{{ listaFiltro.tecla }}"><sc-if value="{{ listaFiltro.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaFiltro.aberta }}" aria-label="{{ listaFiltro.alt }}" onClick="{{ listaFiltro.alternar }}"><sc-if value="{{ listaFiltro.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaFiltro.ic }}"></path></svg></sc-if><sc-if value="{{ listaFiltro.sinal }}"><span class="sinal">{{ listaFiltro.sinal }}</span></sc-if><span class="lista-nome">{{ listaFiltro.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaFiltro.aberta }}"><div class="lista-painel"><sc-if value="{{ listaFiltro.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaFiltro.q }}" onChange="{{ listaFiltro.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaFiltro.rotulo }}"><sc-for list="{{ listaFiltro.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaFiltro.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div>
+<div class="lista flutua {{ listaFiltro.classe }}" data-lista="{{ listaFiltro.id }}" onKeyDown="{{ listaFiltro.tecla }}"><sc-if value="{{ listaFiltro.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaFiltro.aberta }}" aria-label="{{ listaFiltro.alt }}" onClick="{{ listaFiltro.alternar }}"><sc-if value="{{ listaFiltro.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaFiltro.ic }}"></path></svg></sc-if><sc-if value="{{ listaFiltro.sinal }}"><span class="sinal">{{ listaFiltro.sinal }}</span></sc-if><sc-if value="{{ listaFiltro.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaFiltro.arte }}"></span></sc-if><span class="lista-nome">{{ listaFiltro.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaFiltro.aberta }}"><div class="lista-painel"><sc-if value="{{ listaFiltro.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaFiltro.q }}" onChange="{{ listaFiltro.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaFiltro.rotulo }}"><sc-for list="{{ listaFiltro.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaFiltro.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div>
 <div class="segmento" role="group" aria-label="Filtrar por tipo"><sc-for list="{{ filtros }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.nome }}</button></sc-for></div>
 </div>
 <sc-for list="{{ dias }}" as="d">
@@ -773,11 +773,11 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 
 <sc-if value="{{ na.geral }}">
 <section class="folha">
-<div class="ajuste "><div><h3>Moeda</h3><p class="nota">{{ moedaExemplo }}</p></div><div class="lista flutua direita {{ listaMoeda.classe }}" data-lista="{{ listaMoeda.id }}" onKeyDown="{{ listaMoeda.tecla }}"><sc-if value="{{ listaMoeda.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaMoeda.aberta }}" aria-label="{{ listaMoeda.alt }}" onClick="{{ listaMoeda.alternar }}"><sc-if value="{{ listaMoeda.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaMoeda.ic }}"></path></svg></sc-if><sc-if value="{{ listaMoeda.sinal }}"><span class="sinal">{{ listaMoeda.sinal }}</span></sc-if><span class="lista-nome">{{ listaMoeda.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaMoeda.aberta }}"><div class="lista-painel"><sc-if value="{{ listaMoeda.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaMoeda.q }}" onChange="{{ listaMoeda.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaMoeda.rotulo }}"><sc-for list="{{ listaMoeda.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaMoeda.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
+<div class="ajuste "><div><h3>Moeda</h3><p class="nota">{{ moedaExemplo }}</p></div><div class="lista flutua direita {{ listaMoeda.classe }}" data-lista="{{ listaMoeda.id }}" onKeyDown="{{ listaMoeda.tecla }}"><sc-if value="{{ listaMoeda.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaMoeda.aberta }}" aria-label="{{ listaMoeda.alt }}" onClick="{{ listaMoeda.alternar }}"><sc-if value="{{ listaMoeda.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaMoeda.ic }}"></path></svg></sc-if><sc-if value="{{ listaMoeda.sinal }}"><span class="sinal">{{ listaMoeda.sinal }}</span></sc-if><sc-if value="{{ listaMoeda.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaMoeda.arte }}"></span></sc-if><span class="lista-nome">{{ listaMoeda.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaMoeda.aberta }}"><div class="lista-painel"><sc-if value="{{ listaMoeda.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaMoeda.q }}" onChange="{{ listaMoeda.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaMoeda.rotulo }}"><sc-for list="{{ listaMoeda.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaMoeda.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
 <div class="ajuste "><div><h3>Converter automaticamente</h3><p class="nota">{{ converterTexto }}</p></div><button type="button" class="chave" role="switch" aria-checked="{{ converter.on }}" aria-label="Converter automaticamente" onClick="{{ converter.pick }}"><i></i></button></div>
 </section>
 <section class="folha">
-<div class="ajuste "><div><h3>Tela inicial</h3><p class="nota">A primeira tela que aparece ao abrir o app.</p></div><div class="lista flutua direita {{ listaInicio.classe }}" data-lista="{{ listaInicio.id }}" onKeyDown="{{ listaInicio.tecla }}"><sc-if value="{{ listaInicio.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaInicio.aberta }}" aria-label="{{ listaInicio.alt }}" onClick="{{ listaInicio.alternar }}"><sc-if value="{{ listaInicio.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaInicio.ic }}"></path></svg></sc-if><sc-if value="{{ listaInicio.sinal }}"><span class="sinal">{{ listaInicio.sinal }}</span></sc-if><span class="lista-nome">{{ listaInicio.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaInicio.aberta }}"><div class="lista-painel"><sc-if value="{{ listaInicio.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaInicio.q }}" onChange="{{ listaInicio.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaInicio.rotulo }}"><sc-for list="{{ listaInicio.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaInicio.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
+<div class="ajuste "><div><h3>Tela inicial</h3><p class="nota">A primeira tela que aparece ao abrir o app.</p></div><div class="lista flutua direita {{ listaInicio.classe }}" data-lista="{{ listaInicio.id }}" onKeyDown="{{ listaInicio.tecla }}"><sc-if value="{{ listaInicio.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaInicio.aberta }}" aria-label="{{ listaInicio.alt }}" onClick="{{ listaInicio.alternar }}"><sc-if value="{{ listaInicio.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaInicio.ic }}"></path></svg></sc-if><sc-if value="{{ listaInicio.sinal }}"><span class="sinal">{{ listaInicio.sinal }}</span></sc-if><sc-if value="{{ listaInicio.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaInicio.arte }}"></span></sc-if><span class="lista-nome">{{ listaInicio.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaInicio.aberta }}"><div class="lista-painel"><sc-if value="{{ listaInicio.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaInicio.q }}" onChange="{{ listaInicio.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaInicio.rotulo }}"><sc-for list="{{ listaInicio.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaInicio.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
 <div class="ajuste "><div><h3>Ocultar valores</h3><p class="nota">Troca os números por pontos, para abrir o app perto de outras pessoas. O olho no menu faz o mesmo.</p></div><button type="button" class="chave" role="switch" aria-checked="{{ ocultar.on }}" aria-label="Ocultar valores" onClick="{{ ocultar.pick }}"><i></i></button></div>
 </section>
 </sc-if>
@@ -885,15 +885,13 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 </sc-if>
 <sc-if value="{{ eItem }}">
 <div class="lado">
-<div class="campo-lista"><span class="rotulo">Categoria</span><div class="lista  {{ listaCat.classe }}" data-lista="{{ listaCat.id }}" onKeyDown="{{ listaCat.tecla }}"><sc-if value="{{ listaCat.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaCat.aberta }}" aria-label="{{ listaCat.alt }}" onClick="{{ listaCat.alternar }}"><sc-if value="{{ listaCat.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaCat.ic }}"></path></svg></sc-if><sc-if value="{{ listaCat.sinal }}"><span class="sinal">{{ listaCat.sinal }}</span></sc-if><span class="lista-nome">{{ listaCat.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaCat.aberta }}"><div class="lista-painel"><sc-if value="{{ listaCat.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaCat.q }}" onChange="{{ listaCat.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaCat.rotulo }}"><sc-for list="{{ listaCat.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaCat.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
+<div class="campo-lista"><span class="rotulo">Categoria</span><div class="lista  {{ listaCat.classe }}" data-lista="{{ listaCat.id }}" onKeyDown="{{ listaCat.tecla }}"><sc-if value="{{ listaCat.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaCat.aberta }}" aria-label="{{ listaCat.alt }}" onClick="{{ listaCat.alternar }}"><sc-if value="{{ listaCat.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaCat.ic }}"></path></svg></sc-if><sc-if value="{{ listaCat.sinal }}"><span class="sinal">{{ listaCat.sinal }}</span></sc-if><sc-if value="{{ listaCat.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaCat.arte }}"></span></sc-if><span class="lista-nome">{{ listaCat.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaCat.aberta }}"><div class="lista-painel"><sc-if value="{{ listaCat.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaCat.q }}" onChange="{{ listaCat.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaCat.rotulo }}"><sc-for list="{{ listaCat.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaCat.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
 <sc-if value="{{ catNova }}"><label class="rotulo">Nome da categoria<input class="campo" value="{{ f.novaCat }}" onChange="{{ set.novaCat }}"></label></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{ eDespesa }}">
-<div><span class="rotulo" id="pago-com">Pago com</span>
-<div class="meios" role="group" aria-labelledby="pago-com"><sc-for list="{{ opMeio }}" as="o"><button type="button" class="opcao" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ o.ic }}"></path></svg></span><span class="opcao-nome">{{ o.nome }}</span><sc-if value="{{ o.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div></div>
-<sc-if value="{{ perguntaCartao }}"><div><span class="rotulo" id="qual-cartao">Qual cartão?</span><div class="pagos" role="group" aria-labelledby="qual-cartao"><sc-for list="{{ opCartao }}" as="o"><button type="button" class="forma" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="mini" aria-hidden="true" style="background: {{ o.arte }}"></span>{{ o.nome }}</button></sc-for></div></div></sc-if>
-<sc-if value="{{ notaCartao }}"><p class="nota" style="margin-top: -8px">{{ notaCartao }}</p></sc-if>
+<div class="campo-lista"><span class="rotulo">Pago com</span><div class="lista  {{ listaMeio.classe }}" data-lista="{{ listaMeio.id }}" onKeyDown="{{ listaMeio.tecla }}"><sc-if value="{{ listaMeio.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaMeio.aberta }}" aria-label="{{ listaMeio.alt }}" onClick="{{ listaMeio.alternar }}"><sc-if value="{{ listaMeio.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaMeio.ic }}"></path></svg></sc-if><sc-if value="{{ listaMeio.sinal }}"><span class="sinal">{{ listaMeio.sinal }}</span></sc-if><sc-if value="{{ listaMeio.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaMeio.arte }}"></span></sc-if><span class="lista-nome">{{ listaMeio.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaMeio.aberta }}"><div class="lista-painel"><sc-if value="{{ listaMeio.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaMeio.q }}" onChange="{{ listaMeio.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaMeio.rotulo }}"><sc-for list="{{ listaMeio.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaMeio.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div>
+<sc-if value="{{ pedeBanco }}"><div class="campo-lista"><span class="rotulo">Banco</span><div class="lista  {{ listaBanco.classe }}" data-lista="{{ listaBanco.id }}" onKeyDown="{{ listaBanco.tecla }}"><sc-if value="{{ listaBanco.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaBanco.aberta }}" aria-label="{{ listaBanco.alt }}" onClick="{{ listaBanco.alternar }}"><sc-if value="{{ listaBanco.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaBanco.ic }}"></path></svg></sc-if><sc-if value="{{ listaBanco.sinal }}"><span class="sinal">{{ listaBanco.sinal }}</span></sc-if><sc-if value="{{ listaBanco.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaBanco.arte }}"></span></sc-if><span class="lista-nome">{{ listaBanco.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaBanco.aberta }}"><div class="lista-painel"><sc-if value="{{ listaBanco.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaBanco.q }}" onChange="{{ listaBanco.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaBanco.rotulo }}"><sc-for list="{{ listaBanco.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaBanco.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div></sc-if>
 </sc-if>
 <sc-if value="{{ eValor }}">
 <div class="opcoes" role="group" aria-label="Por quanto tempo"><sc-for list="{{ opEscopo }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><b>{{ o.nome }}</b><small>{{ o.dica }}</small></button></sc-for></div>
@@ -1100,10 +1098,18 @@ const ICONES = {
 ICONES.Presente = ICONES.Presentes;
 const ICONES_CATEGORIA = ['Mercado', 'Moradia', 'Contas', 'Video game', 'Assinaturas', 'Restaurante', 'Transporte', 'Saúde', 'Presentes', 'Lazer', 'Compras', 'Salário', 'Freela', 'livro', 'pata', 'mala', 'ferramenta', 'camiseta', 'celular', 'etiqueta'];
 const CORES = [['Roxo', '#6B2FA0'], ['Laranja', '#C2560C'], ['Grafite', '#33313A'], ['Azul-marinho', '#1C3D7A'], ['Vermelho', '#B3202E'], ['Verde', '#1E6B4A'], ['Amarelo-escuro', '#8A6A08'], ['Cinza', '#6A6773']];
-const FORMAS = [{ id: 'pix', nome: 'Pix', arte: '#8D87A0' }, { id: 'debito', nome: 'Débito', arte: '#B7B1C6' }, { id: 'dinheiro', nome: 'Dinheiro', arte: '#D8D4E2' }, { id: 'credito', nome: 'Crédito', arte: '#6A50A8' }];
-/* O que não é Pix, débito ou dinheiro é crédito: um cartão cadastrado ou "credito", quando a pessoa não disse qual. */
-const meioDe = (forma) => (['pix', 'debito', 'dinheiro'].includes(forma) ? forma : 'credito');
-const podeParcelar = (forma) => ['pix', 'credito'].includes(meioDe(forma));
+const FORMAS = [
+  { id: 'pix', nome: 'Pix', frase: 'no Pix', arte: '#8D87A0', ic: ICONES.pix }, { id: 'debito', nome: 'Débito', frase: 'no débito', arte: '#B7B1C6', ic: ICONES.debito },
+  { id: 'dinheiro', nome: 'Dinheiro', frase: 'em dinheiro', arte: '#D8D4E2', ic: ICONES['Salário'] }, { id: 'credito', nome: 'Crédito', frase: 'no crédito', arte: '#6A50A8', ic: ICONES.cartoes }
+];
+const podeParcelar = (forma) => forma === 'pix' || forma === 'credito';
+const temBanco = (forma) => forma !== 'dinheiro';
+/* Até a versão 2.1 a forma guardava o cartão direto. Agora são dois campos: a forma (crédito) e o banco (o cartão). */
+const conferirPagamento = ({ kind, forma, banco }) => {
+  if (kind === 'renda') return { forma: 'pix', banco: '' };
+  if (!FORMAS.some((x) => x.id === forma)) return { forma: 'credito', banco: forma };
+  return { forma, banco: temBanco(forma) && typeof banco === 'string' ? banco : '' };
+};
 const CATS_PADRAO = [
   ...['Mercado', 'Moradia', 'Contas', 'Video game', 'Assinaturas', 'Restaurante', 'Transporte', 'Saúde', 'Presentes', 'Lazer', 'Compras'].map((nome) => ({ kind: 'despesa', nome, ic: nome })),
   { kind: 'renda', nome: 'Salário', ic: 'Salário' }, { kind: 'renda', nome: 'Presente', ic: 'Presentes' }, { kind: 'renda', nome: 'Freela', ic: 'Freela' }, { kind: 'renda', nome: 'Outros', ic: 'etiqueta' }
@@ -1126,7 +1132,7 @@ function conferir(d) {
   const talvez = (v) => (v === null || v === undefined ? null : mes(v));
   const itens = d.itens.map((i) => {
     if (!['renda', 'despesa'].includes(i.kind) || !['fixa', 'momento'].includes(i.tipo) || !DATA.test(i.data) || !Number.isInteger(i.parcelas) || i.parcelas < 1 || i.parcelas > 120) throw new Error('lançamento');
-    return { id: txt(i.id), kind: i.kind, tipo: i.tipo, nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat), data: i.data, forma: txt(i.forma), parcelas: i.parcelas, fim: talvez(i.fim), criado: instante(i.criado), pagas: conferirPagas(i) };
+    return { id: txt(i.id), kind: i.kind, tipo: i.tipo, nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat), data: i.data, ...conferirPagamento({ ...i, forma: txt(i.forma) }), parcelas: i.parcelas, fim: talvez(i.fim), criado: instante(i.criado), pagas: conferirPagas(i) };
   });
   const cats = Array.isArray(d.cats) ? d.cats.map((c) => ({ kind: c.kind === 'renda' ? 'renda' : 'despesa', nome: txt(c.nome), ic: Object.hasOwn(ICONES, c.ic) ? c.ic : 'etiqueta' })) : [...CATS_PADRAO];
   itens.forEach((i) => { if (!cats.some((c) => c.kind === i.kind && c.nome === i.cat)) cats.push({ kind: i.kind, nome: i.cat, ic: 'etiqueta' }); });
@@ -1196,7 +1202,7 @@ function baixarArquivo(nome, tipo, conteudo) {
 }
 
 /* ---------- Aplicativo ---------- */
-const VERSAO = '2.1.0', DATA_VERSAO = '30 de dezembro de 2026', REPOSITORIO = 'https://github.com/Wellingtn/controle-de-gastos';
+const VERSAO = '2.2.0', DATA_VERSAO = '30 de dezembro de 2026', REPOSITORIO = 'https://github.com/Wellingtn/controle-de-gastos';
 const TELAS = ['painel', 'lancamentos', 'investimentos', 'cartoes', 'configuracoes'];
 const SECOES = ['geral', 'aparencia', 'categorias', 'dados', 'sobre'];
 /* O endereço diz onde a pessoa está: #investimentos/abc abre a caixinha abc. */
@@ -1304,9 +1310,9 @@ class App {
   movimento(ate) {
     const s = this.state, { data, em } = s.saldo, r = { entrou: 0, saiu: 0, guardou: 0, semVencimento: false };
     for (let m = mk(data) - 1; m <= mk(ate); m++) this.ocorr(m).forEach((x) => {
-      const renda = x.i.kind === 'renda', cartao = !renda && s.cartoes.find((c) => c.id === x.i.forma), naHora = x.ante && !x.ante.naFatura, vence = !naHora && cartao && cartao.vence, dia = vence ? iso(m + 1, vence) : iso(m, x.dia);
+      const renda = x.i.kind === 'renda', cartao = !renda && x.i.forma === 'credito' && s.cartoes.find((c) => c.id === x.i.banco), naHora = x.ante && !x.ante.naFatura, vence = !naHora && cartao && cartao.vence, dia = vence ? iso(m + 1, vence) : iso(m, x.dia);
       if (dia > ate || dia < data || (dia === data && (vence || !((x.ante ? x.ante.em : x.i.criado) > em)))) return;
-      if (!renda && meioDe(x.i.forma) === 'credito' && !vence && !naHora) r.semVencimento = true;
+      if (!renda && x.i.forma === 'credito' && !vence && !naHora) r.semVencimento = true;
       r[renda ? 'entrou' : 'saiu'] += x.valor;
     });
     s.caixas.forEach((c) => Object.keys(c.feitos).forEach((m) => { if (c.feitos[m] !== true && c.feitos[m] > em && +m >= mk(data)) r.guardou += this.plano(c, +m); }));
@@ -1332,8 +1338,9 @@ class App {
     if (!cat) return erro('Dê um nome para a nova categoria.');
     if (parcelado && !(parcelas >= 2)) return erro('Informe em quantos meses foi parcelado, a partir de 2.');
     if (parcelado && !podeParcelar(f.forma)) return erro('Compra parcelada só pode ser no Pix ou no crédito.');
+    if (f.k === 'despesa' && temBanco(f.forma) && s.cartoes.length && !s.cartoes.some((c) => c.id === f.banco)) return erro('Escolha o banco.');
     if (parcelas > 120) return erro('O limite é de 120 parcelas.');
-    const novo = { id: f.id || novoId('i'), kind: f.k, tipo: f.tipo, nome: f.nome.trim(), valor, cat, data: f.data, forma: f.forma, parcelas, fim: null };
+    const novo = { id: f.id || novoId('i'), kind: f.k, tipo: f.tipo, nome: f.nome.trim(), valor, cat, data: f.data, ...conferirPagamento({ kind: f.k, forma: f.forma, banco: f.banco }), parcelas, fim: null };
     const velho = f.id && s.itens.find((x) => x.id === f.id);
     novo.criado = velho ? velho.criado || 0 : Date.now();
     novo.pagas = velho ? conferirPagas({ ...novo, pagas: velho.pagas }) : {};
@@ -1366,7 +1373,7 @@ class App {
   salvarCartao(f, _, erro) {
     const s = this.state, vence = parseInt(f.vence, 10) || 0, c = { id: f.id || novoId('c'), nome: f.nome.trim(), cor: f.cor, img: f.img, vence };
     if (f.vence.trim() && !(vence >= 1 && vence <= 31)) return erro('O dia do vencimento vai de 1 a 31.');
-    this.avisa(f.id ? 'Cartão atualizado' : 'Cartão adicionado', { cartoes: f.id ? s.cartoes.map((x) => (x.id === f.id ? c : x)) : [...s.cartoes, c] });
+    this.avisa(f.id ? 'Cartão atualizado' : 'Cartão adicionado', { cartoes: f.id ? s.cartoes.map((x) => (x.id === f.id ? c : x)) : [...s.cartoes, c], f: f.volta ? { ...f.volta, banco: c.id } : null });
   }
   salvarSaldo(f, valor, erro) {
     const t = f.valor.trim();
@@ -1395,7 +1402,7 @@ class App {
   editarItem(i) {
     const m = this.state.mes;
     this.abrir({
-      k: i.kind, id: i.id, nome: i.nome, valor: escreve(i.valor), cat: i.cat, novaCat: '', tipo: i.tipo, forma: i.forma, modo: i.parcelas > 1 ? 'parc' : 'vista', parc: String(i.parcelas > 1 ? i.parcelas : 2),
+      k: i.kind, id: i.id, nome: i.nome, valor: escreve(i.valor), cat: i.cat, novaCat: '', tipo: i.tipo, forma: i.forma, banco: i.banco || '', modo: i.parcelas > 1 ? 'parc' : 'vista', parc: String(i.parcelas > 1 ? i.parcelas : 2),
       data: i.tipo === 'fixa' && m > mk(i.data) ? iso(m, +i.data.slice(8)) : i.data
     });
   }
@@ -1424,7 +1431,7 @@ class App {
 
   /* ---------- Backup e dados ---------- */
   baixar = () => {
-    baixarArquivo('pocketful-backup-' + hoje() + '.json', 'application/json', JSON.stringify({ app: CHAVE, versao: 2, criadoEm: new Date().toISOString(), ...soDados(this.state), config: this.state.config }, null, 1));
+    baixarArquivo('pocketful-backup-' + hoje() + '.json', 'application/json', JSON.stringify({ app: CHAVE, versao: 3, criadoEm: new Date().toISOString(), ...soDados(this.state), config: this.state.config }, null, 1));
     this.avisa('Backup baixado', { config: { ...this.state.config, ultimoBackup: hoje(), adiado: '' } });
   };
   restaurar = async (e) => {
@@ -1438,9 +1445,9 @@ class App {
   };
   /* Uma linha por cobrança, do primeiro mês até o atual, no formato que o Excel e o Google Planilhas brasileiros abrem. */
   exportar = () => {
-    const s = this.state, fim = mk(hoje()), ini = Math.min(fim, ...s.itens.map((i) => mk(i.data))), linhas = [['Data', 'Descrição', 'Tipo', 'Categoria', 'Pagamento', 'Frequência', 'Parcela', 'Valor (' + s.moeda + ')']];
-    const formas = [...FORMAS, ...s.cartoes], campo = (v) => { const t = String(v); return '"' + (/^[=+\-@\t]/.test(t) ? "'" + t : t).replace(/"/g, '""') + '"'; };
-    for (let m = ini; m <= fim; m++) this.ocorr(m).sort((a, b) => a.dia - b.dia).forEach((x) => linhas.push([iso(m, x.dia).split('-').reverse().join('/'), x.i.nome, x.i.kind === 'renda' ? 'Renda' : 'Despesa', x.i.cat, x.i.kind === 'renda' ? '' : (formas.find((o) => o.id === x.i.forma) || { nome: 'Cartão removido' }).nome, x.g === 'fixa' ? 'Fixa' : 'De momento', x.g === 'parcela' ? this.rotuloParcela(x).replace(/^Parcelas? /, '') : '', escreve(x.valor)]));
+    const s = this.state, fim = mk(hoje()), ini = Math.min(fim, ...s.itens.map((i) => mk(i.data))), linhas = [['Data', 'Descrição', 'Tipo', 'Categoria', 'Pagamento', 'Banco', 'Frequência', 'Parcela', 'Valor (' + s.moeda + ')']];
+    const campo = (v) => { const t = String(v); return '"' + (/^[=+\-@\t]/.test(t) ? "'" + t : t).replace(/"/g, '""') + '"'; };
+    for (let m = ini; m <= fim; m++) this.ocorr(m).sort((a, b) => a.dia - b.dia).forEach((x) => linhas.push([iso(m, x.dia).split('-').reverse().join('/'), x.i.nome, x.i.kind === 'renda' ? 'Renda' : 'Despesa', x.i.cat, x.i.kind === 'renda' ? '' : FORMAS.find((o) => o.id === x.i.forma).nome, x.i.banco ? (s.cartoes.find((o) => o.id === x.i.banco) || { nome: 'Banco removido' }).nome : '', x.g === 'fixa' ? 'Fixa' : 'De momento', x.g === 'parcela' ? this.rotuloParcela(x).replace(/^Parcelas? /, '') : '', escreve(x.valor)]));
     baixarArquivo('pocketful-' + hoje() + '.csv', 'text/csv', '\uFEFF' + linhas.map((l) => l.map(campo).join(';')).join('\r\n'));
     this.avisa('Planilha baixada com ' + plural(linhas.length - 1, 'lançamento', 'lançamentos'));
   };
@@ -1478,7 +1485,7 @@ class App {
     const m = this.state.mes, cats = this.categorias(kind), querida = kind === 'renda' ? 'Salário' : tipo === 'fixa' ? 'Moradia' : 'Mercado';
     return () => this.abrir({
       k: kind, nome: '', valor: '', cat: cats.includes(querida) ? querida : cats[0] || '__nova', novaCat: '', tipo: tipo || (kind === 'renda' ? 'fixa' : 'momento'),
-      data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix'
+      data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix', banco: this.state.cartoes.length === 1 ? this.state.cartoes[0].id : ''
     });
   }
 
@@ -1488,10 +1495,14 @@ class App {
   base() {
     const s = this.state, m = s.mes, T = this.tot(m);
     const arte = (c) => (c.img ? 'center / cover url("' + c.img + '")' : c.cor);
-    const formas = [...FORMAS, ...s.cartoes.map((c) => ({ id: c.id, nome: c.nome, arte: arte(c) }))];
-    const porForma = {};
-    T.d.forEach((x) => { porForma[x.i.forma] = (porForma[x.i.forma] || 0) + x.valor; });
-    return { m, T, N: maiusc(nomeMes(m)), arte, formas, porForma, forma: (id) => formas.find((x) => x.id === id) || { nome: 'Cartão removido', arte: '#8D87A0' } };
+    /* Como o pagamento de um lançamento aparece nas telas: "Crédito Nubank", "Pix Inter", "Dinheiro". */
+    const forma = (i) => {
+      const meio = FORMAS.find((x) => x.id === i.forma) || FORMAS[0], b = i.banco && (s.cartoes.find((c) => c.id === i.banco) || { nome: '(banco removido)', cor: '#8D87A0' });
+      return { nome: meio.nome + (b ? ' ' + b.nome : ''), frase: meio.frase + (b ? ' ' + b.nome : ''), arte: b ? arte(b) : meio.arte };
+    };
+    const pagos = {};
+    T.d.forEach((x) => { const k = x.i.forma + '|' + (x.i.banco || ''); (pagos[k] = pagos[k] || { ...forma(x.i), v: 0 }).v += x.valor; });
+    return { m, T, N: maiusc(nomeMes(m)), arte, forma, pagos: Object.values(pagos).sort((a, b) => b.v - a.v) };
   }
 
   telaInicio() {
@@ -1620,17 +1631,18 @@ class App {
   comTransicao(f) {
     return () => (document.startViewTransition && this.state.config.animar && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(f) : f());
   }
-  cartaoAberto({ m, T, arte, porForma, forma }, x) {
-    const s = this.state, total = porForma[x.id] || 0, compras = T.d.filter((o) => o.i.forma === x.id).sort((a, b) => b.dia - a.dia);
-    const primeiro = Math.min(m, ...s.itens.filter((i) => i.forma === x.id).map((i) => mk(i.data))), meses = [5, 4, 3, 2, 1, 0].map((d) => m - d).filter((y) => y >= primeiro)
-      .map((y) => ({ y, v: soma(this.ocorr(y).filter((o) => o.i.forma === x.id && o.i.kind === 'despesa'), (o) => o.valor) })), maior = Math.max(1, ...meses.map((o) => o.v));
+  cartaoAberto({ m, T, arte, forma }, x) {
+    const s = this.state, compras = T.d.filter((o) => o.i.banco === x.id).sort((a, b) => b.dia - a.dia), total = soma(compras, (o) => o.valor);
+    const porMeio = FORMAS.map((f) => ({ f, v: soma(compras.filter((o) => o.i.forma === f.id), (o) => o.valor) })).filter((y) => y.v).map((y) => real(y.v) + ' ' + y.f.frase);
+    const primeiro = Math.min(m, ...s.itens.filter((i) => i.banco === x.id).map((i) => mk(i.data))), meses = [5, 4, 3, 2, 1, 0].map((d) => m - d).filter((y) => y >= primeiro)
+      .map((y) => ({ y, v: soma(this.ocorr(y).filter((o) => o.i.banco === x.id && o.i.kind === 'despesa'), (o) => o.valor) })), maior = Math.max(1, ...meses.map((o) => o.v));
     const { carnes, maisCarnes, abrirCarnes } = this.primeirosCarnes(m, forma, x.id);
     return {
-      voltar: this.comTransicao(this.ir('cartoes')), voltarNome: 'Carteira', titulo: x.nome, texto: (compras.length ? real(total) + ' em ' + plural(compras.length, 'compra', 'compras') + ' em ' + nomeMes(m) + '.' : 'Nenhuma compra em ' + nomeMes(m) + '.') + (x.vence ? ' A fatura vence no dia ' + x.vence + '.' : ''),
+      voltar: this.comTransicao(this.ir('cartoes')), voltarNome: 'Carteira', titulo: x.nome, texto: (compras.length ? real(total) + ' em ' + plural(compras.length, 'compra', 'compras') + ' em ' + nomeMes(m) + (porMeio.length > 1 ? ': ' + porMeio.join(', ') : '') + '.' : 'Nenhuma compra em ' + nomeMes(m) + '.') + (x.vence ? ' A fatura vence no dia ' + x.vence + '.' : ''),
       acaoTopo: { nome: 'Editar cartão', pick: () => this.abrir({ k: 'cartao', id: x.id, nome: x.nome, cor: x.cor, img: x.img, vence: x.vence ? String(x.vence) : '' }) },
       aberto: {
         nome: x.nome, arte: arte(x), marca: marcaDe(x), semImagem: !x.img, classe: x.img ? '' : 'liso', vazio: !compras.length, temCarne: carnes.length > 0, carnes, maisCarnes, abrirCarnes,
-        compras: compras.map((o) => ({ dia: String(o.dia).padStart(2, '0'), nome: o.i.nome, det: o.i.cat + (o.g === 'parcela' ? ', ' + this.rotuloParcela(o).toLowerCase() : o.g === 'fixa' ? ', fixa' : ''), ic: this.icone(o.i.cat, 'despesa'), valor: real(o.valor), editar: () => this.editarItem(o.i) })),
+        compras: compras.map((o) => ({ dia: String(o.dia).padStart(2, '0'), nome: o.i.nome, det: o.i.cat + (o.g === 'parcela' ? ', ' + this.rotuloParcela(o).toLowerCase() : o.g === 'fixa' ? ', fixa' : '') + ', ' + FORMAS.find((f) => f.id === o.i.forma).nome.toLowerCase(), ic: this.icone(o.i.cat, 'despesa'), valor: real(o.valor), editar: () => this.editarItem(o.i) })),
         meses: meses.map(({ y, v }) => ({ mes: curto(y), on: y === m, alt: maiusc(nomeMes(y)) + ': ' + real(v), v: v ? inteiro(v) : '', h: v / maior * 120 + 'px', abrir: () => this.setState({ mes: y }) }))
       }
     };
@@ -1663,11 +1675,11 @@ class App {
       baixar: this.baixar, restaurar: this.restaurar, exportar: this.exportar, copiarSuporte: this.copiarSuporte, apagar: () => this.abrir({ k: 'apagar' }),
       usoTexto: plural(s.itens.length, 'lançamento', 'lançamentos') + ', ' + plural(s.cartoes.length, 'cartão', 'cartões') + ' e ' + plural(s.caixas.length, 'caixinha', 'caixinhas') + ', ocupando ' + NUM.format(tamanho) + ' KB.',
       versao: 'Versão ' + VERSAO, versaoData: DATA_VERSAO, linkProblema: REPOSITORIO + '/issues/new', linkCodigo: REPOSITORIO,
-      novidades: ['Compra parcelada só no Pix ou no crédito', 'Crédito como forma de pagamento, com a escolha do cartão']
+      novidades: ['Pix, débito e crédito agora guardam o banco', 'Forma de pagamento e banco em listas que abrem', 'Compra parcelada só no Pix ou no crédito']
     };
   }
 
-  telaPainel({ m, T, N, forma, porForma }) {
+  telaPainel({ m, T, N, forma, pagos }) {
     const s = this.state, A = this.tot(m - 1);
     const primeiro = Math.min(m, ...s.itens.map((i) => mk(i.data)));
     const janela = [5, 4, 3, 2, 1, 0].map((d) => m - d).filter((x) => x >= primeiro);
@@ -1677,8 +1689,7 @@ class App {
       ...this.regua(T), ...this.gastosPorCategoria(T, A, janela, m), ...this.saldos(janela, m), ...this.ritmo(T, A, m), ...this.parcelas(T, m, forma), ...this.lembreteDeBackup(), ...this.saldoEstimado(),
       mesAntesCurto: maiusc(nomeMes(m - 1)),
       temDespesa: T.d.length > 0,
-      formasMes: Object.keys(porForma).sort((x, y) => porForma[y] - porForma[x])
-        .map((id) => ({ nome: forma(id).nome, arte: forma(id).arte, valor: real(porForma[id]), w: porForma[id] / Math.max(...Object.values(porForma)) * 100 + '%' }))
+      formasMes: pagos.map((p) => ({ nome: p.nome, arte: p.arte, valor: real(p.v), w: p.v / pagos[0].v * 100 + '%' }))
     };
   }
 
@@ -1731,13 +1742,13 @@ class App {
 
   /* Compras parceladas em aberto no mês, com cada parcela cobrada, antecipada ou por vir. */
   carnes(m, forma, cartao) {
-    return this.state.itens.filter((i) => i.kind === 'despesa' && i.tipo === 'momento' && i.parcelas > 1 && mk(i.data) <= m && (!cartao || i.forma === cartao)).map((i) => {
+    return this.state.itens.filter((i) => i.kind === 'despesa' && i.tipo === 'momento' && i.parcelas > 1 && mk(i.data) <= m && (!cartao || i.banco === cartao)).map((i) => {
       const n = i.parcelas, ini = mk(i.data), pagas = i.pagas || {}, ks = Array.from({ length: n }, (_, k) => k);
       const estado = ks.map((k) => (pagas[k] ? (mk(pagas[k].data) <= m ? 'ante' : '') : ini + k <= m ? 'pago' : '')), faltam = ks.filter((k) => !estado[k]), antes = estado.filter((e) => e === 'ante').length, feitas = n - faltam.length;
       if (!faltam.length && !ks.some((k) => (pagas[k] ? mk(pagas[k].data) : ini + k) === m)) return null;
-      const fim = ini + faltam[faltam.length - 1], termina = 'ermina em ' + nomeMes(fim) + ' de ' + ano(fim), onde = ' em ' + forma(i.forma).nome;
+      const fim = ini + faltam[faltam.length - 1], termina = 'ermina em ' + nomeMes(fim) + ' de ' + ano(fim), onde = ' ' + forma(i).frase;
       return {
-        nome: i.nome, v: this.valorDaParcela(i, 0), parcela: real(this.valorDaParcela(i, 0)), alt: feitas + ' de ' + n + ' parcelas pagas', antecipar: this.anteciparDe(i, this.state.f), chave: semAcento([i.nome, i.cat, forma(i.forma).nome].join(' ')),
+        nome: i.nome, v: this.valorDaParcela(i, 0), parcela: real(this.valorDaParcela(i, 0)), alt: feitas + ' de ' + n + ' parcelas pagas', antecipar: this.anteciparDe(i, this.state.f), chave: semAcento([i.nome, i.cat, forma(i).nome].join(' ')),
         blocos: ks.map((k) => ({ n: n <= 12 ? k + 1 : '', classe: estado[k] === 'ante' ? 'pago ante' : estado[k] })),
         texto: antes ? feitas + ' de ' + n + ' pagas' + onde + ', ' + plural(antes, 'antecipada', 'antecipadas') + '. ' + (faltam.length ? 'T' + termina + '.' : 'Quitada.') : 'Parcela ' + feitas + ' de ' + n + onde + ', ' + (faltam.length ? 't' + termina : 'termina neste mês')
       };
@@ -1759,7 +1770,7 @@ class App {
   }
   /* A janela mostra o carnê inteiro: tocar em uma parcela marca; tocar em uma já antecipada desfaz. */
   talao(f) {
-    const s = this.state, i = s.itens.find((x) => x.id === f.item), ini = mk(i.data), livres = this.marcaveis(i, f.data), cartao = s.cartoes.find((c) => c.id === i.forma), marcadas = livres.filter((k) => f.marcadas.includes(k));
+    const s = this.state, i = s.itens.find((x) => x.id === f.item), ini = mk(i.data), livres = this.marcaveis(i, f.data), cartao = i.forma === 'credito' && s.cartoes.find((c) => c.id === i.banco), marcadas = livres.filter((k) => f.marcadas.includes(k));
     const marcar = (lista) => { const l = lista.filter((k) => livres.includes(k)); this.muda({ marcadas: l, valor: l.length ? escreve(soma(l, (k) => this.valorDaParcela(i, k))) : '' }); };
     const alternar = (lista, k) => (lista.includes(k) ? lista.filter((x) => x !== k) : [...lista, k]);
     return {
@@ -1795,7 +1806,7 @@ class App {
     const vis = T.o.filter((x) => passa(x) && (!s.cat || x.i.cat === s.cat) && (!q || x.i.nome.toLowerCase().includes(q)));
     const entra = soma(vis.filter((x) => x.i.kind === 'renda'), (x) => x.valor), sai = soma(vis.filter((x) => x.i.kind === 'despesa'), (x) => x.valor);
     const linha = (x) => {
-      const renda = x.i.kind === 'renda', tipo = x.g === 'fixa' ? 'Fixa' : x.g === 'parcela' ? this.rotuloParcela(x) : renda ? 'De momento' : 'À vista', pag = renda ? 'Recebido' : forma(x.i.forma).nome;
+      const renda = x.i.kind === 'renda', tipo = x.g === 'fixa' ? 'Fixa' : x.g === 'parcela' ? this.rotuloParcela(x) : renda ? 'De momento' : 'À vista', pag = renda ? 'Recebido' : forma(x.i).nome;
       return { nome: x.i.nome, cat: x.i.cat, ic: this.icone(x.i.cat, x.i.kind), tipo, pag, resto: tipo[0].toLowerCase() + tipo.slice(1) + (renda ? '' : ', ' + pag), valor: (renda ? '+ ' : '\u2212 ') + real(x.valor), classe: renda ? 'entra' : '', editar: () => this.editarItem(x.i) };
     };
     return {
@@ -1810,14 +1821,12 @@ class App {
     };
   }
 
-  formulario({ m, arte, formas, forma }) {
+  formulario({ m, arte, forma }) {
     const s = this.state, f = s.f, k = f.k, novo = !f.id, eItem = k === 'renda' || k === 'despesa', eCartao = k === 'cartao', eCaixa = k === 'caixa', eValor = k === 'valor', eCategoria = k === 'categoria', eMoeda = k === 'moeda', eSaldo = k === 'saldo', eAntecipar = k === 'antecipar', eCarnes = k === 'carnes', eApagar = k === 'apagar';
     const parcelada = k === 'despesa' && f.tipo === 'momento' && f.modo === 'parc', set = {};
     ['nome', 'valor', 'data', 'parc', 'cat', 'novaCat', 'n', 'cotacao', 'vence'].forEach((campo) => { set[campo] = (e) => this.muda({ [campo]: e.target.value }); });
-    /* Com um cartão só, ele já vem marcado; com vários, a pessoa escolhe. */
-    const meio = eItem ? meioDe(f.forma) : '', noCredito = s.cartoes.length === 1 ? s.cartoes[0].id : 'credito';
     /* Virou parcelada com débito ou dinheiro marcado: passa para crédito. */
-    const comRegra = (campo, ids) => (o, i) => ({ ...o, pick: () => { const g = { ...f, [campo]: ids[i] }, parcela = k === 'despesa' && g.tipo === 'momento' && g.modo === 'parc'; this.muda({ [campo]: ids[i], ...(parcela && !podeParcelar(f.forma) ? { forma: noCredito } : {}) }); } });
+    const comRegra = (campo, ids) => (o, i) => ({ ...o, pick: () => { const g = { ...f, [campo]: ids[i] }, parcela = k === 'despesa' && g.tipo === 'momento' && g.modo === 'parc'; this.muda({ [campo]: ids[i], ...(parcela && !podeParcelar(f.forma) ? { forma: 'credito' } : {}) }); } });
     const escolha = (campo, itens) => itens.map(([id, nome, dica]) => ({ nome, dica, on: f[campo] === id, pick: () => this.muda({ [campo]: id }) }));
     return {
       f, set, foco: this.foco, salvar: this.salvar, erro: s.erro, dica: this.dica(f), perigos: this.perigos(f, m),
@@ -1829,9 +1838,7 @@ class App {
       rotNome: eCartao ? 'Nome do cartão' : eCaixa ? 'Para que é essa caixinha?' : eCategoria ? 'Nome da categoria' : 'Descrição', rotValor: eSaldo ? 'Quanto tem na conta agora' : parcelada ? 'Valor total da compra' : eCaixa ? 'Quanto guardar por mês' : eValor ? 'Novo valor' : 'Valor',
       rotData: f.tipo === 'fixa' ? (novo ? 'Primeiro mês e dia' : 'Vale a partir de') : k === 'renda' ? 'Data' : 'Data da compra',
       opTipo: escolha('tipo', [['fixa', 'Fixa, todo mês'], ['momento', 'De momento, uma vez']]).map(comRegra('tipo', ['fixa', 'momento'])), opModo: escolha('modo', [['vista', 'À vista'], ['parc', 'Parcelada']]).map(comRegra('modo', ['vista', 'parc'])),
-      opMeio: FORMAS.filter((x) => !parcelada || podeParcelar(x.id)).map((x) => ({ nome: x.nome, ic: { pix: ICONES.pix, debito: ICONES.debito, dinheiro: ICONES['Salário'], credito: ICONES.cartoes }[x.id], on: meio === x.id, pick: () => { if (meio !== x.id) this.muda({ forma: x.id === 'credito' ? noCredito : x.id }); } })),
-      opCartao: k === 'despesa' && meio === 'credito' ? s.cartoes.map((x) => ({ nome: x.nome, arte: arte(x), on: f.forma === x.id, pick: () => this.muda({ forma: x.id }) })) : [], perguntaCartao: k === 'despesa' && meio === 'credito' && s.cartoes.length > 0,
-      notaCartao: k !== 'despesa' || meio !== 'credito' ? '' : !s.cartoes.length ? 'Cadastre seus cartões na tela Cartões para dizer qual deles foi usado.' : f.forma === 'credito' ? 'Se não escolher, a compra fica só como Crédito.' : '', listaCat: eItem ? this.listaDeCategorias(f) : {},
+      ...(k === 'despesa' ? this.listasDePagamento(f, parcelada, arte) : {}), listaCat: eItem ? this.listaDeCategorias(f) : {},
       opEscopo: eValor ? escolha('escopo', [['um', 'Só em ' + nomeMes(f.m), 'Depois volta ao valor de antes'], ['alguns', 'Por alguns meses', 'Você escolhe quantos, a partir de ' + nomeMes(f.m)], ['sempre', 'De ' + nomeMes(f.m) + ' em diante', 'Vira o novo valor da caixinha']]) : [],
       opIcone: eCategoria ? ICONES_CATEGORIA.map((id) => ({ d: ICONES[id], nome: 'Ícone ' + id.toLowerCase(), on: f.ic === id || ICONES[f.ic] === ICONES[id], pick: () => this.muda({ ic: id }) })) : [],
       cotacaoRotulo: eMoeda ? 'Quanto vale 1 ' + (f.inversa ? f.para + ' em ' + s.moeda : s.moeda + ' em ' + f.para) : '', cotacaoEstado: !eMoeda ? '' : { buscando: 'Buscando a cotação de hoje...', ok: 'Cotação de ' + f.data + ', da ExchangeRate-API. Você pode trocar o número.', erro: 'Não consegui buscar a cotação. Digite o valor para continuar.' }[f.estado],
@@ -1848,8 +1855,8 @@ class App {
 
   /* ---------- Listas de escolha ----------
      Uma só para o app todo, no lugar da lista do navegador. Com até seis opções no cadastro, elas já aparecem abertas. */
-  lista(id, { rotulo, valor, opcoes, escolher, fixa }) {
-    const s = this.state, aberta = !!fixa || s.lista === id, atual = opcoes.find((o) => o.id === valor) || opcoes[0], temBusca = !fixa && opcoes.length > 8, q = aberta && temBusca ? semAcento(s.listaQ) : '';
+  lista(id, { rotulo, valor, opcoes, escolher, fixa, aviso }) {
+    const s = this.state, aberta = !!fixa || s.lista === id, atual = opcoes.find((o) => o.id === valor) || (aviso ? { nome: aviso } : opcoes[0]), temBusca = !fixa && opcoes.length > 8, q = aberta && temBusca ? semAcento(s.listaQ) : '';
     const raiz = () => document.querySelector('[data-lista="' + id + '"]'), fechar = () => { this.setState({ lista: '', listaQ: '' }); const c = raiz() && raiz().querySelector('.lista-campo'); if (c) c.focus(); };
     const abrir = () => {
       this.setState({ lista: id, listaQ: '' });
@@ -1861,9 +1868,9 @@ class App {
     const visiveis = opcoes.filter((o) => !q || o.sempre || semAcento(o.nome + ' ' + (o.detalhe || '')).includes(q));
     let grupo = '';
     return {
-      id, rotulo, alt: rotulo + ': ' + atual.nome, nome: atual.nome, ic: atual.ic, sinal: atual.sinal, campo: !fixa, aberta, classe: fixa ? 'fixa' : aberta ? 'aberta' : '', temBusca, q: s.listaQ, vazio: !visiveis.length,
+      id, rotulo, alt: rotulo + ': ' + atual.nome, nome: atual.nome, ic: atual.ic, sinal: atual.sinal, arte: atual.arte, campo: !fixa, aberta, classe: fixa ? 'fixa' : (aberta ? 'aberta' : '') + (atual.nome === aviso ? ' sem-escolha' : ''), temBusca, q: s.listaQ, vazio: !visiveis.length,
       mudarQ: (e) => this.setState({ listaQ: e.target.value }), alternar: () => (aberta ? fechar() : abrir()),
-      itens: visiveis.map((o) => { const titulo = o.grupo && o.grupo !== grupo ? o.grupo : ''; grupo = o.grupo; return { nome: o.nome, ic: o.ic, sinal: o.sinal, detalhe: o.detalhe, titulo, classe: o.sempre ? 'criar' : '', on: o.id === valor, pick: () => escolherItem(o) }; }),
+      itens: visiveis.map((o) => { const titulo = o.grupo && o.grupo !== grupo ? o.grupo : ''; grupo = o.grupo; return { nome: o.nome, ic: o.ic, sinal: o.sinal, arte: o.arte, detalhe: o.detalhe, titulo, classe: o.sempre ? 'criar' : '', on: o.id === valor, pick: () => escolherItem(o) }; }),
       tecla: (e) => {
         const p = raiz().querySelector('.lista-painel'), naBusca = e.target.tagName === 'INPUT', passo = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.key];
         if (passo && !(naBusca && e.key !== 'ArrowDown')) {
@@ -1881,6 +1888,18 @@ class App {
   listaDeCategorias(f) {
     const nomes = this.categorias(f.k);
     return this.lista('cat', { rotulo: 'Categoria', valor: f.cat, escolher: (cat) => this.muda({ cat }), fixa: nomes.length <= 6, opcoes: [...nomes.map((nome) => ({ id: nome, nome, ic: this.icone(nome, f.k) })), { id: '__nova', nome: 'Criar outra', ic: 'M12 5v14M5 12h14', sempre: true }] });
+  }
+  /* Primeiro como pagou; embaixo, de qual banco saiu. Dinheiro não tem banco. */
+  listasDePagamento(f, parcelada, arte) {
+    const s = this.state, bancos = s.cartoes.map((c) => ({ id: c.id, nome: c.nome, arte: arte(c) }));
+    return {
+      listaMeio: this.lista('meio', { rotulo: 'Pago com', valor: f.forma, aviso: 'Escolha a forma', escolher: (forma) => this.muda({ forma }), opcoes: FORMAS.filter((x) => !parcelada || podeParcelar(x.id)).map(({ id, nome, ic }) => ({ id, nome, ic })) }),
+      pedeBanco: temBanco(f.forma),
+      listaBanco: this.lista('banco', {
+        rotulo: 'Banco', valor: f.banco, aviso: bancos.length ? 'Escolha o banco' : 'Nenhum banco cadastrado', opcoes: [...bancos, { id: '__novo', nome: 'Adicionar banco', ic: 'M12 5v14M5 12h14', sempre: true }],
+        escolher: (banco) => (banco === '__novo' ? this.abrir({ k: 'cartao', nome: '', cor: CORES[3][1], img: '', vence: '', volta: this.state.f }) : this.muda({ banco }))
+      })
+    };
   }
 
   dica(f) {
