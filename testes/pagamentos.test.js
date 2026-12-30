@@ -2,7 +2,7 @@
 const { test } = require('node:test'), ok = require('node:assert/strict');
 const { abrir, igual, mesmos } = require('./apoio/pagina'), { DEZ, HOJE, renda, fixa, compra, usar } = require('./apoio/dados');
 const itens = () => [renda('s', 'Salário', 3000, '2026-10-05'), fixa('a', 'Aluguel', 1000, '2026-10-10'), compra('t', 'TV', 1200, '2026-12-15', 'credito', 12), compra('f', 'Sofá', 600, '2026-10-20', 'pix', 6), compra('n', 'Fone', 200, '2026-12-05', 'pix', 2), compra('m', 'Mercado', 400, '2026-12-15')];
-const abre = (estado, dados) => usar(abrir(), { itens: itens(), ...dados }, estado), saldo = (p) => p.contas.movimento(HOJE).saldo, valor = (p, nome, m) => p.contas.ocorr(m).filter((x) => x.i.nome === nome).map((x) => x.valor);
+const abre = (estado, dados) => usar(abrir(), { itens: itens(), ...dados }, estado), saldo = (p) => p.contas.saldoHoje().saldo, valor = (p, nome, m) => p.contas.ocorr(m).filter((x) => x.i.nome === nome).map((x) => x.valor);
 const situacao = (p, nome) => p.linha(nome).querySelector('.situacao-pg'), pagar = (p, nome) => situacao(p, nome).click(), parcelas = (p) => p.documento.todos('.janela .talao button'), quais = (p) => p.documento.todos('[aria-labelledby=quais-parcelas] button');
 const reabre = (p) => mesmos(igual(abrir({ guardado: Object.fromEntries(p.memoria) }).dados()), p.dados());
 
@@ -12,7 +12,7 @@ test('marcar conta fixa como paga e voltar atrás', () => {
 });
 test('pagar com a caixinha exige dinheiro nela; pagar com outros não mexe no saldo', () => {
   const p = abre(); p.tocar('Marcar Aluguel como pago'); p.escolher('origem', 'Reserva'); p.salvar(); ok.equal(p.erro(), 'A caixinha Reserva tem só R$ 200,00.');
-  p.escolher('origem', 'Outros'); p.campo('De onde veio', 'Vale'); p.salvar(); ok.equal(saldo(p), 2000); ok.equal(p.app.state.itens[1].pagos[DEZ + 1].nota, 'Vale');
+  p.escolher('origem', 'Outros'); p.campo('De onde veio', 'Vale'); p.salvar(); ok.equal(saldo(p), 2000); ok.equal(p.app.state.movimentos.find((v) => v.item === 'a' && v.chave === String(DEZ + 1)).nota, 'Vale');
   p.tocar('Desfazer'); ok.ok(p.texto('.contas').includes('Aluguel'));
 });
 test('pagamento no futuro é recusado', () => { const p = abre(); p.tocar('Marcar Aluguel como pago'); p.campo('Quando pagou', '2027-01-02'); p.salvar(); ok.match(p.erro(), /não pode ser no futuro/); });

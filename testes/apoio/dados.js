@@ -8,7 +8,7 @@ const compra = (id, nome, valor, data, forma, parcelas, mais) => item(id, 'despe
 const cartao = (id = 'c1', nome = 'Banco Aurora', vence = 8) => ({ id, nome, cor: '#6B2FA0', img: '', vence });
 const caixinha = (id = 'r', nome = 'Reserva', valor = 200, mais = {}) => ({ id, nome, valor, inicio: DEZ, ajustes: [], feitos: { [DEZ]: true }, ...mais });
 const pago = (data = HOJE, origem = 'conta', em = 2e12) => ({ data, origem, nota: '', em });
-/* Troca os dados do app aberto pelos do teste, passando pela mesma conferência de um backup. */
+/* Troca os dados do app aberto pelos do teste. Eles são escritos no formato 4, mais curto, e passam pela mesma migração de um backup antigo. */
 function usar(p, dados, estado = {}) {
   const base = { pagoDesde: HOJE, moeda: 'BRL', saldo: { valor: 2000, data: HOJE, em: 1.7e12 }, cartoes: [cartao()], caixas: [caixinha()], itens: [], ...dados };
   p.ctx.entrada = JSON.stringify(base);

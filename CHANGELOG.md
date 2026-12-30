@@ -2,6 +2,10 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
+## 2.6.0 (30 de dezembro de 2026)
+
+- (a escrever)
+
 ## 2.5.0 (30 de dezembro de 2026)
 
 - O app foi separado em arquivos: contas, dados, telas e estilos. Na tela, nada muda.

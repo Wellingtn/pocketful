@@ -3,7 +3,7 @@
 Object.assign(App.prototype, {
   telaSimulacao() {
     const s = this.state, { sim } = s, com = this.calc.projetar(true), ha = sim.lista.some((h) => h.on), sem = ha ? this.calc.projetar(false) : com, foco = Math.min(Math.max(s.simMes || com[1].m, com[0].m), com[5].m), p = com.find((x) => x.m === foco), b = sem.find((x) => x.m === foco), dif = cent(p.fim - b.fim), sobra = cent(p.entra - p.contas);
-    const valores = [...com, ...sem].map((x) => x.fim), alto = Math.max(0, ...valores), baixo = Math.max(0, ...valores.map((v) => -v)), esc = 170 / ((alto + baixo) || 1), media = this.calc.mediaDoDia(), previstos = soma(s.caixas, (c) => this.calc.plano(c, foco));
+    const valores = [...com, ...sem].map((x) => x.fim), alto = Math.max(0, ...valores), baixo = Math.max(0, ...valores.map((v) => -v)), esc = 170 / ((alto + baixo) || 1), media = this.calc.mediaDoDia(), previstos = soma(this.caixasAtivas(), (c) => this.calc.plano(c, foco));
     const tira = (id) => sim.lista.filter((h) => h.id !== id), troca = (id) => sim.lista.map((h) => (h.id === id ? { ...h, on: !h.on } : h));
     return {
       voltar: this.ir('painel'), voltarNome: 'Painel', titulo: this.veredito(p),
@@ -29,7 +29,7 @@ Object.assign(App.prototype, {
         };
       }),
       simDia: { on: sim.diaADia, pick: () => this.mudarSim({ diaADia: !sim.diaADia }) }, simDiaTexto: media ? 'Média de ' + real(media) + ' por mês em compras à vista, nos últimos meses.' : 'Ainda não há compras à vista para tirar uma média.',
-      simGuardar: { on: sim.guardar, pick: () => this.mudarSim({ guardar: !sim.guardar }) }, simGuardarTexto: previstos ? 'O planejado é ' + real(previstos) + ' por mês.' : 'Nenhuma caixinha com depósito planejado.', temCaixasSim: s.caixas.length > 0,
+      simGuardar: { on: sim.guardar, pick: () => this.mudarSim({ guardar: !sim.guardar }) }, simGuardarTexto: previstos ? 'O planejado é ' + real(previstos) + ' por mês.' : 'Nenhuma caixinha com depósito planejado.', temCaixasSim: this.caixasAtivas().length > 0,
       extratoTitulo: maiusc(nomeMes(foco)) + ', dia a dia',
       extrato: [{ nome: 'Começa com', valor: real(p.ini), classe: 'marco' }, ...p.eventos.map((e) => ({ dia: String(+e.d.slice(8)).padStart(2, '0'), nome: e.nome, sim: e.sim, valor: (e.tipo === 'renda' ? '+ ' : '\u2212 ') + real(e.valor), classe: e.tipo === 'renda' ? 'entra' : '' })), ...(p.dia ? [{ nome: 'Gastos do dia a dia', valor: '\u2212 ' + real(p.dia) }] : []), { nome: 'Termina com', valor: real(p.fim), classe: 'marco' + (p.fim < 0 ? ' negativo' : '') }]
     };

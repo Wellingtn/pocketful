@@ -10,7 +10,7 @@ test('a versão é a mesma na página, nos arquivos e no histórico', () => { ok
 test('a página não traz código solto nem busca nada fora, além da cotação', () => { ok.doesNotMatch(html, /<script(?![^>]*src=)/); ok.doesNotMatch(html.match(/Content-Security-Policy" content="([^"]+)"/)[1].match(/script-src[^;]+/)[0], /unsafe|http/); for (const f of [...listar('js'), ...listar('css'), 'index.html']) [...ler(f).matchAll(/https?:\/\/[\w./-]+/g)].forEach(([u]) => ok.match(u, /www\.w3\.org|open\.er-api\.com|exchangerate-api\.com|github\.com\/Wellingtn\/pocketful/, f)); });
 test('as contas funcionam sem tela, sem navegador e sem armazenamento', () => {
   const ctx = vm.createContext({ Intl }); [...listar('js').filter((f) => f.startsWith('js/dominio/')).map((f) => f.split('/').pop())].forEach((f) => ok.ok(html.includes('js/dominio/' + f)));
-  usados.map((m) => m[1]).filter((f) => /dominio|validacao|catalogo/.test(f)).forEach((f) => { ok.doesNotMatch(ler(f), /\b(document|localStorage|window|location|navigator)\b/, f); vm.runInContext(ler(f), ctx, { filename: f }); });
+  usados.map((m) => m[1]).filter((f) => /dominio|validacao|catalogo|formato4|migracao/.test(f)).forEach((f) => { ok.doesNotMatch(ler(f), /\b(document|localStorage|window|location|navigator)\b/, f); vm.runInContext(ler(f), ctx, { filename: f }); });
   const T = vm.runInContext("usarMoeda('BRL', false); JSON.stringify(new Calculo(conferir({ itens: [{ id: 'a', kind: 'despesa', tipo: 'fixa', nome: 'Luz', valor: 99.9, cat: 'Contas', data: '2026-10-31', forma: 'pix', parcelas: 1, fim: null }], cartoes: [], caixas: [] })).tot(2027 * 12 + 1))", ctx); ok.equal(JSON.parse(T).desp, 99.9);
 });
 test('arquivos de versões misturadas: recarrega uma vez e, se continuar, para sem tocar nos dados', () => {

@@ -3,7 +3,7 @@
 Object.assign(App.prototype, {
   /* Compras parceladas em aberto no mês, com cada parcela cobrada, antecipada ou por vir. */
   carnes(m, forma, cartao) {
-    return this.state.itens.filter((i) => i.kind === 'despesa' && i.tipo === 'momento' && i.parcelas > 1 && mk(i.data) <= m && (!cartao || i.banco === cartao)).map((i) => {
+    return this.state.itens.filter((i) => i.kind === 'despesa' && i.tipo === 'momento' && i.parcelas > 1 && !i.arquivado && !i.cancelada && mk(i.data) <= m && (!cartao || i.banco === cartao)).map((i) => {
       const n = i.parcelas, ini = mk(i.data), pagas = i.pagas || {}, ks = Array.from({ length: n }, (_, k) => k);
       const estado = ks.map((k) => (pagas[k] ? (mk(pagas[k].data) <= m ? 'ante' : '') : ini + k <= m || this.calc.jaMarcada(i, k) ? 'pago' : '')), faltam = ks.filter((k) => !estado[k]), antes = estado.filter((e) => e === 'ante').length, feitas = n - faltam.length;
       if (!faltam.length && !ks.some((k) => (pagas[k] ? mk(pagas[k].data) : ini + k) === m)) return null;
@@ -26,7 +26,7 @@ Object.assign(App.prototype, {
   },
   /* Só oferece antecipar quando ainda há parcela para os próximos meses. */
   anteciparDe(i, volta) {
-    if (!i || !(i.parcelas > 1) || mk(i.data) + i.parcelas - 1 <= mk(hoje())) return null;
+    if (!i || i.cancelada || i.arquivado || !(i.parcelas > 1) || mk(i.data) + i.parcelas - 1 <= mk(hoje())) return null;
     return () => this.abrir({ k: 'antecipar', item: i.id, data: hoje(), marcadas: [], tiradas: [], valor: '', saida: 'hora', sim: !!(volta && volta.sim), volta: volta && volta.k === 'carnes' && !volta.sim ? volta : null });
   },
   /* A janela mostra o carnê inteiro: tocar em uma parcela marca; tocar em uma já antecipada desfaz. */
@@ -39,7 +39,7 @@ Object.assign(App.prototype, {
       anteNome: i.nome + ', ' + i.parcelas + ' parcelas de ' + dinheiro.formato.format(this.calc.valorDaParcela(i, 0)),
       parcelasTalao: Array.from({ length: i.parcelas }, (_, k) => {
         const antes = (i.pagas || {})[k] && !f.tiradas.includes(k), cobrada = !(i.pagas || {})[k] && !livres.includes(k), on = marcadas.includes(k), mes = curto(ini + k) + '/' + String(ano(ini + k)).slice(2);
-        return { n: k + 1, mes: cobrada ? (this.calc.jaMarcada(i, k) ? 'paga' : 'cobrada') : antes ? 'antecipada' : mes, on: !!(on || antes), trava: cobrada || (f.sim && !!antes), classe: cobrada ? 'cobrada' : antes ? 'antes' : '', alt: 'Parcela ' + (k + 1) + ', ' + (cobrada ? (this.calc.jaMarcada(i, k) ? 'já paga' : 'já cobrada') : antes ? 'antecipada, toque para desfazer' : mes), pick: () => ((i.pagas || {})[k] ? this.muda({ tiradas: alternar(f.tiradas, k) }) : marcar(alternar(marcadas, k))) };
+        return { n: k + 1, mes: cobrada ? (this.calc.jaMarcada(i, k) ? 'paga' : 'cobrada') : antes ? 'antecipada' : mes, on: !!(on || antes), trava: cobrada || (f.sim && !!antes) || (antes && (this.calc.feito(i.id, 'a' + i.pagas[k].em) || { v: {} }).v.tipo === 'fatura'), classe: cobrada ? 'cobrada' : antes ? 'antes' : '', alt: 'Parcela ' + (k + 1) + ', ' + (cobrada ? (this.calc.jaMarcada(i, k) ? 'já paga' : 'já cobrada') : antes ? 'antecipada, toque para desfazer' : mes), pick: () => ((i.pagas || {})[k] ? this.muda({ tiradas: alternar(f.tiradas, k) }) : marcar(alternar(marcadas, k))) };
       }),
       marcarTodas: livres.length > 1 ? () => marcar(marcadas.length === livres.length ? [] : livres) : null, marcarTodasNome: marcadas.length === livres.length ? 'Desmarcar todas' : 'Marcar todas as que faltam',
       temMarcadas: marcadas.length > 0, mudarDataPag: (e) => { const data = e.target.value, l = this.calc.marcaveis(i, data).filter((k) => f.marcadas.includes(k)); this.muda({ data, marcadas: l, ...(l.length !== marcadas.length ? { valor: l.length ? escreve(soma(l, (k) => this.calc.valorDaParcela(i, k))) : '' } : {}) }); },

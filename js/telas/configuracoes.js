@@ -12,7 +12,7 @@ Object.assign(App.prototype, {
       nome, nova: () => this.abrir({ k: 'categoria', kind, antes: '', nome: '', ic: 'etiqueta' }),
       lista: s.cats.filter((x) => x.kind === kind).map((x) => ({ nome: x.nome, ic: ICONES[x.ic], uso: usos[kind + x.nome] ? plural(usos[kind + x.nome], 'lançamento', 'lançamentos') : 'Sem uso', editar: () => this.abrir({ k: 'categoria', kind, antes: x.nome, nome: x.nome, ic: x.ic }) }))
     });
-    const tamanho = Math.max(1, Math.round((JSON.stringify(soDados(s)).length * 2) / 1024));
+    const tamanho = Math.max(1, Math.round((JSON.stringify(compactar(s)).length * 2) / 1024));
     return {
       sair: this.ir('painel'), indice: SECOES.map((id) => ({ nome: nomes[id], ic: ICONES[id === 'categorias' ? 'etiqueta' : id], atual: id === secao ? 'page' : undefined, ir: this.ir('configuracoes', id) })), secaoNome: nomes[secao], na: { [secao]: true },
       listaMoeda: this.lista('moeda', { rotulo: 'Moeda', valor: s.moeda, escolher: (id) => this.escolherMoeda(id), opcoes: MOEDAS.map(([id, nome]) => ({ id, nome, detalhe: id, sinal: simboloCurto(id) })) }),
@@ -25,9 +25,11 @@ Object.assign(App.prototype, {
       gruposCat: [grupo('despesa', 'Despesas'), grupo('renda', 'Rendas')],
       backupTexto: c.ultimoBackup ? 'Último backup em ' + c.ultimoBackup.split('-').reverse().join('/') + '.' : 'Nenhum backup feito neste navegador.',
       baixar: this.baixar, restaurar: this.restaurar, exportar: this.exportar, copiarSuporte: this.copiarSuporte, apagar: () => this.abrir({ k: 'apagar' }),
-      usoTexto: plural(s.itens.length, 'lançamento', 'lançamentos') + ', ' + plural(s.cartoes.length, 'cartão', 'cartões') + ' e ' + plural(s.caixas.length, 'caixinha', 'caixinhas') + ', ocupando ' + NUM.format(tamanho) + ' KB.',
+      temAntigos: secao === 'dados' && !!ler(CHAVE_ANTIGA), baixarAntigos: () => this.baixarAntigos(), temIlegivel: secao === 'dados' && !!(ler(CHAVE + PROBLEMA) || ler(CHAVE_ANTIGA + PROBLEMA)), baixarIlegivel: () => this.baixarIlegivel(),
+      temSeparados: s.separados.length > 0, separadosTexto: s.separados.length ? 'O app não conseguiu ler ' + plural(s.separados.length, 'registro', 'registros') + ' e deixou de lado, sem apagar: ' + s.separados.slice(0, 3).map((x) => ((x.registro && x.registro.nome) || x.tipo) + ' (' + x.motivo + ')').join(', ') + (s.separados.length > 3 ? ' e outros' : '') + '.' : '', baixarSeparados: () => this.baixarSeparados(), descartarSeparados: () => this.descartarSeparados(),
+      usoTexto: plural(s.itens.length, 'lançamento', 'lançamentos') + ', ' + plural(this.cartoesAtivos().length, 'cartão', 'cartões') + ' e ' + plural(this.caixasAtivas().length, 'caixinha', 'caixinhas') + ', ocupando ' + NUM.format(tamanho) + ' KB.',
       versao: 'Versão ' + VERSAO, versaoData: DATA_VERSAO, linkProblema: REPOSITORIO + '/issues/new', linkCodigo: REPOSITORIO,
-      novidades: ['Marcar como pagas só uma, algumas ou todas as parcelas', 'Simulação dos próximos meses', 'Marcar despesas como pagas, com a origem do dinheiro', 'Contas a pagar no painel e fatura paga de uma vez', 'Retirar dinheiro das caixinhas', 'Pix, débito e crédito agora guardam o banco', 'Forma de pagamento e banco em listas que abrem']
+      novidades: ['Editar ou excluir não muda mais o que já foi pago', 'Informar o valor realmente pago ou recebido', 'Fatura paga em partes, com desconto ou com juros', 'Dia de fechamento do cartão', 'Pausar e retomar contas fixas, e estornar compras', 'Marcar como pagas só uma, algumas ou todas as parcelas', 'Simulação dos próximos meses', 'Marcar despesas como pagas, com a origem do dinheiro']
     };
   }
 });
@@ -84,6 +86,9 @@ MODELOS.configuracoes = `
 <section class="folha">
 <div class="ajuste "><div><h3>Exportar para planilha</h3><p class="nota">Um arquivo CSV com todas as cobranças até este mês. Abre no Excel e no Google Planilhas.</p></div><button type="button" class="botao linha" onClick="{{ exportar }}">Baixar planilha</button></div>
 </section>
+<sc-if value="{{ temSeparados }}"><section class="folha"><div class="ajuste "><div><h3>Registros com problema</h3><p class="nota">{{ separadosTexto }}</p></div><div class="ajuste-botoes"><button type="button" class="botao linha" onClick="{{ baixarSeparados }}">Baixar</button><button type="button" class="botao perigo contorno" onClick="{{ descartarSeparados }}">Descartar</button></div></div></section></sc-if>
+<sc-if value="{{ temIlegivel }}"><section class="folha"><div class="ajuste "><div><h3>Dados que não abriram</h3><p class="nota">Uma cópia do que o app não conseguiu ler, como estava no navegador.</p></div><button type="button" class="botao linha" onClick="{{ baixarIlegivel }}">Baixar cópia</button></div></section></sc-if>
+<sc-if value="{{ temAntigos }}"><section class="folha"><div class="ajuste "><div><h3>Dados da versão anterior</h3><p class="nota">Ficaram guardados quando o app passou para o formato novo. O que você fez depois não está neles.</p></div><button type="button" class="botao linha" onClick="{{ baixarAntigos }}">Baixar cópia</button></div></section></sc-if>
 <section class="folha">
 <div class="ajuste "><div><h3>Apagar tudo</h3><p class="nota">{{ usoTexto }}</p></div><button type="button" class="botao perigo contorno" onClick="{{ apagar }}">Apagar tudo</button></div>
 </section>

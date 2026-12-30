@@ -2,10 +2,9 @@
 /* Carteira de cartões, com as compras e a fatura de cada um. */
 Object.assign(App.prototype, {
   telaCarteira({ arte }) {
-    const s = this.state;
     return {
       novoCartao: this.novoCartao,
-      cartoes: s.cartoes.map((x) => ({
+      cartoes: this.cartoesAtivos().map((x) => ({
         nome: x.nome, alt: 'Ver gastos do ' + x.nome, arte: arte(x), marca: marcaDe(x), semImagem: !x.img, classe: x.img ? '' : 'liso', abrir: this.comTransicao(this.ir('cartoes', x.id))
       }))
     };
@@ -18,9 +17,9 @@ Object.assign(App.prototype, {
     const { carnes, maisCarnes, abrirCarnes } = this.primeirosCarnes(m, forma, x.id);
     return {
       voltar: this.comTransicao(this.ir('cartoes')), voltarNome: 'Carteira', titulo: x.nome, texto: (compras.length ? real(total) + ' em ' + plural(compras.length, 'compra', 'compras') + ' em ' + nomeMes(m) + (porMeio.length > 1 ? ': ' + porMeio.join(', ') : '') + '.' : 'Nenhuma compra em ' + nomeMes(m) + '.') + (x.vence ? ' A fatura vence no dia ' + x.vence + '.' : ''),
-      acaoTopo: { nome: 'Editar cartão', pick: () => this.abrir({ k: 'cartao', id: x.id, nome: x.nome, cor: x.cor, img: x.img, vence: x.vence ? String(x.vence) : '' }) },
+      acaoTopo: { nome: 'Editar cartão', pick: () => this.abrir({ k: 'cartao', id: x.id, nome: x.nome, cor: x.cor, img: x.img, vence: x.vence ? String(x.vence) : '', fecha: x.fecha ? String(x.fecha) : '' }) },
       aberto: {
-        fatura: this.faturaDe(x, T, m),
+        fatura: this.faturaDe(x, m),
         nome: x.nome, arte: arte(x), marca: marcaDe(x), semImagem: !x.img, classe: x.img ? '' : 'liso', vazio: !compras.length, temCarne: carnes.length > 0, carnes, maisCarnes, abrirCarnes,
         compras: compras.map((o) => ({ dia: String(o.dia).padStart(2, '0'), nome: o.i.nome, det: o.i.cat + (o.g === 'parcela' ? ', ' + this.calc.rotuloParcela(o).toLowerCase() : o.g === 'fixa' ? ', fixa' : '') + ', ' + FORMAS.find((f) => f.id === o.i.forma).nome.toLowerCase(), ic: this.icone(o.i.cat, 'despesa'), valor: real(o.valor), editar: () => this.editarItem(o.i) })),
         meses: meses.map(({ y, v }) => ({ mes: curto(y), on: y === m, alt: maiusc(nomeMes(y)) + ': ' + real(v), v: v ? inteiro(v) : '', h: v / maior * 120 + 'px', abrir: () => this.setState({ mes: y }) }))
@@ -28,15 +27,17 @@ Object.assign(App.prototype, {
     };
   },
   /* A fatura do mês em um cartão: o que foi no crédito e quanto disso já está pago. */
-  faturaDe(x, T, m) {
-    const l = T.d.filter((o) => o.i.banco === x.id && o.i.forma === 'credito' && !(o.ante && !o.ante.naFatura)).map((o) => ({ o, p: this.calc.situacaoDe(o) })), abertas = l.filter((y) => !y.p.pago), valor = cent(soma(l, (y) => y.o.valor)), falta = cent(soma(abertas, (y) => y.o.valor));
-    if (!l.length) return { tem: false };
-    const pago = !abertas.length, alvos = (pago ? l : abertas).map((y) => ({ id: y.o.i.id, chave: y.o.chave })), v = l[0].p.vence, vencida = !pago && abertas.some((y) => y.p.vencida);
+  faturaDe(x, m) {
+    const t = this.calc.fatura(x, m), pago = !t.abertas.length, v = t.pagamento, vencida = !pago && !!t.vence && t.vence < hoje(), dias = x.fecha ? ' Junta as compras até ' + diaMes(this.ultimoDia(x, m)) + '.' : '';
+    if (!t.compras.length) return { tem: false };
     return {
-      tem: true, valor: real(valor), classe: pago ? 'pago' : vencida ? 'vencida' : '', nome: 'Fatura de ' + nomeMes(m), botao: pago ? 'Paga' : 'Marcar como paga', ic: pago ? VISTO : ICONES.relogio, pagar: this.abrirPagamento(alvos, 'Fatura ' + x.nome + ' de ' + nomeMes(m), pago ? valor : falta, pago ? l[0].p : {}),
-      texto: pago ? 'Paga em ' + diaMes(l[0].p.data) + ', com ' + this.calc.nomeOrigem(l[0].p.origem, l[0].p.nota) + '.' : (falta < valor ? 'Faltam ' + real(falta) + '. ' : '') + (!v ? 'Informe o dia do vencimento em Editar cartão.' : v === hoje() ? 'Vence hoje.' : (vencida ? 'Venceu em ' : 'Vence em ') + diaMes(v) + '.')
+      tem: true, valor: real(t.total), classe: pago ? 'pago' : vencida ? 'vencida' : '', nome: 'Fatura de ' + nomeMes(m), botao: pago ? 'Paga' : 'Marcar como paga', ic: pago ? VISTO : ICONES.relogio, pagar: v || !pago ? this.abrirFatura(x, m) : this.ir('lancamentos'),
+      texto: (pago ? (v ? 'Paga em ' + diaMes(v.data) + ', com ' + this.calc.nomeOrigem(v.origem, v.nota) + '.' : 'As compras já estão pagas.') : (t.falta < t.total ? 'Faltam ' + real(t.falta) + '. ' : '') + (!t.vence ? 'Informe o dia do vencimento em Editar cartão.' : t.vence === hoje() ? 'Vence hoje.' : (vencida ? 'Venceu em ' : 'Vence em ') + diaMes(t.vence) + '.')) + dias,
+      temPartes: t.parciais.length > 0, partes: t.parciais.map((p) => ({ nome: p.tipo === 'estorno' ? 'Estorno na fatura' : 'Pago com ' + this.calc.nomeOrigem(p.origem, p.nota), dia: diaMes(p.data), valor: real(p.valor), excluir: p.tipo === 'estorno' ? null : () => this.excluirParcial(p.id) }))
     };
   },
+  /* Último dia de compra que ainda entra na fatura do mês. */
+  ultimoDia(x, m) { for (let k = m + 1; k >= m - 1; k--) for (let dia = diasNo(k); dia >= 1; dia--) if (this.calc.mesDaFatura(x, k, dia) === m) return iso(k, dia); return iso(m, 31); },
   /* O cartão tocado cresce até o lugar dele na tela seguinte, em vez de a tela só trocar. */
   comTransicao(f) {
     return () => (document.startViewTransition && this.state.config.animar && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(f) : f());
@@ -56,7 +57,7 @@ MODELOS.cartoes = `
 <div class="aberto">
 <div class="cartao {{ aberto.classe }}" style="background: {{ aberto.arte }}; view-transition-name: {{ aberto.marca }}" role="img" aria-label="Cartão {{ aberto.nome }}"><sc-if value="{{ aberto.semImagem }}"><span>{{ aberto.nome }}</span><span class="base"><svg aria-hidden="true" width="42" height="32" viewBox="0 0 48 36" fill="none" stroke="#6E5210" stroke-width="1.3"><rect x=".7" y=".7" width="46.6" height="34.6" rx="7" fill="#DDB544"></rect><path d="M1 12h15v12H1M47 12H32v12h15M16 12c0-5 3-6 3-11M32 12c0-5-3-6-3-11M16 24c0 5 3 6 3 11M32 24c0 5-3 6-3 11"></path></svg><svg class="ic ondas" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.500a5 5 0 0 1 0 5M11 7a10 10 0 0 1 0 10M15 4.500a15 15 0 0 1 0 15"></path></svg></span></sc-if></div>
 <div class="aberto-corpo">
-<sc-if value="{{ aberto.fatura.tem }}"><section class="folha fatura {{ aberto.fatura.classe }}"><div><h2>{{ aberto.fatura.nome }}</h2><b>{{ aberto.fatura.valor }}</b><p class="nota">{{ aberto.fatura.texto }}</p></div><button type="button" class="situacao-pg {{ aberto.fatura.classe }}" onClick="{{ aberto.fatura.pagar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ aberto.fatura.ic }}"></path></svg><span>{{ aberto.fatura.botao }}</span></button></section></sc-if>
+<sc-if value="{{ aberto.fatura.tem }}"><section class="folha fatura {{ aberto.fatura.classe }}"><div><h2>{{ aberto.fatura.nome }}</h2><b>{{ aberto.fatura.valor }}</b><p class="nota">{{ aberto.fatura.texto }}</p><sc-if value="{{ aberto.fatura.temPartes }}"><ul class="partes"><sc-for list="{{ aberto.fatura.partes }}" as="p"><li><span>{{ p.nome }}, {{ p.dia }}</span><b>{{ p.valor }}</b><sc-if value="{{ p.excluir }}"><button type="button" class="elo" onClick="{{ p.excluir }}">Excluir</button></sc-if></li></sc-for></ul></sc-if></div><button type="button" class="situacao-pg {{ aberto.fatura.classe }}" onClick="{{ aberto.fatura.pagar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ aberto.fatura.ic }}"></path></svg><span>{{ aberto.fatura.botao }}</span></button></section></sc-if>
 <section class="folha bloco">
 <h2>Gasto por mês</h2>
 <div class="colunas"><sc-for list="{{ aberto.meses }}" as="b"><button type="button" class="coluna" aria-pressed="{{ b.on }}" aria-label="{{ b.alt }}" onClick="{{ b.abrir }}"><span class="cima" style="height: 146px"><b>{{ b.v }}</b><i class="sobe" style="height: {{ b.h }}"></i></span><span class="rot">{{ b.mes }}</span></button></sc-for></div>

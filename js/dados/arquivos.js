@@ -18,7 +18,7 @@ function baixarArquivo(nome, tipo, conteudo) {
 }
 
 /* ---------- Backup ---------- */
-const escreverBackup = (estado) => JSON.stringify({ app: CHAVE, versao: 4, criadoEm: new Date().toISOString(), ...soDados(estado), config: estado.config }, null, 1);
+const escreverBackup = (estado) => JSON.stringify({ ...compactar(estado), versao: FORMATO, criadoEm: new Date().toISOString(), config: estado.config }, null, 1);
 /* Dá erro quando o arquivo não é um backup, antes de qualquer dado ser trocado. */
 function lerBackup(texto) {
   const d = JSON.parse(texto);
@@ -29,7 +29,7 @@ function lerBackup(texto) {
 /* Uma linha por cobrança, do primeiro mês até o atual, no formato que o Excel e o Google Planilhas brasileiros abrem. */
 function linhasDaPlanilha(calc) {
   const s = calc.dados, fim = mk(hoje()), ini = Math.min(fim, ...s.itens.map((i) => mk(i.data))), linhas = [['Data', 'Descrição', 'Tipo', 'Categoria', 'Pagamento', 'Banco', 'Frequência', 'Parcela', 'Situação', 'Origem do dinheiro', 'Valor (' + s.moeda + ')']];
-  for (let m = ini; m <= fim; m++) calc.ocorr(m).sort((a, b) => a.dia - b.dia).forEach((x) => linhas.push([iso(m, x.dia).split('-').reverse().join('/'), x.i.nome, x.i.kind === 'renda' ? 'Renda' : 'Despesa', x.i.cat, x.i.kind === 'renda' ? '' : FORMAS.find((o) => o.id === x.i.forma).nome, x.i.banco ? (s.cartoes.find((o) => o.id === x.i.banco) || { nome: 'Banco removido' }).nome : '', x.g === 'fixa' ? 'Fixa' : 'De momento', x.g === 'parcela' ? calc.rotuloParcela(x).replace(/^Parcelas? /, '') : '', ...((p) => (x.i.kind === 'renda' ? ['', ''] : p.pago ? ['Pago', maiusc(calc.nomeOrigem(p.origem, p.nota))] : ['A pagar', '']))(x.i.kind === 'renda' ? {} : calc.situacaoDe(x)), escreve(x.valor)]));
+  for (let m = ini; m <= fim; m++) calc.ocorr(m).sort((a, b) => a.dia - b.dia).forEach((x) => linhas.push([iso(m, x.dia).split('-').reverse().join('/'), x.i.nome, x.i.kind === 'renda' ? 'Renda' : 'Despesa', x.i.cat, x.i.kind === 'renda' ? '' : FORMAS.find((o) => o.id === x.i.forma).nome, x.i.banco ? (s.cartoes.find((o) => o.id === x.i.banco) || { nome: 'Banco removido' }).nome : '', x.g === 'fixa' ? 'Fixa' : 'De momento', x.g === 'parcela' ? calc.rotuloParcela(x).replace(/^Parcelas? /, '') : '', ...((p) => (x.i.kind === 'renda' ? [p.pago ? 'Recebido' : 'A receber', ''] : p.pago ? ['Pago', maiusc(calc.nomeOrigem(p.origem, p.nota))] : ['A pagar', '']))(calc.situacaoDe(x)), escreve(x.valor)]));
   return linhas;
 }
 /* Um texto que começa com = ou + viraria fórmula na planilha, então ganha um apóstrofo. */

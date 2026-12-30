@@ -14,27 +14,43 @@ class App {
     this.modelo = lerModelo(MODELOS.casca.replace(/\[\[(\w+)\]\]/g, (_, nome) => MODELOS[nome]));
     const config = carregarConfig();
     this.state = { ...carregar(), config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '', todasContas: false, simMes: 0 };
-    if (migrou) this.guardar(CHAVE, soDados(this.state));
+    this.registrarDia();
   }
   /* As contas sobre os dados de agora. */
   get calc() {
-    if (!this.contas || this.contas.dados !== this.state) this.contas = new Calculo(this.state);
+    const s = this.state, base = [...Object.values(soDados(s)), hoje()];
+    if (!this.contas || base.some((v, i) => v !== this.base0[i])) { this.contas = new Calculo(s); this.base0 = base; }
     return this.contas;
   }
+  /* Registra o que aconteceu sozinho desde a última vez, como o salário que caiu ontem. Roda ao abrir e quando a pessoa volta para a página. */
+  registrarDia() {
+    const novos = this.calc.completar();
+    if (!novos.length) return false;
+    this.state = { ...this.state, movimentos: [...this.state.movimentos, ...novos] };
+    this.guardar();
+    return true;
+  }
+  cartoesAtivos() { return this.state.cartoes.filter((c) => !c.arquivado); }
+  caixasAtivas() { return this.state.caixas.filter((c) => !c.arquivada); }
   setState(x) {
     const antes = this.state, s = { ...antes, ...x };
     this.state = s;
     if (Object.keys(soDados(s)).some((k) => s[k] !== antes[k])) {
-      this.guardar(CHAVE, soDados(s));
+      usarMoeda(s.moeda, s.config.ocultar);
+      /* Desfazer vale para a última ação. Se outra mudança veio depois, a anterior não pode mais ser desfeita por cima dela. */
+      if (antes.volta && !('volta' in x)) Object.assign(s, { volta: null, aviso: '' });
+      const novos = new Calculo(s).completar();
+      if (novos.length) s.movimentos = [...s.movimentos, ...novos];
+      this.guardar();
       if (!s.config.desde && s.itens.length) s.config = { ...s.config, desde: hoje() };
     }
-    if (s.config !== antes.config) this.guardar(CHAVE_CONFIG, s.config);
+    if (s.config !== antes.config) gravar(CHAVE_CONFIG, s.config);
     if (location.hash !== escreverRota(s)) history.replaceState(null, '', escreverRota(s));
     if (antes.f && !s.f && this.voltarFoco) { const el = this.voltarFoco; this.voltarFoco = null; depois.push(() => { if (el.isConnected) el.focus(); }); }
     this.desenhar();
   }
-  guardar(chave, valor) {
-    if (!gravar(chave, valor)) { this.state.aviso = 'Não consegui salvar neste navegador. Baixe um backup agora.'; clearTimeout(this.t); }
+  guardar() {
+    if (!gravar(CHAVE, compactar(this.state))) { this.state.aviso = 'Não consegui salvar neste navegador. Baixe um backup agora.'; clearTimeout(this.t); }
   }
   desenhar() {
     const { config: c, moeda, f, tela } = this.state, escuro = c.tema === 'escuro' || (c.tema === 'auto' && temaDoSistema.matches);
@@ -77,8 +93,8 @@ class App {
   /* Cada função devolve os nomes usados entre {{ }} no modelo. */
   valores() {
     const s = this.state, { tela, sub, config: c } = s, b = this.base();
-    const caixa = tela === 'investimentos' && s.caixas.find((x) => x.id === sub), cartao = tela === 'cartoes' && s.cartoes.find((x) => x.id === sub);
-    const qual = tela === 'painel' && !s.itens.length && !s.caixas.length ? 'telaInicio' : caixa ? 'caixaAberta' : cartao ? 'cartaoAberto'
+    const caixa = tela === 'investimentos' && this.caixasAtivas().find((x) => x.id === sub), cartao = tela === 'cartoes' && this.cartoesAtivos().find((x) => x.id === sub);
+    const qual = tela === 'painel' && !s.itens.length && !this.caixasAtivas().length ? 'telaInicio' : caixa ? 'caixaAberta' : cartao ? 'cartaoAberto'
       : { painel: 'telaPainel', lancamentos: 'telaLancamentos', investimentos: 'telaInvestimentos', cartoes: 'telaCarteira', simulacao: 'telaSimulacao', configuracoes: 'telaConfiguracoes' }[tela];
     const item = (id, nome) => ({ nome, ic: ICONES[id], placa: 'p-' + id, atual: tela === id ? 'page' : undefined, ir: this.ir(id) });
     return {
@@ -114,8 +130,8 @@ class App {
     const m = this.state.mes, cats = this.categorias(kind), querida = kind === 'renda' ? 'Salário' : tipo === 'fixa' ? 'Moradia' : 'Mercado';
     return () => this.abrir({
       k: kind, nome: '', valor: '', cat: cats.includes(querida) ? querida : cats[0] || '__nova', novaCat: '', tipo: tipo || (kind === 'renda' ? 'fixa' : 'momento'),
-      data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix', origem: 'conta', nota: '', banco: this.state.cartoes.length === 1 ? this.state.cartoes[0].id : ''
+      data: m === mk(hoje()) ? hoje() : iso(m, 1), modo: 'vista', parc: '2', forma: 'pix', origem: 'conta', nota: '', banco: this.cartoesAtivos().length === 1 ? this.cartoesAtivos()[0].id : ''
     });
   }
-  novoCartao() { this.abrir({ k: 'cartao', nome: '', cor: CORES[3][1], img: '', vence: '' }); }
+  novoCartao() { this.abrir({ k: 'cartao', nome: '', cor: CORES[3][1], img: '', vence: '', fecha: '' }); }
 }

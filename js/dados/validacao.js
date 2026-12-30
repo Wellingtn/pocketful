@@ -1,54 +1,75 @@
 'use strict';
-/* Confere e converte dados de qualquer versão, venham do navegador ou de um backup. */
-const COR = /^#[0-9a-f]{6}$/i, IMAGEM = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, DATA = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-const SIM_VAZIA = { lista: [], diaADia: true, guardar: true };
-const vazio = () => ({ itens: [], cartoes: [], caixas: [], moeda: 'BRL', cats: CATS_PADRAO, saldo: null, pagoDesde: hoje(), sim: SIM_VAZIA });
-const soDados = ({ itens, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim }) => ({ itens, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim });
+/* Confere dados vindos do navegador ou de um backup. O formato atual é o 5; os anteriores passam pela migração. */
+const FORMATO = 5;
+const COR = /^#[0-9a-f]{6}$/i, IMAGEM = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const ORIGEM = /^(conta|outros|caixa:.+)$/;
+const SIM_VAZIA = { lista: [], diaADia: false, guardar: true };
+const vazio = () => ({ itens: [], movimentos: [], cartoes: [], caixas: [], moeda: 'BRL', cats: CATS_PADRAO, saldo: null, pagoDesde: hoje(), sim: SIM_VAZIA, separados: [] });
+const soDados = ({ itens, movimentos, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim, separados }) => ({ itens, movimentos, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim, separados });
 const novoId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-/* Confere cada registro, porque um arquivo de backup pode ter sido editado ou estar incompleto.
-   Moeda, categorias, saldo e vencimento não existiam na versão 1, então faltarem não é erro. */
-function conferir(d) {
-  if (!d || typeof d !== 'object' || !Array.isArray(d.itens) || !Array.isArray(d.cartoes) || !Array.isArray(d.caixas)) throw new Error('formato');
-  const txt = (v) => { if (typeof v !== 'string' || !v.trim()) throw new Error('texto'); return v; };
-  const din = (v) => { if (typeof v !== 'number' || !(v > 0) || !isFinite(v)) throw new Error('valor'); return v; };
-  const mes = (v) => { if (!Number.isInteger(v) || v < 24000 || v > 25300) throw new Error('mês'); return v; };
-  const instante = (v) => (Number.isInteger(v) && v > 1e12 ? v : 0);
-  const talvez = (v) => (v === null || v === undefined ? null : mes(v));
-  const itens = d.itens.map((i) => {
-    if (!['renda', 'despesa'].includes(i.kind) || !['fixa', 'momento'].includes(i.tipo) || !DATA.test(i.data) || !Number.isInteger(i.parcelas) || i.parcelas < 1 || i.parcelas > 120) throw new Error('lançamento');
-    return { id: txt(i.id), kind: i.kind, tipo: i.tipo, nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat), data: i.data, ...conferirPagamento({ ...i, forma: txt(i.forma) }), parcelas: i.parcelas, fim: talvez(i.fim), criado: instante(i.criado), pagas: conferirPagas(i), pagos: conferirPagos(i) };
-  });
-  const cats = Array.isArray(d.cats) ? d.cats.map((c) => ({ kind: c.kind === 'renda' ? 'renda' : 'despesa', nome: txt(c.nome), ic: Object.hasOwn(ICONES, c.ic) ? c.ic : 'etiqueta' })) : [...CATS_PADRAO];
-  itens.forEach((i) => { if (!cats.some((c) => c.kind === i.kind && c.nome === i.cat)) cats.push({ kind: i.kind, nome: i.cat, ic: 'etiqueta' }); });
+/* Dois registros com o mesmo id se confundiriam nos pagamentos, então o segundo ganha outro. */
+const semRepetir = (l) => { const vistos = new Set(); return l.map((x) => { const id = vistos.has(x.id) ? novoId('x') : x.id; vistos.add(id); return id === x.id ? x : { ...x, id }; }); };
+
+/* Aplica uma função a todos os valores em dinheiro. Serve para guardar em centavos, ler de volta e trocar de moeda. */
+function mapearValores(d, f) {
+  const parte = (o, ...campos) => { const r = { ...o }; campos.forEach((c) => { if (r[c] !== undefined && r[c] !== null) r[c] = f(r[c]); }); return r; }, todas = (o, g) => Object.fromEntries(Object.entries(o || {}).map(([k, x]) => [k, g(x)]));
   return {
-    itens, cats, sim: conferirSim(d.sim), pagoDesde: DATA.test(d.pagoDesde) ? d.pagoDesde : hoje(), moeda: MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL',
-    cartoes: d.cartoes.map((c) => { if (!COR.test(c.cor) || (c.img && !IMAGEM.test(c.img))) throw new Error('cartão'); return { id: txt(c.id), nome: txt(c.nome), cor: c.cor, img: c.img || '', vence: Number.isInteger(c.vence) && c.vence >= 1 && c.vence <= 31 ? c.vence : 0 }; }),
-    saldo: d.saldo && typeof d.saldo.valor === 'number' && isFinite(d.saldo.valor) && DATA.test(d.saldo.data) ? { valor: d.saldo.valor, data: d.saldo.data, em: instante(d.saldo.em) } : null,
-    caixas: d.caixas.map((c) => {
-      const feitos = {};
-      Object.keys(c.feitos || {}).forEach((m) => { if (c.feitos[m]) feitos[mes(+m)] = instante(c.feitos[m]) || true; });
-      return { id: txt(c.id), nome: txt(c.nome), valor: din(c.valor), inicio: mes(c.inicio), feitos, retiradas: (c.retiradas || []).map((x) => { if (!DATA.test(x.data)) throw new Error('retirada'); return { id: txt(x.id), data: x.data, valor: din(x.valor), destino: x.destino === 'conta' ? 'conta' : 'outros', nota: typeof x.nota === 'string' ? x.nota : '', em: instante(x.em) }; }), ajustes: (c.ajustes || []).map((a) => ({ de: mes(a.de), ate: talvez(a.ate), valor: din(a.valor) })) };
-    })
+    ...d, saldo: d.saldo && parte(d.saldo, 'valor'), itens: d.itens.map((i) => ({ ...parte(i, 'valor'), pagas: todas(i.pagas, (p) => parte(p, 'valor', 'previsto')) })),
+    ...(d.movimentos ? { movimentos: d.movimentos.map((v) => ({ ...parte(v, 'valor', 'previsto'), ...(v.alvos ? { alvos: v.alvos.map((a) => parte(a, 'valor', 'previsto')) } : {}) })) } : {}),
+    caixas: d.caixas.map((c) => ({ ...parte(c, 'valor'), ajustes: c.ajustes.map((a) => parte(a, 'valor')), ...(c.retiradas ? { retiradas: c.retiradas.map((x) => parte(x, 'valor')) } : {}) })), sim: { ...d.sim, lista: d.sim.lista.map((h) => parte(h, 'valor')) }
   };
 }
-/* Parcelas antecipadas: { número da parcela: { data, valor, naFatura, em } }. Só vale para parcela que ainda ia vencer depois do mês do pagamento. */
-function conferirPagas({ pagas, parcelas, data }) {
-  const r = {};
-  Object.entries(pagas || {}).forEach(([k, p]) => {
-    if (p && +k >= 0 && +k < parcelas && parcelas > 1 && DATA.test(p.data) && p.data >= data && mk(data) + +k > mk(p.data) && typeof p.valor === 'number' && p.valor >= 0 && isFinite(p.valor)) r[+k] = { data: p.data, valor: p.valor, naFatura: p.naFatura === true, em: Number.isInteger(p.em) ? p.em : 0 };
-  });
-  return r;
+/* No navegador e no backup, todo valor é um número inteiro de centavos (ou da menor unidade da moeda). */
+const compactar = (d) => ({ app: 'pocketful', formato: FORMATO, ...mapearValores(soDados(d), (v) => Math.round(v * dinheiro.unidade)) });
+
+/* Recebe dados de qualquer versão e devolve no formato atual. Um registro com problema não derruba os outros: vai para separados. */
+function conferir(d) {
+  if (!d || typeof d !== 'object') throw new Error('formato');
+  if ((Number.isInteger(d.formato) && d.formato > FORMATO) || (Number.isInteger(d.versao) && d.versao > FORMATO)) throw new Error('versão nova');
+  usarMoeda(MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL', dinheiro.oculto);
+  const pronto = d.formato === FORMATO ? conferir5(d) : migrar(d);
+  if (pronto.separados.length && !pronto.itens.length && !pronto.cartoes.length && !pronto.caixas.length) throw new Error('formato');
+  return pronto;
 }
-/* Marcas de pagamento: a chave é o mês da cobrança, ou "a" + instante para parcelas antecipadas juntas. Descarta as que não têm mais cobrança. */
-function conferirPagos({ pagos, tipo, parcelas, data, fim, pagas }) {
-  const r = {}, ini = mk(data), ultimo = tipo === 'fixa' ? (fim === null || fim === undefined ? 1e9 : fim) : ini + parcelas - 1;
-  Object.entries(pagos || {}).forEach(([k, p]) => {
-    const existe = /^a\d+$/.test(k) ? Object.values(pagas || {}).some((x) => 'a' + x.em === k) : /^\d+$/.test(k) && +k >= ini && +k <= ultimo;
-    if (!p || !existe) return;
-    if (p.aberta === true) r[k] = { aberta: true };
-    else if (DATA.test(p.data) && /^(conta|outros|caixa:.+)$/.test(p.origem)) r[k] = { data: p.data, origem: p.origem, nota: typeof p.nota === 'string' ? p.nota : '', em: Number.isInteger(p.em) ? p.em : 0 };
+function conferir5(d) {
+  if (![d.itens, d.movimentos, d.cartoes, d.caixas].every(Array.isArray)) throw new Error('formato');
+  const separados = Array.isArray(d.separados) ? d.separados.filter((x) => x && x.registro !== undefined) : [], erro = (t) => { throw new Error(t); };
+  const txt = (v, t) => (typeof v === 'string' && v.trim() ? v : erro(t || 'sem nome')), dia = (v) => (dataReal(v) ? v : erro('data que não existe')), escolha = (v, l) => (l.includes(v) ? v : erro('tipo desconhecido'));
+  const din = (v, zero) => (Number.isInteger(v) && (zero ? v >= 0 : v > 0) && v < 1e15 ? v : erro('valor inválido')), mes = (v) => (Number.isInteger(v) && v >= 24000 && v <= 25300 ? v : erro('mês inválido')), talvez = (v) => (v === null || v === undefined ? null : mes(v));
+  const instante = (v) => (Number.isInteger(v) && v > 0 ? v : 0), diaDoMes = (v) => (Number.isInteger(v) && v >= 1 && v <= 31 ? v : 0), nota = (v) => (typeof v === 'string' ? v : '');
+  const cada = (tipo, lista, ler) => semRepetir(lista.flatMap((registro) => { try { return [ler(registro)]; } catch (e) { separados.push({ tipo, motivo: e.message, registro }); return []; } }));
+  const itens = cada('lançamento', d.itens, (i) => {
+    const parcelas = Number.isInteger(i.parcelas) && i.parcelas >= 1 && i.parcelas <= 120 ? i.parcelas : erro('número de parcelas inválido'), pagas = {};
+    Object.entries(i.pagas || {}).forEach(([k, p]) => { if (+k >= 0 && +k < parcelas && parcelas > 1 && dataReal(p.data) && p.data >= i.data) pagas[+k] = { data: p.data, valor: din(p.valor, true), previsto: din(p.previsto === undefined ? p.valor : p.previsto, true), naFatura: p.naFatura === true, em: instante(p.em) }; });
+    return {
+      id: txt(i.id), kind: escolha(i.kind, ['renda', 'despesa']), tipo: escolha(i.tipo, ['fixa', 'momento']), nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat, 'sem categoria'), data: dia(i.data), ...conferirPagamento({ ...i, forma: txt(i.forma) }), parcelas, fim: talvez(i.fim), criado: instante(i.criado), pagas,
+      pendentes: Object.fromEntries(Object.entries(i.pendentes || {}).filter(([k, v]) => v && /^a?\d+$/.test(k)).map(([k]) => [k, true])), pausas: (i.pausas || []).map((p) => ({ de: mes(p.de), ate: talvez(p.ate) })),
+      ...(i.arquivado ? { arquivado: true } : {}), ...(dataReal(i.cancelada) ? { cancelada: i.cancelada } : {}), ...(typeof i.juros === 'string' ? { juros: i.juros } : {}), ...(typeof i.segue === 'string' ? { segue: i.segue } : {})
+    };
   });
-  return r;
+  const cats = Array.isArray(d.cats) ? d.cats.filter((c) => c && typeof c.nome === 'string' && c.nome.trim()).map((c) => ({ kind: c.kind === 'renda' ? 'renda' : 'despesa', nome: c.nome, ic: Object.hasOwn(ICONES, c.ic) ? c.ic : 'etiqueta' })) : [...CATS_PADRAO];
+  itens.forEach((i) => { if (!cats.some((c) => c.kind === i.kind && c.nome === i.cat)) cats.push({ kind: i.kind, nome: i.cat, ic: 'etiqueta' }); });
+  const usadas = new Set();
+  const movimentos = cada('movimento', d.movimentos, (v) => {
+    const tipo = escolha(v.tipo, ['receita', 'pagamento', 'fatura', 'deposito', 'retirada', 'estorno']), r = { id: txt(v.id), tipo, data: dia(v.data), valor: din(v.valor, true), em: instante(v.em), nota: nota(v.nota) }, chave = (k) => (/^a?\d+$/.test(k) ? k : erro('cobrança desconhecida'));
+    const unica = (item, k) => { const u = item + '|' + k; if (usadas.has(u)) erro('pagamento repetido'); usadas.add(u); };
+    if (tipo === 'receita' || tipo === 'pagamento') { Object.assign(r, { item: txt(v.item), chave: chave(v.chave), origem: ORIGEM.test(v.origem) ? v.origem : 'conta' }); if (v.previsto !== undefined) r.previsto = din(v.previsto, true); unica(r.item, r.chave); }
+    if (tipo === 'fatura') {
+      Object.assign(r, { cartao: txt(v.cartao), mes: mes(v.mes), origem: ORIGEM.test(v.origem) ? v.origem : 'conta' });
+      if (v.parcial) r.parcial = true; else { r.alvos = (v.alvos || []).map((a) => ({ item: txt(a.item), chave: chave(a.chave), valor: din(a.valor, true), previsto: din(a.previsto === undefined ? a.valor : a.previsto, true) })); r.alvos.forEach((a) => unica(a.item, a.chave)); r.quita = (v.quita || []).map((x) => txt(x)); }
+    }
+    if (tipo === 'deposito') Object.assign(r, { caixa: txt(v.caixa), mes: mes(v.mes) });
+    if (tipo === 'retirada') Object.assign(r, { caixa: txt(v.caixa), destino: v.destino === 'conta' ? 'conta' : 'outros' });
+    if (tipo === 'estorno') { Object.assign(r, { item: txt(v.item), destino: escolha(v.destino, ['conta', 'fatura', 'outros']) }); if (r.destino === 'fatura') Object.assign(r, { cartao: txt(v.cartao), mes: mes(v.mes) }); }
+    return r;
+  });
+  const u = dinheiro.unidade, lidos = {
+    itens, movimentos, cats, moeda: MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL', pagoDesde: dataReal(d.pagoDesde) ? d.pagoDesde : hoje(), sim: conferirSim(d.sim), separados,
+    saldo: d.saldo && Number.isInteger(d.saldo.valor) && dataReal(d.saldo.data) ? { valor: d.saldo.valor, data: d.saldo.data, em: instante(d.saldo.em) } : null,
+    cartoes: cada('cartão', d.cartoes, (c) => ({ id: txt(c.id), nome: txt(c.nome), cor: COR.test(c.cor) ? c.cor : erro('cor inválida'), img: !c.img || IMAGEM.test(c.img) ? c.img || '' : erro('imagem inválida'), vence: diaDoMes(c.vence), fecha: diaDoMes(c.fecha), ...(c.arquivado ? { arquivado: true } : {}) })),
+    caixas: cada('caixinha', d.caixas, (c) => ({ id: txt(c.id), nome: txt(c.nome), valor: din(c.valor), inicio: mes(c.inicio), ajustes: (c.ajustes || []).map((a) => ({ de: mes(a.de), ate: talvez(a.ate), valor: din(a.valor) })), ...(c.arquivada ? { arquivada: true } : {}) }))
+  };
+  return { ...mapearValores(lidos, (v) => v / u), separados };
 }
 /* Hipóteses da simulação. São rascunho, então uma inválida é descartada em vez de recusar o arquivo. */
 function conferirSim(s) {

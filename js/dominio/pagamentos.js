@@ -1,15 +1,25 @@
 'use strict';
+/* Pago ou a pagar, recebido ou a receber, e as faturas dos cartões. */
 Object.assign(Calculo.prototype, {
-  /* Compra à vista no Pix, débito ou dinheiro sai na hora, então já nasce paga. Conta fixa, parcela e crédito esperam a pessoa marcar.
-     O que venceu antes de existir a marcação (pagoDesde) conta como pago, para o histórico não aparecer vencido.
-     Cada marca fica no lançamento, em pagos[chave]: { data, origem, nota, em } ou { aberta: true } para "ainda não paguei". */
+  cartaoDe(i) { return i.kind === 'despesa' && i.forma === 'credito' ? this.dados.cartoes.find((c) => c.id === i.banco) : undefined; },
+  /* A "fatura de dezembro" é a que vence em janeiro. Sem dia de fechamento, junta as compras de dezembro.
+     Com ele, a compra feita no dia do fechamento ou depois vai para a fatura seguinte. */
+  mesDaFatura(cartao, m, dia) {
+    if (!cartao || !cartao.fecha || !cartao.vence) return m;
+    const fecha = dia < Math.min(cartao.fecha, diasNo(m)) ? m : m + 1;
+    return cartao.vence > cartao.fecha ? fecha - 1 : fecha;
+  },
+  /* Fatura de uma cobrança no crédito: a que foi paga, se já foi, ou aquela em que ela cai. */
+  faturaDaCobranca(x) {
+    const cartao = this.cartaoDe(x.i);
+    if (!cartao || (x.ante && !x.ante.naFatura)) return null;
+    return { cartao, mes: x.feito && x.feito.tipo === 'fatura' ? x.feito.mes : this.mesDaFatura(cartao, x.m, x.dia) };
+  },
   situacaoDe(x) {
-    const s = this.dados, i = x.i, marca = (i.pagos || {})[x.chave], credito = i.forma === 'credito', cartao = credito && s.cartoes.find((c) => c.id === i.banco), proprio = iso(x.m, x.dia);
-    const naHora = !marca && (x.ante ? !x.ante.naFatura : x.g === 'momento' && !credito), vence = !credito || (x.ante && !x.ante.naFatura) ? proprio : cartao && cartao.vence ? iso(x.m + 1, cartao.vence) : '';
-    if (marca && !marca.aberta) return { vence, pago: true, data: marca.data, origem: marca.origem, nota: marca.nota, em: marca.em };
-    if (naHora) return { vence, naHora, pago: proprio <= hoje(), data: proprio, origem: 'conta', em: x.ante ? x.ante.em : i.criado || 0 };
-    if (!marca && (vence || iso(x.m + 1, 1)) < s.pagoDesde) return { vence, pago: true, data: vence || iso(x.m + 1, 1), origem: 'conta', em: 0 };
-    return { vence, pago: false, vencida: !!vence && vence < hoje() };
+    const f = this.faturaDaCobranca(x), proprio = iso(x.m, x.dia), semCartao = x.i.kind === 'despesa' && x.i.forma === 'credito' && !f && !x.ante, vence = f ? (f.cartao.vence ? iso(f.mes + 1, f.cartao.vence) : '') : semCartao ? '' : proprio;
+    if (x.feito) return { vence, pago: true, data: x.feito.data, origem: x.feito.origem || 'conta', nota: x.feito.nota || '', em: x.feito.em };
+    const naHora = this.sozinho(x) && !(x.i.pendentes || {})[x.chave];
+    return { vence, naHora, pago: false, data: proprio, vencida: !naHora && !!vence && vence < hoje() };
   },
   nomeOrigem(origem, nota) {
     if (origem === 'conta') return 'saldo em conta';
@@ -17,30 +27,38 @@ Object.assign(Calculo.prototype, {
     const c = this.dados.caixas.find((x) => 'caixa:' + x.id === origem);
     return c ? 'caixinha ' + c.nome : 'caixinha removida';
   },
-  valorDaChave(i, chave) {
-    if (chave[0] === 'a') return cent(soma(Object.values(i.pagas || {}).filter((p) => 'a' + p.em === chave), (p) => p.valor));
-    return i.tipo === 'fixa' ? i.valor : this.valorDaParcela(i, +chave - mk(i.data));
-  },
-  marcar(alvos, marca) { return this.dados.itens.map((i) => { const meus = alvos.filter((a) => a.id === i.id); return meus.length ? { ...i, pagos: { ...i.pagos, ...Object.fromEntries(meus.map((a) => [a.chave, marca])) } } : i; }); },
-  /* Mensagem de erro quando a caixinha escolhida não tem dinheiro para pagar. */
-  faltaNaCaixa(origem, valor, alvos = []) {
+  /* Mensagem de erro quando a caixinha escolhida não tem dinheiro para pagar. O movimento que está sendo trocado não conta. */
+  faltaNaCaixa(origem, valor, trocando) {
     const c = this.dados.caixas.find((x) => 'caixa:' + x.id === origem);
     if (!c) return '';
-    const volta = soma(alvos.filter((a) => { const i = this.dados.itens.find((x) => x.id === a.id), p = i && (i.pagos || {})[a.chave]; return p && p.origem === origem; }), (a) => this.valorDaChave(this.dados.itens.find((x) => x.id === a.id), a.chave));
-    const tem = cent(this.totalCaixa(c, Infinity) + volta);
+    const atual = trocando && this.dados.movimentos.find((v) => v.id === trocando), tem = cent(this.totalCaixa(c, Infinity) + (atual && atual.origem === origem ? atual.valor : 0));
     return valor > tem ? 'A caixinha ' + c.nome + ' tem só ' + dinheiro.formato.format(tem) + '.' : '';
   },
-  /* Contas em aberto até a data, com a fatura de cada cartão em uma linha só. */
-  contasAPagar(ate) {
+  /* Pagamentos parciais e estornos na fatura que ainda não foram usados para fechar a conta dela. */
+  parciais(cartao, mes) {
+    const usados = new Set(this.dados.movimentos.flatMap((v) => v.quita || []));
+    return this.dados.movimentos.filter((v) => (v.parcial || (v.tipo === 'estorno' && v.destino === 'fatura')) && v.cartao === cartao && v.mes === mes && !usados.has(v.id));
+  },
+  /* Tudo o que está em aberto até o mês, com a fatura de cada cartão em uma linha só. */
+  abertos(ultimo) {
     const s = this.dados, g = {};
-    for (let m = mk(s.pagoDesde) - 1; m <= mk(ate); m++) this.ocorr(m).filter((x) => x.i.kind === 'despesa').forEach((x) => {
-      const p = this.situacaoDe(x), cartao = x.i.forma === 'credito' && s.cartoes.find((c) => c.id === x.i.banco);
-      if (p.pago || p.naHora || (p.vence || iso(m + 1, 31)) > ate) return;
-      const k = cartao ? 'f' + cartao.id + '|' + m : x.i.id + '|' + x.chave;
-      g[k] = g[k] || { nome: cartao ? 'Fatura ' + cartao.nome + ' de ' + nomeMes(m) : x.i.nome, vence: p.vence, vencida: p.vencida, valor: 0, alvos: [], cartao, i: x.i };
-      g[k].valor = cent(g[k].valor + x.valor);
-      g[k].alvos.push({ id: x.i.id, chave: x.chave });
+    for (let m = Math.min(mk(hoje()), ...s.itens.map((i) => mk(i.data))); m <= ultimo; m++) this.ocorr(m).forEach((x) => {
+      if (x.feito) return;
+      const p = this.situacaoDe(x), f = this.faturaDaCobranca(x), simulado = !!(x.i.sim || (x.ante && x.ante.sim)), k = f ? 'f' + f.cartao.id + '|' + f.mes : x.i.id + '|' + x.chave;
+      g[k] = g[k] || { kind: x.i.kind, nome: f ? 'Fatura ' + f.cartao.nome + ' de ' + nomeMes(f.mes) : x.ante ? 'Antecipação de ' + x.i.nome : x.i.nome, curto: f ? 'Fatura ' + f.cartao.nome : '', cartao: f && f.cartao, mes: f ? f.mes : m, vence: p.vence, vencida: p.vencida, naHora: p.naHora, data: p.data, bruto: 0, alvos: [], i: x.i, sim: simulado };
+      g[k].bruto = cent(g[k].bruto + x.valor);
+      g[k].alvos.push({ item: x.i.id, chave: x.chave, valor: x.valor });
     });
-    return Object.values(g).sort((a, b) => (a.vence || '9') < (b.vence || '9') ? -1 : 1);
+    return Object.values(g).map((c) => ({ ...c, valor: c.cartao ? Math.max(0, cent(c.bruto - soma(this.parciais(c.cartao.id, c.mes), (v) => v.valor))) : c.bruto }));
+  },
+  contasAPagar(ate) {
+    return this.abertos(mk(ate)).filter((c) => c.kind === 'despesa' && !c.naHora && (c.vence || iso(c.mes + 1, 31)) <= ate).sort((a, b) => ((a.vence || '9') < (b.vence || '9') ? -1 : 1));
+  },
+  /* A fatura de um mês: compras, quanto já foi pago e quanto falta. */
+  fatura(cartao, mes) {
+    const l = [mes - 1, mes, mes + 1].flatMap((m) => this.ocorr(m)).filter((x) => { const f = this.faturaDaCobranca(x); return f && f.cartao.id === cartao.id && f.mes === mes; });
+    const abertas = l.filter((x) => !x.feito), parciais = this.parciais(cartao.id, mes), bruto = cent(soma(abertas, (x) => x.valor)), ja = cent(soma(parciais, (v) => v.valor));
+    const pagamento = this.dados.movimentos.find((v) => v.tipo === 'fatura' && !v.parcial && v.cartao === cartao.id && v.mes === mes) || null;
+    return { compras: l, abertas, parciais, pagamento, total: cent(soma(l, (x) => x.valor)), falta: Math.max(0, cent(bruto - ja)), ja, vence: cartao.vence ? iso(mes + 1, cartao.vence) : '' };
   }
 });

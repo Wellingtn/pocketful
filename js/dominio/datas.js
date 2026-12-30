@@ -10,6 +10,9 @@ const ano = (m) => Math.floor(m / 12);
 const diasNo = (m) => new Date(ano(m), m % 12 + 1, 0).getDate();
 const iso = (m, d) => ano(m) + '-' + String(m % 12 + 1).padStart(2, '0') + '-' + String(Math.min(d, diasNo(m))).padStart(2, '0');
 const hoje = () => { const d = new Date(); return iso(d.getFullYear() * 12 + d.getMonth(), d.getDate()); };
+/* Uma data de verdade, entre 2000 e 2099: 31 de fevereiro não passa. */
+const DATA = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const dataReal = (d) => DATA.test(d) && +d.slice(8) <= diasNo(mk(d));
 const diasDesde = (d) => Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5);
 const diaMes = (d) => +d.slice(8) + ' de ' + nomeMes(mk(d));
 const maiusc = (t) => t[0].toUpperCase() + t.slice(1);

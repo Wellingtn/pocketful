@@ -67,14 +67,14 @@ Object.assign(App.prototype, {
   saldoEstimado() {
     const s = this.state, abrir = () => this.abrir({ k: 'saldo', valor: '' });
     if (!s.saldo) return { semSaldo: true, abrirSaldo: abrir };
-    const agora = this.calc.movimento(hoje()), br = (d) => d.split('-').reverse().join('/');
+    const agora = this.calc.saldoHoje(), br = (d) => d.split('-').reverse().join('/');
     /* Se nada mais muda neste mês, a previsão que interessa é a do mês seguinte. */
-    let fim = iso(mk(hoje()), 31), depois = this.calc.movimento(fim, true);
-    if (depois.saldo === agora.saldo) { fim = iso(mk(hoje()) + 1, 31); depois = this.calc.movimento(fim, true); }
+    let fim = iso(mk(hoje()), 31), depois = this.calc.previsto(fim);
+    if (depois.saldo === agora.saldo) { fim = iso(mk(hoje()) + 1, 31); depois = this.calc.previsto(fim); }
     const partes = [agora.entrou && 'entraram ' + real(agora.entrou), agora.voltou && real(agora.voltou) + ' voltaram das caixinhas', agora.saiu && 'saíram ' + real(agora.saiu), agora.guardou && real(agora.guardou) + ' foram para as caixinhas'].filter(Boolean);
     return {
       temSaldo: true, abrirSaldo: abrir, saldoHoje: real(agora.saldo), saldoClasse: agora.saldo < 0 ? 'negativo' : '', saldoFim: real(depois.saldo), saldoFimClasse: depois.saldo < 0 ? 'negativo' : '', saldoFimNome: 'Previsto para ' + +fim.slice(8) + ' de ' + nomeMes(mk(fim)),
-      saldoTexto: 'Você informou ' + real(s.saldo.valor) + ' em ' + br(s.saldo.data) + '. ' + (partes.length ? 'Depois disso, ' + [partes.slice(0, -1).join(', '), partes[partes.length - 1]].filter(Boolean).join(' e ') + '.' : 'Nada entrou nem saiu depois disso.') + ' Conta em aberto só sai do saldo quando você marca como paga. A previsão já desconta as que estão cadastradas.',
+      saldoTexto: 'Você informou ' + real(s.saldo.valor) + ' em ' + br(s.saldo.data) + '. ' + (partes.length ? 'Depois disso, ' + [partes.slice(0, -1).join(', '), partes[partes.length - 1]].filter(Boolean).join(' e ') + '.' : 'Nada entrou nem saiu depois disso.') + ' Conta em aberto só sai do saldo quando você marca como paga. A previsão conta o que falta receber, pagar e guardar até o dia.',
       saldoAviso: depois.semVencimento ? 'Há compras no crédito sem dia de vencimento, então o app não sabe quando a fatura vence.' : ''
     };
   },
@@ -84,8 +84,9 @@ Object.assign(App.prototype, {
     return { lembrar: true, lembreteTexto: c.ultimoBackup ? 'Seu último backup foi há ' + dias + ' dias.' : 'Você ainda não fez nenhum backup.', baixar: this.baixar, adiar: () => this.configurar({ adiado: hoje() }) };
   },
   chamadaSimulacao() {
-    const p = this.calc.projetar(true)[1];
-    return { abrirSimulacao: this.ir('simulacao'), simTitulo: this.veredito(p), simTexto: 'Entram ' + real(p.entra) + ' e vencem ' + real(p.contas) + ' em contas' + (p.dia ? ', mais ' + real(p.dia) + ' do dia a dia' : '') + (p.guarda ? (p.dia ? ' e ' : ', mais ') + real(p.guarda) + ' para as caixinhas' : '') + '.' + (p.fim >= 0 ? ' Terminaria o mês com ' + real(p.fim) + '.' : '') };
+    /* A mesma previsão do saldo, sem hipóteses nem média de gastos: essas ficam na tela da simulação. */
+    const p = this.calc.projetar(false, { diaADia: false, guardar: true })[1];
+    return { abrirSimulacao: this.ir('simulacao'), simTitulo: this.veredito(p), simTexto: 'Entram ' + real(p.entra) + ' e vencem ' + real(p.contas) + ' em contas' + (p.guarda ? ', mais ' + real(p.guarda) + ' para as caixinhas' : '') + '.' + (p.fim >= 0 ? ' Terminaria o mês com ' + real(p.fim) + '.' : '') };
   },
   painelDeContas(arte) {
     const LIMITE = 4, s = this.state, d = new Date();
@@ -94,7 +95,7 @@ Object.assign(App.prototype, {
     return {
       temContas: l.length > 0, semContas: !l.length, contasTexto: l.length ? real(soma(l, (c) => c.valor)) + ' nos próximos 30 dias' + (vencidas ? ', com ' + plural(vencidas, 'conta vencida', 'contas vencidas') : '') + '.' : 'Nada em aberto nos próximos 30 dias.',
       contas: l.slice(0, s.todasContas ? l.length : LIMITE).map((c) => ({
-        nome: c.nome, valor: real(c.valor), arte: c.cartao ? arte(c.cartao) : '', ic: c.cartao ? '' : this.icone(c.i.cat, 'despesa'), classe: c.vencida ? 'vencida' : '', pagar: this.abrirPagamento(c.alvos, c.nome, c.valor, {}, !c.cartao), alt: 'Marcar ' + c.nome + ' como pago',
+        nome: c.nome, valor: real(c.valor), arte: c.cartao ? arte(c.cartao) : '', ic: c.cartao ? '' : this.icone(c.i.cat, 'despesa'), classe: c.vencida ? 'vencida' : '', pagar: c.cartao ? this.abrirFatura(c.cartao, c.mes) : this.abrirPagamento(this.calc.ocorr(c.mes).find((x) => x.i.id === c.i.id && x.chave === c.alvos[0].chave)), alt: 'Marcar ' + c.nome + ' como pago',
         quando: !c.vence ? 'Cartão sem dia de vencimento' : c.vence === hoje() ? 'Vence hoje' : (c.vencida ? 'Venceu em ' : 'Vence em ') + diaMes(c.vence)
       })),
       maisContas: l.length <= LIMITE ? '' : s.todasContas ? 'Mostrar menos' : 'Mostrar todas as ' + l.length + ' contas', alternarContas: () => this.setState({ todasContas: !s.todasContas })

@@ -6,9 +6,10 @@ Object.assign(App.prototype, {
     const passa = { tudo: () => true, receitas: (x) => x.i.kind === 'renda', despesas: (x) => x.i.kind === 'despesa', fixas: (x) => x.g === 'fixa', momento: (x) => x.g === 'momento', parceladas: (x) => x.g === 'parcela' }[s.filtro];
     const vis = T.o.filter((x) => passa(x) && (!s.cat || x.i.cat === s.cat) && (!q || x.i.nome.toLowerCase().includes(q)));
     const entra = soma(vis.filter((x) => x.i.kind === 'renda'), (x) => x.valor), sai = soma(vis.filter((x) => x.i.kind === 'despesa'), (x) => x.valor);
+    const pausadas = s.itens.filter((i) => !i.arquivado && (i.pausas || []).some((p) => p.ate === null));
     const linha = (x) => {
       const renda = x.i.kind === 'renda', tipo = x.g === 'fixa' ? 'Fixa' : x.g === 'parcela' ? this.calc.rotuloParcela(x) : renda ? 'De momento' : 'À vista', pag = renda ? 'Recebido' : forma(x.i).nome;
-      return { nome: x.i.nome, cat: x.i.cat, ic: this.icone(x.i.cat, x.i.kind), tipo, pag, resto: tipo[0].toLowerCase() + tipo.slice(1) + (renda ? '' : ', ' + pag), valor: (renda ? '+ ' : '\u2212 ') + real(x.valor), classe: renda ? 'entra' : '', editar: () => this.editarItem(x.i), ...this.selo(x) };
+      return { nome: x.i.nome, cat: x.i.cat, ic: this.icone(x.i.cat, x.i.kind), tipo, pag, resto: tipo[0].toLowerCase() + tipo.slice(1) + (renda ? '' : ', ' + pag), valor: (renda ? '+ ' : '\u2212 ') + real(x.valor), classe: renda ? 'entra' : '', editar: () => this.editarItem(x.compra || x.i), ...this.selo(x) };
     };
     return {
       titulo: 'Lançamentos',
@@ -18,17 +19,19 @@ Object.assign(App.prototype, {
       filtros: [['tudo', 'Tudo'], ['receitas', 'Receitas'], ['despesas', 'Despesas'], ['fixas', 'Fixas'], ['momento', 'De momento'], ['parceladas', 'Parceladas']].map(([id, nome]) => ({ nome, on: s.filtro === id, pick: () => this.setState({ filtro: id }) })),
       dias: [...new Set(vis.map((x) => x.dia))].sort((a, b) => b - a).map((dia) => ({ dia: String(dia).padStart(2, '0'), semana: SEMANA[new Date(ano(m), m % 12, dia).getDay()], linhas: vis.filter((x) => x.dia === dia).map(linha) })),
       semLinhas: !vis.length, filtrando, semLinhasTexto: filtrando ? 'Nenhum lançamento com esses filtros.' : 'Nenhum lançamento em ' + nomeMes(m) + '. Use o botão Adicionar para criar um.',
+      temPausadas: s.filtro === 'fixas' && pausadas.length > 0, pausadas: pausadas.map((i) => ({ nome: i.nome, ic: this.icone(i.cat, i.kind), texto: 'Pausada desde ' + nomeMes(i.pausas.find((p) => p.ate === null).de) + ', ' + real(i.valor) + ' por mês', retomar: () => this.abrirExclusao(i, 'retomar') })),
       limparFiltros: () => this.setState({ filtro: 'tudo', cat: '', busca: '' })
     };
   },
   /* O botão de situação ao lado de cada despesa em Lançamentos. */
   selo(x) {
-    if (x.i.kind === 'renda') return { temSit: false };
-    const p = this.calc.situacaoDe(x);
+    const p = this.calc.situacaoDe(x), renda = x.i.kind === 'renda', nome = x.i.nome;
+    if (x.estorno) return { temSit: true, sit: 'Estorno', sitClasse: 'pago', sitIc: VISTO, sitAlt: nome + ', abrir a compra', pagar: () => this.editarItem(x.compra), prazo: { conta: 'voltou para a conta', fatura: 'entrou na fatura', outros: '' }[x.estorno.destino] };
+    const porFatura = x.feito && x.feito.tipo === 'fatura', origem = p.pago && !renda ? this.calc.nomeOrigem(p.origem, p.nota) : '', difere = x.feito && !porFatura && x.feito.previsto !== undefined && x.feito.previsto !== x.valor ? 'previsto ' + real(x.feito.previsto) : '';
     return {
-      temSit: true, sit: p.pago ? 'Pago' : p.naHora ? 'Agendado' : 'Marcar pago', sitClasse: p.pago ? 'pago' : p.vencida ? 'vencida' : '', sitIc: p.pago ? VISTO : ICONES.relogio,
-      sitAlt: x.i.nome + ': ' + (p.pago ? 'pago com ' + this.calc.nomeOrigem(p.origem, p.nota) + ', toque para mudar' : p.vencida ? 'vencida, marcar como pago' : 'marcar como pago'), pagar: this.abrirPagamento([{ id: x.i.id, chave: x.chave }], x.i.nome, x.valor, p, true),
-      prazo: p.pago ? (p.origem === 'conta' ? '' : 'pago com ' + this.calc.nomeOrigem(p.origem, p.nota)) : p.naHora ? '' : !p.vence ? '' : (p.vencida ? 'venceu em ' : 'vence em ') + diaMes(p.vence)
+      temSit: true, sit: p.pago ? (renda ? 'Recebido' : 'Pago') : p.naHora ? 'Agendado' : renda ? 'Marcar recebido' : 'Marcar pago', sitClasse: p.pago ? 'pago' : p.vencida ? 'vencida' : '', sitIc: p.pago ? VISTO : ICONES.relogio,
+      sitAlt: nome + ': ' + (p.pago ? (renda ? 'recebido' : porFatura ? 'pago na fatura' : 'pago com ' + origem) + ', toque para mudar' : renda ? 'marcar como recebido' : p.vencida ? 'vencida, marcar como pago' : 'marcar como pago'), pagar: this.abrirPagamento(x),
+      prazo: p.pago ? [difere, renda || p.origem === 'conta' ? '' : 'pago com ' + origem].filter(Boolean).join(', ') : p.naHora ? '' : renda ? 'ainda não caiu' : !p.vence ? '' : (p.vencida ? 'venceu em ' : 'vence em ') + diaMes(p.vence)
     };
   },
   editarItem(i) {
@@ -54,6 +57,7 @@ MODELOS.lancamentos = `
 <ul><sc-for list="{{ d.linhas }}" as="l"><li class="com-sit"><button type="button" class="lanc" onClick="{{ l.editar }}"><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.ic }}"></path></svg></span><span><b>{{ l.nome }}</b><small>{{ l.cat }}<span class="so-celular">, {{ l.resto }}</span><sc-if value="{{ l.prazo }}"><span class="prazo {{ l.sitClasse }}">, {{ l.prazo }}</span></sc-if></small></span><span class="det">{{ l.tipo }}</span><span class="det">{{ l.pag }}</span><span class="num {{ l.classe }}">{{ l.valor }}</span><svg class="ic lapis" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-4L15.500 4.500l4 4L8 20H4Z"></path></svg><span class="sr">Editar</span></button><sc-if value="{{ l.temSit }}"><button type="button" class="situacao-pg {{ l.sitClasse }}" aria-label="{{ l.sitAlt }}" title="{{ l.sit }}" onClick="{{ l.pagar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.sitIc }}"></path></svg><span class="so-largo">{{ l.sit }}</span></button></sc-if></li></sc-for></ul>
 </section>
 </sc-for>
+<sc-if value="{{ temPausadas }}"><section class="pausadas"><h2>Pausadas</h2><ul><sc-for list="{{ pausadas }}" as="p"><li><span class="selo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ p.ic }}"></path></svg></span><span><b>{{ p.nome }}</b><small>{{ p.texto }}</small></span><button type="button" class="botao linha" onClick="{{ p.retomar }}">Retomar</button></li></sc-for></ul></section></sc-if>
 <sc-if value="{{ semLinhas }}"><div class="sem"><span>{{ semLinhasTexto }}</span><sc-if value="{{ filtrando }}"><button type="button" class="botao linha" onClick="{{ limparFiltros }}">Limpar filtros</button></sc-if></div></sc-if>
 </div>
 </sc-if>

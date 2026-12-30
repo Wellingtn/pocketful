@@ -2,22 +2,22 @@
 /* Caixinhas de investimento e o detalhe de cada uma. */
 Object.assign(App.prototype, {
   telaInvestimentos({ m }) {
-    const s = this.state, ativas = s.caixas.filter((c) => c.inicio <= m), falta = ativas.filter((c) => !c.feitos[m]);
+    const todas = this.caixasAtivas(), ativas = todas.filter((c) => c.inicio <= m), falta = ativas.filter((c) => !this.calc.deposito(c, m));
     return {
-      titulo: s.caixas.length ? real(soma(s.caixas, (x) => this.calc.totalCaixa(x, m))) + ' guardados' : 'Suas caixinhas',
-      texto: !s.caixas.length ? 'Cada caixinha é um objetivo com um valor para guardar por mês.' : !ativas.length ? 'Nenhuma caixinha tinha começado em ' + nomeMes(m) + '.' : falta.length ? 'Em ' + nomeMes(m) + ' ainda ' + (falta.length > 1 ? 'faltam ' : 'falta ') + real(soma(falta, (x) => this.calc.plano(x, m))) + ' do planejado.' : 'Todos os depósitos de ' + nomeMes(m) + ' estão feitos.',
+      titulo: todas.length ? real(soma(todas, (x) => this.calc.totalCaixa(x, m))) + ' guardados' : 'Suas caixinhas',
+      texto: !todas.length ? 'Cada caixinha é um objetivo com um valor para guardar por mês.' : !ativas.length ? 'Nenhuma caixinha tinha começado em ' + nomeMes(m) + '.' : falta.length ? 'Em ' + nomeMes(m) + ' ainda ' + (falta.length > 1 ? 'faltam ' : 'falta ') + real(soma(falta, (x) => this.calc.plano(x, m))) + ' do planejado.' : 'Todos os depósitos de ' + nomeMes(m) + ' estão feitos.',
       novaCaixa: () => this.abrir({ k: 'caixa', nome: '', valor: '' }),
-      cofres: s.caixas.map((c) => ({ nome: c.nome, total: real(this.calc.totalCaixa(c, m)), classe: c.feitos[m] ? 'feito' : '', status: this.situacao(c, m), barras: this.acumulado(c, m, 12), abrir: this.ir('investimentos', c.id) }))
+      cofres: todas.map((c) => ({ nome: c.nome, total: real(this.calc.totalCaixa(c, m)), classe: this.calc.deposito(c, m) ? 'feito' : '', status: this.situacao(c, m), barras: this.acumulado(c, m, 12), abrir: this.ir('investimentos', c.id) }))
     };
   },
   caixaAberta({ m }, c) {
-    const s = this.state, ult = Math.max(m, c.inicio), passados = [];
+    const ult = Math.max(m, c.inicio), passados = [];
     for (let x = ult; x >= c.inicio; x--) passados.push(x);
     const linha = (x) => {
-      const feito = !!c.feitos[x], atrasado = !feito && x < mk(hoje());
+      const v = this.calc.deposito(c, x), feito = !!v, atrasado = !feito && x < mk(hoje()), plano = this.calc.plano(c, x);
       return {
-        nome: maiusc(nomeMes(x)) + ' ' + ano(x), classe: x === m ? 'atual' : '', valor: real(this.calc.plano(c, x)), feito, estado: atrasado ? 'falta' : '', status: feito ? 'Depositado' : atrasado ? 'Não depositado' : 'Marcar depósito',
-        icone: feito ? 'm5 12.500 4.500 4.500L19 7.500' : 'M6 6h12v12H6Z', marcar: () => this.setState({ caixas: s.caixas.map((k) => (k === c ? { ...k, feitos: { ...k.feitos, [x]: feito ? false : Date.now() } } : k)) }),
+        nome: maiusc(nomeMes(x)) + ' ' + ano(x), classe: x === m ? 'atual' : '', valor: real(plano), feito, estado: atrasado ? 'falta' : '', difere: feito && v.valor !== plano ? 'Depositou ' + real(v.valor) : '', status: feito ? 'Depositado' : atrasado ? 'Não depositado' : 'Marcar depósito',
+        icone: feito ? 'm5 12.500 4.500 4.500L19 7.500' : 'M6 6h12v12H6Z', marcar: () => this.depositar(c, x),
         mudarAlt: 'Mudar valor de ' + nomeMes(x) + ' de ' + ano(x), mudar: () => this.abrir({ k: 'valor', cx: c.id, m: x, valor: escreve(this.calc.plano(c, x)), escopo: 'um', n: '3' })
       };
     };
@@ -26,13 +26,13 @@ Object.assign(App.prototype, {
       retirar: () => this.abrir({ k: 'retirar', cx: c.id, valor: '', data: hoje(), destino: 'conta', nota: '' }), podeRetirar: this.calc.totalCaixa(c, Infinity) > 0,
       acaoTopo: { nome: 'Editar caixinha', pick: () => this.abrir({ k: 'caixa', id: c.id, nome: c.nome, valor: '' }) },
       cx: {
-        total: real(this.calc.totalCaixa(c, m)), status: this.situacao(c, m), classe: c.feitos[m] ? 'feito' : '', barras: this.acumulado(c, m, 8),
-        saidas: this.calc.saidasDaCaixa(c).map((x) => ({ nome: x.nome, dia: diaMes(x.data) + ' de ' + x.data.slice(0, 4), valor: '\u2212 ' + real(x.valor), excluir: x.retirada ? () => this.excluirRetirada(c.id, x.retirada) : null })), temSaidas: this.calc.saidasDaCaixa(c).length > 0,
+        total: real(this.calc.totalCaixa(c, m)), status: this.situacao(c, m), classe: this.calc.deposito(c, m) ? 'feito' : '', barras: this.acumulado(c, m, 8),
+        saidas: this.calc.saidasDaCaixa(c).map((x) => ({ nome: x.nome, dia: diaMes(x.data) + ' de ' + x.data.slice(0, 4), valor: '\u2212 ' + real(x.valor), excluir: x.retirada ? () => this.excluirRetirada(x.retirada) : null })), temSaidas: this.calc.saidasDaCaixa(c).length > 0,
         tabelas: [{ nome: 'Até ' + nomeMes(ult), meses: passados.map(linha) }, { nome: 'Próximos meses', meses: [1, 2, 3].map((d) => linha(ult + d)) }]
       }
     };
   },
-  situacao(c, m) { return c.inicio > m ? 'Começa em ' + nomeMes(c.inicio) : c.feitos[m] ? 'Depósito de ' + nomeMes(m) + ' feito' : 'Falta depositar ' + real(this.calc.plano(c, m)); },
+  situacao(c, m) { return c.inicio > m ? 'Começa em ' + nomeMes(c.inicio) : this.calc.deposito(c, m) ? 'Depósito de ' + nomeMes(m) + ' feito' : 'Falta depositar ' + real(this.calc.plano(c, m)); },
   acumulado(c, m, quantos) {
     const ult = Math.max(m, c.inicio), r = [];
     for (let x = Math.max(c.inicio, ult - quantos + 1); x <= ult; x++) r.push({ x, v: this.calc.totalCaixa(c, x) });
@@ -57,7 +57,7 @@ MODELOS.investimentos = `
 <h3 class="subtitulo">{{ t.nome }}</h3>
 <table class="meses">
 <thead><tr><th scope="col" style="width: 32%">Mês</th><th scope="col" class="dir" style="width: 20%">Planejado</th><th scope="col" style="width: 28%">Depósito</th><th scope="col" style="width: 20%"><span class="sr">Mudar valor</span></th></tr></thead>
-<tbody><sc-for list="{{ t.meses }}" as="l"><tr><th scope="row" class="{{ l.classe }}">{{ l.nome }}</th><td class="dir num">{{ l.valor }}</td><td><button type="button" class="deposito {{ l.estado }}" aria-pressed="{{ l.feito }}" onClick="{{ l.marcar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.icone }}"></path></svg><span class="so-largo">{{ l.status }}</span></button></td><td class="dir"><button type="button" class="elo" aria-label="{{ l.mudarAlt }}" onClick="{{ l.mudar }}">Mudar<span class="so-largo">&nbsp;valor</span></button></td></tr></sc-for></tbody>
+<tbody><sc-for list="{{ t.meses }}" as="l"><tr><th scope="row" class="{{ l.classe }}">{{ l.nome }}</th><td class="dir num">{{ l.valor }}<sc-if value="{{ l.difere }}"><small class="difere">{{ l.difere }}</small></sc-if></td><td><button type="button" class="deposito {{ l.estado }}" aria-pressed="{{ l.feito }}" onClick="{{ l.marcar }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.icone }}"></path></svg><span class="so-largo">{{ l.status }}</span></button></td><td class="dir"><button type="button" class="elo" aria-label="{{ l.mudarAlt }}" onClick="{{ l.mudar }}">Mudar<span class="so-largo">&nbsp;valor</span></button></td></tr></sc-for></tbody>
 </table>
 </sc-for>
 <sc-if value="{{ cx.temSaidas }}"><h3 class="subtitulo">O que já saiu</h3><ul class="saidas"><sc-for list="{{ cx.saidas }}" as="x"><li><span><b>{{ x.nome }}</b><small>{{ x.dia }}</small></span><span class="num">{{ x.valor }}</span><sc-if value="{{ x.excluir }}"><button type="button" class="elo" onClick="{{ x.excluir }}">Excluir</button></sc-if></li></sc-for></ul></sc-if>

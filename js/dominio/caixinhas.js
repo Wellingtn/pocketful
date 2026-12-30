@@ -1,12 +1,20 @@
 'use strict';
-/* Caixinhas: valor planejado em cada mês, total guardado e o que já saiu. */
+/* Caixinhas: valor planejado em cada mês, depósitos feitos, total guardado e o que já saiu. */
 Object.assign(Calculo.prototype, {
   plano(c, m) { let v = c.valor; c.ajustes.forEach((a) => { if (m >= a.de && (a.ate === null || m <= a.ate)) v = a.valor; }); return v; },
-  /* Depósitos até o mês, menos o que já saiu: retiradas e contas pagas com a caixinha. */
-  totalCaixa(c, ate) { return cent(soma(Object.keys(c.feitos).filter((m) => c.feitos[m] && +m <= ate), (m) => this.plano(c, +m)) - soma(this.saidasDaCaixa(c).filter((x) => mk(x.data) <= ate), (x) => x.valor)); },
+  daCaixa(c) {
+    if (!this.caixinhas) {
+      this.caixinhas = new Map();
+      const por = (id, v) => { if (!this.caixinhas.has(id)) this.caixinhas.set(id, []); this.caixinhas.get(id).push(v); };
+      this.dados.movimentos.forEach((v) => { if (v.caixa) por(v.caixa, v); else if ((v.origem || '').startsWith('caixa:')) por(v.origem.slice(6), v); });
+    }
+    return this.caixinhas.get(c.id) || [];
+  },
+  deposito(c, m) { return this.daCaixa(c).find((v) => v.tipo === 'deposito' && v.mes === m); },
+  /* O depósito conta no mês a que se refere; o que sai, no dia em que saiu. */
+  totalCaixa(c, ate) { return cent(soma(this.daCaixa(c).filter((v) => (v.tipo === 'deposito' ? v.mes : mk(v.data)) <= ate), (v) => (v.tipo === 'deposito' ? v.valor : -v.valor))); },
   saidasDaCaixa(c) {
-    const r = (c.retiradas || []).map((x) => ({ data: x.data, valor: x.valor, nome: x.destino === 'conta' ? 'Voltou para o saldo em conta' : 'Foi para ' + (x.nota || 'outros'), retirada: x.id }));
-    this.dados.itens.forEach((i) => Object.entries(i.pagos || {}).forEach(([k, p]) => { if (p.origem === 'caixa:' + c.id) r.push({ data: p.data, valor: this.valorDaChave(i, k), nome: 'Pagou ' + i.nome, retirada: '' }); }));
-    return r.sort((a, b) => (a.data < b.data ? 1 : -1));
+    const nome = (v) => (v.tipo === 'retirada' ? (v.destino === 'conta' ? 'Voltou para o saldo em conta' : 'Foi para ' + (v.nota || 'outros')) : 'Pagou ' + (v.tipo === 'fatura' ? 'fatura ' + (this.dados.cartoes.find((x) => x.id === v.cartao) || { nome: '' }).nome : (this.dados.itens.find((i) => i.id === v.item) || { nome: 'conta excluída' }).nome));
+    return this.daCaixa(c).filter((v) => v.tipo !== 'deposito').map((v) => ({ data: v.data, valor: v.valor, nome: nome(v), retirada: v.tipo === 'retirada' ? v.id : '' })).sort((a, b) => (a.data < b.data ? 1 : -1));
   }
 });

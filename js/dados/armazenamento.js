@@ -1,21 +1,24 @@
 'use strict';
 /* Tudo o que lê ou grava no navegador passa por aqui. */
-const CHAVE = 'controle-de-gastos', CHAVE_CONFIG = 'controle-de-gastos-config';
+const CHAVE = 'pocketful', CHAVE_ANTIGA = 'controle-de-gastos', CHAVE_CONFIG = 'controle-de-gastos-config', CHAVE_CONVERSAO = 'pocketful-antes-da-conversao', PROBLEMA = '-com-problema';
 
-/* Verdadeiro quando os dados vieram de uma versão sem a marcação de pago: a data de corte precisa ser gravada logo. */
-let migrou = false;
 let avisoInicial = '';
+const ler = (chave) => { try { return localStorage.getItem(chave); } catch (e) { avisoInicial = 'Este navegador está bloqueando o salvamento.'; return null; } };
+/* Abre os dados. Os de versões até a 2.5 ficam em outra chave, que nunca é alterada: são lidos, convertidos, conferidos e só então gravados na nova.
+   Se a conversão não bater, dá erro com o texto original junto, para a página parar e oferecer os dados. */
 function carregar() {
-  let bruto = null;
+  const novo = ler(CHAVE), antigo = novo ? null : ler(CHAVE_ANTIGA), bruto = novo || antigo;
+  if (!bruto) return vazio();
   try {
-    bruto = localStorage.getItem(CHAVE);
-    if (!bruto) return vazio();
-    const d = JSON.parse(bruto);
-    migrou = !d.pagoDesde;
-    return conferir(d);
+    const d = conferir(JSON.parse(bruto));
+    if (antigo) { if (!gravar(CHAVE, compactar(d))) { const e = new Error('espaço'); e.bruto = bruto; throw e; } avisoInicial = 'Seus dados passaram para o formato novo. Os antigos continuam guardados.'; }
+    if (d.separados.length && !avisoInicial) avisoInicial = '';
+    return d;
   } catch (e) {
-    try { if (bruto) localStorage.setItem(CHAVE + '-com-problema', bruto); } catch (x) { /* sem espaço para a cópia */ }
-    avisoInicial = bruto ? 'Não consegui ler os dados salvos. Restaure um backup.' : 'Este navegador está bloqueando o salvamento.';
+    if (antigo && ['migração', 'espaço'].includes(e.message)) { e.bruto = bruto; throw e; }
+    try { localStorage.setItem((novo ? CHAVE : CHAVE_ANTIGA) + PROBLEMA, bruto); } catch (x) { /* sem espaço para a cópia */ }
+    avisoInicial = e.message === 'versão nova' ? 'Os dados são de uma versão mais nova. Atualize a página.' : 'Não consegui ler os dados salvos. Uma cópia está em Configurações, Dados e backup.';
+    if (e.message === 'versão nova') { e.bruto = bruto; throw e; }
     return vazio();
   }
 }
@@ -40,3 +43,6 @@ function carregarConfig() {
 function gravar(chave, valor) {
   try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch (e) { return false; }
 }
+const apagarCopias = () => [CHAVE_ANTIGA, CHAVE_ANTIGA + PROBLEMA, CHAVE + PROBLEMA, CHAVE_CONVERSAO].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* bloqueado */ } });
+/* Uma marca curta do conteúdo, só para saber se ele mudou. */
+const resumo = (d) => { const t = JSON.stringify(d); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; };
