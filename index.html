@@ -965,6 +965,9 @@ select.campo { appearance: none; padding-right: 38px; background: var(--campo) u
 <sc-if value="{{ pedeBanco }}"><div class="campo-lista"><span class="rotulo">Banco</span><div class="lista  {{ listaBanco.classe }}" data-lista="{{ listaBanco.id }}" onKeyDown="{{ listaBanco.tecla }}"><sc-if value="{{ listaBanco.campo }}"><button type="button" class="campo lista-campo" aria-haspopup="listbox" aria-expanded="{{ listaBanco.aberta }}" aria-label="{{ listaBanco.alt }}" onClick="{{ listaBanco.alternar }}"><sc-if value="{{ listaBanco.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ listaBanco.ic }}"></path></svg></sc-if><sc-if value="{{ listaBanco.sinal }}"><span class="sinal">{{ listaBanco.sinal }}</span></sc-if><sc-if value="{{ listaBanco.arte }}"><span class="mini" aria-hidden="true" style="background: {{ listaBanco.arte }}"></span></sc-if><span class="lista-nome">{{ listaBanco.nome }}</span><svg class="ic lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.500 5 5 5-5"></path></svg></button></sc-if><sc-if value="{{ listaBanco.aberta }}"><div class="lista-painel"><sc-if value="{{ listaBanco.temBusca }}"><label class="com-ic lista-busca"><span class="sr">Buscar na lista</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.500 4.500"></path></svg><input class="campo" type="search" placeholder="Buscar" value="{{ listaBanco.q }}" onChange="{{ listaBanco.mudarQ }}"></label></sc-if><div class="lista-opcoes" role="listbox" aria-label="{{ listaBanco.rotulo }}"><sc-for list="{{ listaBanco.itens }}" as="op"><sc-if value="{{ op.titulo }}"><div class="lista-grupo" role="presentation">{{ op.titulo }}</div></sc-if><button type="button" class="opcao {{ op.classe }}" role="option" aria-selected="{{ op.on }}" onClick="{{ op.pick }}"><span class="selo"><sc-if value="{{ op.ic }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ op.ic }}"></path></svg></sc-if><sc-if value="{{ op.sinal }}"><span class="sinal">{{ op.sinal }}</span></sc-if><sc-if value="{{ op.arte }}"><span class="mini" aria-hidden="true" style="background: {{ op.arte }}"></span></sc-if></span><span class="opcao-nome">{{ op.nome }}</span><sc-if value="{{ op.detalhe }}"><small>{{ op.detalhe }}</small></sc-if><sc-if value="{{ op.on }}"><svg class="ic certo" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"></path></svg></sc-if></button></sc-for></div><sc-if value="{{ listaBanco.vazio }}"><p class="nota lista-vazia" role="status">Nada com esse nome.</p></sc-if></div></sc-if></div></div></sc-if>
 </sc-if>
 <sc-if value="{{ ePagar }}"><div class="entre alvo"><b>{{ alvoNome }}</b><span class="num">{{ alvoValor }}</span></div></sc-if>
+<sc-if value="{{ pedeEscopo }}"><div><span class="rotulo" id="quais-parcelas" style="margin-bottom: 6px">Quais parcelas foram pagas</span><div class="segmento" role="group" aria-labelledby="quais-parcelas"><sc-for list="{{ opQuantas }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.nome }}</button></sc-for></div>
+<sc-if value="{{ pedeQuais }}"><div class="talao" role="group" aria-label="Parcelas"><sc-for list="{{ quaisParcelas }}" as="p"><button type="button" class="{{ p.classe }}" aria-pressed="{{ p.on }}" aria-label="{{ p.alt }}" disabled="{{ p.trava }}" onClick="{{ p.pick }}"><b>{{ p.n }}</b><small>{{ p.mes }}</small></button></sc-for></div></sc-if></div></sc-if>
+<sc-if value="{{ pedeTotal }}"><label class="rotulo">Quanto pagou no total<input class="campo valor" inputmode="decimal" value="{{ f.valor }}" onChange="{{ set.valor }}"></label></sc-if>
 <sc-if value="{{ eRetirar }}">
 <div class="entre" style="align-items: center; margin-top: -12px"><p class="nota" style="margin: 0">{{ temNaCaixa }}</p><button type="button" class="elo" onClick="{{ retirarTudo }}">Retirar tudo</button></div>
 <div><span class="rotulo" id="destino" style="margin-bottom: 6px">Para onde vai</span><div class="opcoes" role="group" aria-labelledby="destino"><sc-for list="{{ opDestino }}" as="o"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><b>{{ o.nome }}</b><small>{{ o.dica }}</small></button></sc-for></div></div>
@@ -1321,7 +1324,7 @@ function baixarArquivo(nome, tipo, conteudo) {
 }
 
 /* ---------- Aplicativo ---------- */
-const VERSAO = '2.3.0', DATA_VERSAO = '30 de dezembro de 2026', REPOSITORIO = 'https://github.com/Wellingtn/controle-de-gastos';
+const VERSAO = '2.4.0', DATA_VERSAO = '30 de dezembro de 2026', REPOSITORIO = 'https://github.com/Wellingtn/controle-de-gastos';
 const TELAS = ['painel', 'lancamentos', 'investimentos', 'cartoes', 'simulacao', 'configuracoes'];
 const SECOES = ['geral', 'aparencia', 'categorias', 'dados', 'sobre'];
 /* O endereço diz onde a pessoa está: #investimentos/abc abre a caixinha abc. */
@@ -1488,7 +1491,8 @@ class App {
     this.avisa((f.k === 'renda' ? 'Renda' : 'Despesa') + (velho ? ' atualizada' : ' adicionada'), { itens, cats, mes: velho ? s.mes : mk(f.data) });
   }
   /* Parcelas que dá para antecipar: as que ainda iam cair depois do mês do pagamento. */
-  marcaveis(i, data) { return DATA.test(data) ? Array.from({ length: i.parcelas }, (_, k) => k).filter((k) => mk(i.data) + k > mk(data) && !(i.pagas || {})[k]) : []; }
+  marcaveis(i, data) { return DATA.test(data) ? Array.from({ length: i.parcelas }, (_, k) => k).filter((k) => mk(i.data) + k > mk(data) && !(i.pagas || {})[k] && !this.jaMarcada(i, k)) : []; }
+  jaMarcada(i, k) { const p = (i.pagos || {})[mk(i.data) + k]; return !!p && !p.aberta; }
   /* Divide o que foi pago entre as parcelas, na proporção do valor de cada uma; a última leva a sobra do arredondamento. */
   dividirValor(i, ks, valor, marca) {
     const total = soma(ks, (k) => this.valorDaParcela(i, k)), r = {};
@@ -1819,7 +1823,7 @@ class App {
       baixar: this.baixar, restaurar: this.restaurar, exportar: this.exportar, copiarSuporte: this.copiarSuporte, apagar: () => this.abrir({ k: 'apagar' }),
       usoTexto: plural(s.itens.length, 'lançamento', 'lançamentos') + ', ' + plural(s.cartoes.length, 'cartão', 'cartões') + ' e ' + plural(s.caixas.length, 'caixinha', 'caixinhas') + ', ocupando ' + NUM.format(tamanho) + ' KB.',
       versao: 'Versão ' + VERSAO, versaoData: DATA_VERSAO, linkProblema: REPOSITORIO + '/issues/new', linkCodigo: REPOSITORIO,
-      novidades: ['Simulação dos próximos meses', 'Marcar despesas como pagas, com a origem do dinheiro', 'Contas a pagar no painel e fatura paga de uma vez', 'Retirar dinheiro das caixinhas', 'Pix, débito e crédito agora guardam o banco', 'Forma de pagamento e banco em listas que abrem', 'Compra parcelada só no Pix ou no crédito']
+      novidades: ['Marcar como pagas só uma, algumas ou todas as parcelas', 'Simulação dos próximos meses', 'Marcar despesas como pagas, com a origem do dinheiro', 'Contas a pagar no painel e fatura paga de uma vez', 'Retirar dinheiro das caixinhas', 'Pix, débito e crédito agora guardam o banco', 'Forma de pagamento e banco em listas que abrem']
     };
   }
 
@@ -1888,7 +1892,7 @@ class App {
   carnes(m, forma, cartao) {
     return this.state.itens.filter((i) => i.kind === 'despesa' && i.tipo === 'momento' && i.parcelas > 1 && mk(i.data) <= m && (!cartao || i.banco === cartao)).map((i) => {
       const n = i.parcelas, ini = mk(i.data), pagas = i.pagas || {}, ks = Array.from({ length: n }, (_, k) => k);
-      const estado = ks.map((k) => (pagas[k] ? (mk(pagas[k].data) <= m ? 'ante' : '') : ini + k <= m ? 'pago' : '')), faltam = ks.filter((k) => !estado[k]), antes = estado.filter((e) => e === 'ante').length, feitas = n - faltam.length;
+      const estado = ks.map((k) => (pagas[k] ? (mk(pagas[k].data) <= m ? 'ante' : '') : ini + k <= m || this.jaMarcada(i, k) ? 'pago' : '')), faltam = ks.filter((k) => !estado[k]), antes = estado.filter((e) => e === 'ante').length, feitas = n - faltam.length;
       if (!faltam.length && !ks.some((k) => (pagas[k] ? mk(pagas[k].data) : ini + k) === m)) return null;
       const fim = ini + faltam[faltam.length - 1], termina = 'ermina em ' + nomeMes(fim) + ' de ' + ano(fim), onde = ' ' + forma(i).frase;
       return {
@@ -1922,7 +1926,7 @@ class App {
       anteNome: i.nome + ', ' + i.parcelas + ' parcelas de ' + dinheiro.formato.format(this.valorDaParcela(i, 0)),
       parcelasTalao: Array.from({ length: i.parcelas }, (_, k) => {
         const antes = (i.pagas || {})[k] && !f.tiradas.includes(k), cobrada = !(i.pagas || {})[k] && !livres.includes(k), on = marcadas.includes(k), mes = curto(ini + k) + '/' + String(ano(ini + k)).slice(2);
-        return { n: k + 1, mes: cobrada ? 'cobrada' : antes ? 'antecipada' : mes, on: !!(on || antes), trava: cobrada || (f.sim && !!antes), classe: cobrada ? 'cobrada' : antes ? 'antes' : '', alt: 'Parcela ' + (k + 1) + ', ' + (cobrada ? 'já cobrada' : antes ? 'antecipada, toque para desfazer' : mes), pick: () => ((i.pagas || {})[k] ? this.muda({ tiradas: alternar(f.tiradas, k) }) : marcar(alternar(marcadas, k))) };
+        return { n: k + 1, mes: cobrada ? (this.jaMarcada(i, k) ? 'paga' : 'cobrada') : antes ? 'antecipada' : mes, on: !!(on || antes), trava: cobrada || (f.sim && !!antes), classe: cobrada ? 'cobrada' : antes ? 'antes' : '', alt: 'Parcela ' + (k + 1) + ', ' + (cobrada ? (this.jaMarcada(i, k) ? 'já paga' : 'já cobrada') : antes ? 'antecipada, toque para desfazer' : mes), pick: () => ((i.pagas || {})[k] ? this.muda({ tiradas: alternar(f.tiradas, k) }) : marcar(alternar(marcadas, k))) };
       }),
       marcarTodas: livres.length > 1 ? () => marcar(marcadas.length === livres.length ? [] : livres) : null, marcarTodasNome: marcadas.length === livres.length ? 'Desmarcar todas' : 'Marcar todas as que faltam',
       temMarcadas: marcadas.length > 0, mudarDataPag: (e) => { const data = e.target.value, l = this.marcaveis(i, data).filter((k) => f.marcadas.includes(k)); this.muda({ data, marcadas: l, ...(l.length !== marcadas.length ? { valor: l.length ? escreve(soma(l, (k) => this.valorDaParcela(i, k))) : '' } : {}) }); },
@@ -2078,9 +2082,77 @@ class App {
     const tem = cent(this.totalCaixa(c, Infinity) + volta);
     return valor > tem ? 'A caixinha ' + c.nome + ' tem só ' + dinheiro.formato.format(tem) + '.' : '';
   }
-  abrirPagamento(alvos, nome, valor, sit) { return () => this.abrir({ k: 'pagar', alvos, alvo: nome, total: valor, jaPago: !!sit.pago, data: sit.pago ? sit.data : hoje(), origem: sit.pago ? sit.origem : 'conta', nota: sit.nota || '' }); }
-  salvarPagamento(f, _, erro) {
+  abrirPagamento(alvos, nome, valor, sit, sozinha) {
+    const marca = { data: sit.pago ? sit.data : hoje(), origem: sit.pago ? sit.origem : 'conta', nota: sit.nota || '' }, i = sozinha && this.state.itens.find((x) => x.id === alvos[0].id);
+    return () => this.abrir({ k: 'pagar', alvos, alvo: nome, total: valor, jaPago: !!sit.pago, ...marca, marca, parcelada: !!i && i.tipo === 'momento' && i.parcelas > 1 && alvos[0].chave[0] !== 'a', escopo: 'esta', ks: [], valor: '' });
+  }
+  /* Parcelas que ainda não foram pagas nem antecipadas. */
+  emAberto(i) {
+    const ini = mk(i.data);
+    return Array.from({ length: i.parcelas }, (_, k) => k).filter((k) => !(i.pagas || {})[k] && !this.situacaoDe({ i, m: ini + k, chave: String(ini + k), dia: Math.min(+i.data.slice(8), diasNo(ini + k)), k, g: 'parcela' }).pago);
+  }
+  /* O que a janela vai marcar: as parcelas até o mês do pagamento ficam no mês delas, e as dos meses seguintes são antecipadas. */
+  parcelasDoPagamento(f) {
+    if (!f.parcelada) return null;
+    const i = this.state.itens.find((x) => x.id === f.alvos[0].id), ini = mk(i.data), esta = +f.alvos[0].chave - ini, abertas = this.emAberto(i);
+    const ks = f.escopo === 'esta' ? [esta] : abertas.filter((k) => f.escopo === 'todas' || f.ks.includes(k)), limite = Math.max(DATA.test(f.data) ? mk(f.data) : 0, ini + esta) - ini, valor = (l) => cent(soma(l, (k) => this.valorDaParcela(i, k)));
+    return { i, ini, esta, abertas, ks, noMes: ks.filter((k) => k <= limite), adiante: ks.filter((k) => k > limite), valor };
+  }
+  mudarParcelas(x) {
+    const f = { ...this.state.f, ...x }, p = this.parcelasDoPagamento(f);
+    this.muda({ ...x, valor: p.ks.length ? escreve(p.valor(p.ks)) : '' });
+  }
+  mudarEscopo(escopo) {
+    const f = this.state.f;
+    if (escopo === f.escopo) return;
+    /* Partindo de uma parcela já paga, as outras começam com os dados de hoje, e não com os do pagamento antigo. */
+    const marca = !f.jaPago ? {} : escopo === 'esta' ? f.marca : f.escopo === 'esta' ? { data: hoje(), origem: 'conta', nota: '' } : {};
+    this.mudarParcelas({ ...marca, escopo, ks: escopo === 'algumas' && !f.jaPago ? [+f.alvos[0].chave - mk(this.state.itens.find((i) => i.id === f.alvos[0].id).data)] : [] });
+  }
+  escolhaDeParcelas(f) {
+    const p = this.parcelasDoPagamento(f);
+    if (!p) return { alvoNome: f.alvo, alvoValor: dinheiro.formato.format(f.total) };
+    const { i, ini } = p, junto = f.escopo !== 'esta', br = (v) => dinheiro.formato.format(v);
+    return {
+      alvoNome: i.nome + ', ' + (!junto ? 'parcela ' + (p.esta + 1) + ' de ' + i.parcelas : p.ks.length ? plural(p.ks.length, 'parcela', 'parcelas') : 'nenhuma parcela'), alvoValor: br(p.valor(p.ks)),
+      pedeEscopo: p.abertas.some((k) => k !== p.esta), opQuantas: [['esta', 'Só esta'], ['algumas', 'Algumas'], ['todas', 'Todas']].map(([id, nome]) => ({ nome, on: f.escopo === id, pick: () => this.mudarEscopo(id) })),
+      pedeQuais: f.escopo === 'algumas', pedeTotal: junto && p.adiante.length > 0,
+      quaisParcelas: f.escopo !== 'algumas' ? [] : Array.from({ length: i.parcelas }, (_, k) => {
+        const antes = !!(i.pagas || {})[k], trava = !p.abertas.includes(k), mes = curto(ini + k) + '/' + String(ano(ini + k)).slice(2), estado = antes ? 'antecipada' : trava ? 'paga' : mes;
+        return { n: k + 1, mes: estado, trava, on: p.ks.includes(k), classe: trava ? 'cobrada' : '', alt: 'Parcela ' + (k + 1) + ', ' + estado, pick: () => this.mudarParcelas({ ks: f.ks.includes(k) ? f.ks.filter((x) => x !== k) : [...f.ks, k] }) };
+      })
+    };
+  }
+  dicaPagamento(f) {
+    const p = f.escopo !== 'esta' && this.parcelasDoPagamento(f);
+    if (!p) return '';
+    if (!p.ks.length) return 'Toque nas parcelas que foram pagas.';
+    const n = p.adiante.map((k) => k + 1), pago = lerValor(f.valor), cheio = p.valor(p.ks), t = [];
+    if (p.ks.length === p.abertas.length) t.push('A compra fica quitada.');
+    if (n.length) t.push(n.length > 1 ? 'As parcelas ' + emLista(n) + ' saem dos próximos meses e entram em ' + nomeMes(mk(f.data)) + '.' : 'A parcela ' + n[0] + ' sai de ' + nomeMes(p.ini + p.adiante[0]) + ' e entra em ' + nomeMes(mk(f.data)) + '.', pago && pago < cheio ? 'Desconto de ' + dinheiro.formato.format(cent(cheio - pago)) + '.' : 'Se teve desconto, troque o valor.');
+    return t.join(' ');
+  }
+  salvarParcelas(f, p, valor, erro) {
+    const { i } = p, em = Date.now(), pago = p.adiante.length ? valor : p.valor(p.ks), adiantado = cent(pago - p.valor(p.noMes)), marca = { data: f.data, origem: f.origem, nota: f.origem === 'outros' ? f.nota.trim() : '', em };
+    if (!p.ks.length) return erro('Toque nas parcelas que foram pagas.');
+    if (f.data < i.data) return erro('A data do pagamento não pode ser antes da compra.');
+    if (!pago) return erro('Informe quanto você pagou por elas.');
+    if (p.adiante.length && adiantado <= 0) return erro('O total precisa passar de ' + dinheiro.formato.format(p.valor(p.noMes)) + ', que é o valor das parcelas já cobradas.');
+    const falta = this.faltaNaCaixa(f.origem, pago);
+    if (falta) return erro(falta);
+    const pagos = { ...i.pagos, ...Object.fromEntries(p.noMes.map((k) => [String(p.ini + k), marca])), ...(p.adiante.length ? { ['a' + em]: marca } : {}) }, pagas = { ...i.pagas, ...this.dividirValor(i, p.adiante, adiantado, { data: f.data, naFatura: false, em }) };
+    this.avisa(p.ks.length === p.abertas.length ? 'Compra quitada' : plural(p.ks.length, 'parcela marcada como paga', 'parcelas marcadas como pagas'), { itens: this.state.itens.map((x) => (x === i ? { ...i, pagos, pagas } : x)) }, true);
+  }
+  /* "Ainda não paguei" em parcelas adiantadas devolve cada uma ao mês dela. As que só vão sair na fatura continuam antecipadas, em aberto. */
+  desmarcar(alvos) {
+    const { id, chave } = alvos[0], i = this.state.itens.find((x) => x.id === id), devolve = alvos.length === 1 && chave[0] === 'a' && Object.values(i.pagas || {}).some((p) => 'a' + p.em === chave && !p.naFatura);
+    if (!devolve) return this.avisa('Voltou para contas a pagar', { itens: this.marcar(alvos, { aberta: true }) }, true);
+    const { [chave]: _, ...pagos } = i.pagos || {};
+    this.avisa('Parcelas de volta aos meses delas', { itens: this.state.itens.map((x) => (x === i ? { ...i, pagos, pagas: Object.fromEntries(Object.entries(i.pagas).filter(([, p]) => 'a' + p.em !== chave)) } : x)) }, true);
+  }
+  salvarPagamento(f, valor, erro) {
     if (!DATA.test(f.data) || f.data > hoje()) return erro('A data do pagamento não pode ser no futuro.');
+    if (f.parcelada && f.escopo !== 'esta') return this.salvarParcelas(f, this.parcelasDoPagamento(f), valor, erro);
     const falta = this.faltaNaCaixa(f.origem, f.total, f.alvos);
     if (falta) return erro(falta);
     this.avisa('Marcado como pago', { itens: this.marcar(f.alvos, { data: f.data, origem: f.origem, nota: f.origem === 'outros' ? f.nota.trim() : '', em: Date.now() }) }, true);
@@ -2106,7 +2178,7 @@ class App {
     return {
       temContas: l.length > 0, semContas: !l.length, contasTexto: l.length ? real(soma(l, (c) => c.valor)) + ' nos próximos 30 dias' + (vencidas ? ', com ' + plural(vencidas, 'conta vencida', 'contas vencidas') : '') + '.' : 'Nada em aberto nos próximos 30 dias.',
       contas: l.slice(0, s.todasContas ? l.length : LIMITE).map((c) => ({
-        nome: c.nome, valor: real(c.valor), arte: c.cartao ? arte(c.cartao) : '', ic: c.cartao ? '' : this.icone(c.i.cat, 'despesa'), classe: c.vencida ? 'vencida' : '', pagar: this.abrirPagamento(c.alvos, c.nome, c.valor, {}), alt: 'Marcar ' + c.nome + ' como pago',
+        nome: c.nome, valor: real(c.valor), arte: c.cartao ? arte(c.cartao) : '', ic: c.cartao ? '' : this.icone(c.i.cat, 'despesa'), classe: c.vencida ? 'vencida' : '', pagar: this.abrirPagamento(c.alvos, c.nome, c.valor, {}, !c.cartao), alt: 'Marcar ' + c.nome + ' como pago',
         quando: !c.vence ? 'Cartão sem dia de vencimento' : c.vence === hoje() ? 'Vence hoje' : (c.vencida ? 'Venceu em ' : 'Vence em ') + diaMes(c.vence)
       })),
       maisContas: l.length <= LIMITE ? '' : s.todasContas ? 'Mostrar menos' : 'Mostrar todas as ' + l.length + ' contas', alternarContas: () => this.setState({ todasContas: !s.todasContas })
@@ -2128,7 +2200,7 @@ class App {
     const p = this.situacaoDe(x);
     return {
       temSit: true, sit: p.pago ? 'Pago' : p.naHora ? 'Agendado' : 'Marcar pago', sitClasse: p.pago ? 'pago' : p.vencida ? 'vencida' : '', sitIc: p.pago ? VISTO : ICONES.relogio,
-      sitAlt: x.i.nome + ': ' + (p.pago ? 'pago com ' + this.nomeOrigem(p.origem, p.nota) + ', toque para mudar' : p.vencida ? 'vencida, marcar como pago' : 'marcar como pago'), pagar: this.abrirPagamento([{ id: x.i.id, chave: x.chave }], x.i.nome, x.valor, p),
+      sitAlt: x.i.nome + ': ' + (p.pago ? 'pago com ' + this.nomeOrigem(p.origem, p.nota) + ', toque para mudar' : p.vencida ? 'vencida, marcar como pago' : 'marcar como pago'), pagar: this.abrirPagamento([{ id: x.i.id, chave: x.chave }], x.i.nome, x.valor, p, true),
       prazo: p.pago ? (p.origem === 'conta' ? '' : 'pago com ' + this.nomeOrigem(p.origem, p.nota)) : p.naHora ? '' : !p.vence ? '' : (p.vencida ? 'venceu em ' : 'vence em ') + diaMes(p.vence)
     };
   }
@@ -2159,9 +2231,9 @@ class App {
   formPagamento(f) {
     const novaDespesa = f.k === 'despesa' && !f.id, ePagar = f.k === 'pagar', eRetirar = f.k === 'retirar', pago = novaDespesa && (f.pago === undefined ? this.pagoPadrao(f) : f.pago), c = eRetirar && this.state.caixas.find((x) => x.id === f.cx), tem = c ? cent(this.totalCaixa(c, Infinity)) : 0;
     return {
-      ePagar, eRetirar, novaDespesa, pago, alternarPago: () => this.muda({ pago: !pago }), pagoNota: f.tipo === 'fixa' ? 'Vale para o primeiro mês. Os outros você marca quando pagar.' : f.modo === 'parc' ? 'Vale para a primeira parcela.' : pago ? '' : 'Fica em Contas a pagar até você marcar.',
+      ePagar, eRetirar, novaDespesa, pago, alternarPago: () => this.muda({ pago: !pago }), pagoNota: f.tipo === 'fixa' ? 'Vale para o primeiro mês. Os outros você marca quando pagar.' : f.modo === 'parc' ? 'Vale para a primeira parcela. As outras você marca em Lançamentos.' : pago ? '' : 'Fica em Contas a pagar até você marcar.',
       pedeOrigem: ePagar || pago, listaOrigem: ePagar || pago ? this.listaDeOrigem(f) : {}, pedeNota: ((ePagar || pago) && f.origem === 'outros') || (eRetirar && f.destino === 'outros'), rotNota: eRetirar ? 'Para onde foi (opcional)' : 'De onde veio (opcional)',
-      alvoNome: ePagar ? f.alvo : '', alvoValor: ePagar ? dinheiro.formato.format(f.total) : '', retirarTudo: () => this.muda({ valor: escreve(tem) }), temNaCaixa: c ? 'Tem ' + dinheiro.formato.format(tem) + ' guardados.' : '',
+      ...(ePagar ? this.escolhaDeParcelas(f) : {}), retirarTudo: () => this.muda({ valor: escreve(tem) }), temNaCaixa: c ? 'Tem ' + dinheiro.formato.format(tem) + ' guardados.' : '',
       opDestino: eRetirar ? [['conta', 'Volta para o saldo em conta', this.state.saldo ? 'Soma no saldo estimado' : 'O dinheiro volta a ficar disponível'], ['outros', 'Outros', 'Saiu da caixinha direto para outro lugar']].map(([id, nome, dica]) => ({ nome, dica, on: f.destino === id, pick: () => this.muda({ destino: id }) })) : []
     };
   }
@@ -2282,6 +2354,7 @@ class App {
     const s = this.state;
     if (f.k === 'cartao') return 'Com a foto ou a arte do seu cartão, ele aparece na carteira igual ao original. O recorte é automático.';
     if (f.k === 'antecipar') return this.dicaAntecipar(f);
+    if (f.k === 'pagar') return this.dicaPagamento(f);
     if (f.k === 'saldo') return 'Copie o valor que aparece no app do banco. Daqui em diante ele sobe com as rendas e desce com as despesas e os depósitos nas caixinhas. Se a conta estiver no vermelho, use o sinal de menos.';
     if (f.k === 'moeda') { const taxa = this.taxa(f); return taxa ? formatoDe(s.moeda).format(1000) + ' viram ' + formatoDe(f.para).format(1000 * taxa) + '. A conversão vale para todos os lançamentos e caixinhas.' : ''; }
     if (f.k === 'apagar') return 'Saem deste navegador ' + plural(s.itens.length, 'lançamento', 'lançamentos') + ', ' + plural(s.cartoes.length, 'cartão', 'cartões') + ' e ' + plural(s.caixas.length, 'caixinha', 'caixinhas') + '. Suas preferências continuam. Baixe um backup antes se quiser guardar.';
@@ -2297,7 +2370,7 @@ class App {
   perigos(f, m) {
     const s = this.state, sem = (lista) => lista.filter((x) => x.id !== f.id);
     if (f.k === 'categoria' && f.antes && !this.usos(f)) return [{ nome: 'Excluir', pick: () => this.avisa('Categoria excluída', { cats: s.cats.filter((c) => c.kind !== f.kind || c.nome !== f.antes) }, true) }];
-    if (f.k === 'pagar' && f.jaPago) return [{ nome: 'Ainda não paguei', pick: () => this.avisa('Voltou para contas a pagar', { itens: this.marcar(f.alvos, { aberta: true }) }, true) }];
+    if (f.k === 'pagar' && f.jaPago) return [{ nome: 'Ainda não paguei', pick: () => this.desmarcar(f.alvos) }];
     if (f.k === 'saldo' && s.saldo) return [{ nome: 'Parar de estimar', pick: () => this.avisa('Saldo removido', { saldo: null }, true) }];
     if (!f.id) return [];
     if (f.k === 'cartao') return [{ nome: 'Excluir', pick: () => this.avisa('Cartão excluído', { cartoes: sem(s.cartoes), sub: '' }, true) }];
