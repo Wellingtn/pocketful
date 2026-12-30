@@ -31,7 +31,7 @@ main { container: tela / inline-size; }
 .agora > span { color: var(--sobre-texto); } .agora > b { display: block; font-size: var(--l7); line-height: 1.12; font-weight: 600; font-stretch: 110%; letter-spacing: -.018em; } .agora > b.negativo, .previsto .negativo { color: #FFB3C1; }
 .agora p { margin: 4px 0 14px; color: var(--sobre-texto); max-width: 40ch; }
 .previsto { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 40px; margin: 2px 0 -8px -10px; padding: 4px 10px; border-radius: var(--r-campo); color: var(--sobre-texto); } .previsto strong { color: #fff; font-weight: 600; } .previsto .ic { width: 16px; height: 16px; } .previsto:hover { background: var(--sobre-campo); }
-.numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 -12px -8px; }
+.numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; margin: 0 -12px -8px; }
 .numeros button { display: block; width: 100%; padding: 8px 12px; border-radius: var(--r-campo); } .numeros button:hover { background: var(--sobre-campo); }
 .numeros span, .numeros small { display: block; color: var(--sobre-texto); font-size: var(--l2); } .numeros b { display: block; font-size: var(--l5); line-height: 1.35; font-weight: 600; font-stretch: 104%; white-space: nowrap; }
 .falta, .lado-area u { background-image: repeating-linear-gradient(115deg, rgba(43, 21, 83, .62) 0 4px, transparent 4px 9px); }

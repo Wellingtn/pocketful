@@ -20,7 +20,7 @@ Object.assign(App.prototype, {
       numeros: [
         { nome: 'Receitas', valor: real(T.renda), nota: aReceber ? 'faltam ' + real(aReceber) : T.renda ? 'tudo recebido' : 'nenhuma no mês', ir: ver('receitas') },
         { nome: 'Despesas', valor: real(T.desp), nota: aPagar ? 'faltam pagar ' + real(aPagar) : T.desp ? 'tudo pago' : 'nenhuma no mês', ir: ver('despesas') },
-        { nome: 'Resultado do mês', valor: (T.res > 0 ? '+ ' : T.res < 0 ? '\u2212 ' : '') + real(Math.abs(T.res)), nota: T.guard ? real(T.guard) + ' guardados' : 'receitas menos despesas', ir: this.ir('mes') }
+        { nome: 'Resultado', valor: (T.res > 0 ? '+ ' : T.res < 0 ? '\u2212 ' : '') + real(Math.abs(T.res)), nota: T.guard ? real(T.guard) + ' guardados' : 'receitas menos despesas', ir: this.ir('mes') }
       ],
       ...this.regua(T), ...this.saldoEstimado(), ...this.avisoDoPainel(), ...this.evolucao(m), ...this.proximasContas(arte), ...this.maioresGastos(T, m), ...this.resumoDasCaixinhas(m)
     };
