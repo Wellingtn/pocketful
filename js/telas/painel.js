@@ -22,7 +22,7 @@ Object.assign(App.prototype, {
         { nome: 'Despesas', valor: real(T.desp), nota: aPagar ? 'faltam pagar ' + real(aPagar) : T.desp ? 'tudo pago' : 'nenhuma no mês', ir: ver('despesas') },
         { nome: 'Resultado', valor: (T.res > 0 ? '+ ' : T.res < 0 ? '\u2212 ' : '') + real(Math.abs(T.res)), nota: T.guard ? real(T.guard) + ' guardados' : 'receitas menos despesas', ir: this.ir('mes') }
       ],
-      ...this.regua(T), ...this.saldoEstimado(), ...this.avisoDoPainel(), ...this.evolucao(m), ...this.proximasContas(arte), ...this.maioresGastos(T, m), ...this.resumoDasCaixinhas(m)
+      ...this.regua(T), ...this.saldoEstimado(), ...this.avisoDoPainel(), ...this.evolucao(m), ...this.proximasContas(arte), ...this.maioresGastos(T, m), ...this.resumoDoPlano(m)
     };
   },
   /* Um aviso por vez: primeiro o da mudança de lugar das telas, depois o de backup. */
@@ -114,15 +114,20 @@ Object.assign(App.prototype, {
     const agora = this.calc.porCat(T.d), antes = this.calc.porCat(this.calc.tot(m - 1).d), nomes = Object.keys(agora).sort((a, b) => agora[b] - agora[a]), maior = Math.max(1, ...Object.values(agora));
     return {
       temGasto: nomes.length > 0, semGasto: !nomes.length, verEvolucao: this.ir('evolucao'),
-      maiores: nomes.slice(0, 5).map((k) => { const d = Math.round(agora[k] - (antes[k] || 0)); return { nome: k, ic: this.icone(k, 'despesa'), valor: real(agora[k]), w: agora[k] / maior * 100 + '%', dif: !Object.keys(antes).length ? '' : !d ? 'igual a ' + nomeMes(m - 1) : dinheiro.simbolo + ' ' + inteiro(Math.abs(d)) + (d > 0 ? ' a mais' : ' a menos'), abrir: this.ir('lancamentos', '', { cat: k, filtro: 'tudo', busca: '' }) }; }),
-      outros: nomes.length > 5 ? plural(nomes.length - 5, 'outra categoria soma ', 'outras categorias somam ') + real(soma(nomes.slice(5), (k) => agora[k])) : ''
+      maiores: nomes.slice(0, 5).map((k) => { const d = Math.round(agora[k] - (antes[k] || 0)); const limite = this.calc.limiteDe(k, m), escala = Math.max(maior, ...nomes.slice(0, 5).map((x) => this.calc.limiteDe(x, m))); return { nome: k, ic: this.icone(k, 'despesa'), valor: real(agora[k]), w: agora[k] / escala * 100 + '%', limite: limite ? { x: limite / escala * 100 + '%', alt: 'limite de ' + real(limite) } : null, classe: limite && agora[k] > limite ? 'passou' : '', dif: !Object.keys(antes).length ? '' : !d ? 'igual a ' + nomeMes(m - 1) : dinheiro.simbolo + ' ' + inteiro(Math.abs(d)) + (d > 0 ? ' a mais' : ' a menos'), abrir: this.ir('lancamentos', '', { cat: k, filtro: 'tudo', busca: '' }) }; }),
+      temTraco: nomes.slice(0, 5).some((k) => this.calc.limiteDe(k, m)), outros: nomes.length > 5 ? plural(nomes.length - 5, 'outra categoria soma ', 'outras categorias somam ') + real(soma(nomes.slice(5), (k) => agora[k])) : ''
     };
   },
-  resumoDasCaixinhas(m) {
-    const l = this.caixasAtivas(), total = soma(l, (c) => this.calc.totalCaixa(c, Infinity));
+  /* Orçamento e metas em poucas linhas: o total, o que pede atenção e as duas metas mais próximas. Sem orçamento ou sem caixinha, convida a criar. */
+  resumoDoPlano(m) {
+    const o = this.calc.orcamentoDoMes(m), alerta = o.com.filter((l) => l.estado !== 'ok').slice(0, 3), l = this.caixasAtivas(), parte = (c) => (c.meta ? this.calc.meta(c).parte : -1), total = soma(l, (c) => this.calc.totalCaixa(c, Infinity));
+    const escolhidas = [...l].filter((c) => !c.meta || this.calc.meta(c).falta).concat(l.filter((c) => c.meta && !this.calc.meta(c).falta)).sort((a, b) => (!!b.meta - !!a.meta) || parte(b) - parte(a)).slice(0, o.com.length ? 2 : 3);
     return {
-      temCofre: l.length > 0, semCofre: !l.length, verCaixinhas: this.ir('caixinhas'), guardadoTotal: real(total),
-      cofrinhos: [...l].sort((a, b) => this.calc.totalCaixa(b, Infinity) - this.calc.totalCaixa(a, Infinity)).slice(0, 3).map((c) => ({ nome: c.nome, total: real(this.calc.totalCaixa(c, Infinity)), status: this.situacao(c, m), classe: this.calc.deposito(c, m) ? 'feito' : '', abrir: this.ir('caixinhas', c.id) }))
+      planoNome: o.com.length || l.some((c) => c.meta) ? 'Orçamento e metas' : 'Orçamento e caixinhas', verOrcamento: this.ir('orcamento'), verCaixinhas: this.ir('caixinhas'),
+      temLimites: o.com.length > 0, semLimites: !o.com.length, orcTotal: real(o.gasto) + ' de ' + real(o.limite), orcW: Math.min(100, o.parte * 100) + '%', orcClasse: o.resta < 0 ? 'passou' : '', orcTexto: o.resta >= 0 ? 'Restam ' + real(o.resta) : 'Passou ' + real(-o.resta),
+      alertas: alerta.map((x) => { const d = this.linhaDoLimite(x); return { ...d, texto: d.resta + ' ' + d.restaNota }; }),
+      temCofre: l.length > 0, semCofre: !l.length, guardadoTotal: real(total) + ' guardados',
+      cofrinhos: escolhidas.map((c) => ({ nome: c.nome, total: real(this.calc.totalCaixa(c, Infinity)), ...this.resumoDaMeta(c), status: c.meta ? this.resumoDaMeta(c).metaTexto : this.situacao(c, m), abrir: this.ir('caixinhas', c.id) }))
     };
   }
 });
@@ -196,13 +201,15 @@ MODELOS.painel = `
 </section>
 <section class="folha bloco p-gastos">
 <div class="titulo-acao"><h2>Para onde foi o dinheiro</h2><button type="button" class="elo" onClick="{{ verEvolucao }}">Ver análise</button></div>
-<sc-if value="{{ temGasto }}"><ul class="maiores"><sc-for list="{{ maiores }}" as="c"><li><button type="button" onClick="{{ c.abrir }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ c.ic }}"></path></svg><span class="maior-nome">{{ c.nome }}</span><span class="trilho"><i style="width: {{ c.w }}"></i></span><b class="num">{{ c.valor }}</b><small>{{ c.dif }}</small></button></li></sc-for></ul><sc-if value="{{ outros }}"><p class="nota">{{ outros }}</p></sc-if></sc-if>
+<sc-if value="{{ temGasto }}"><ul class="maiores"><sc-for list="{{ maiores }}" as="c"><li><button type="button" onClick="{{ c.abrir }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ c.ic }}"></path></svg><span class="maior-nome">{{ c.nome }}</span><span class="trilho {{ c.classe }}"><i style="width: {{ c.w }}"></i><sc-if value="{{ c.limite }}"><u style="left: {{ c.limite.x }}"><span class="sr">{{ c.limite.alt }}</span></u></sc-if></span><b class="num">{{ c.valor }}</b><small>{{ c.dif }}</small></button></li></sc-for></ul><p class="nota"><sc-if value="{{ outros }}"><span>{{ outros }}</span></sc-if><sc-if value="{{ temTraco }}"><span class="traco">O traço é o limite do orçamento</span></sc-if></p></sc-if>
 <sc-if value="{{ semGasto }}"><p class="vazio">Nenhuma despesa em {{ mesMin }}.</p></sc-if>
 </section>
 <section class="folha bloco p-caixinhas">
-<div class="titulo-acao"><h2>Caixinhas</h2><button type="button" class="elo" onClick="{{ verCaixinhas }}">Ver todas</button></div>
-<sc-if value="{{ temCofre }}"><p class="guardado">{{ guardadoTotal }}</p><ul class="cofrinhos"><sc-for list="{{ cofrinhos }}" as="c"><li><button type="button" onClick="{{ c.abrir }}"><span><b>{{ c.nome }}</b><small class="cofre-situacao"><i class="{{ c.classe }}"></i>{{ c.status }}</small></span><span class="num">{{ c.total }}</span></button></li></sc-for></ul></sc-if>
-<sc-if value="{{ semCofre }}"><p class="vazio">Crie uma caixinha para guardar um valor por mês, com um objetivo.</p></sc-if>
+<div class="titulo-acao"><h2>{{ planoNome }}</h2><button type="button" class="elo" onClick="{{ verOrcamento }}">Planejar</button></div>
+<sc-if value="{{ temLimites }}"><button type="button" class="plano-total {{ orcClasse }}" onClick="{{ verOrcamento }}"><span class="entre"><b>{{ orcTexto }}</b><span>{{ orcTotal }}</span></span><span class="trilho"><i style="width: {{ orcW }}"></i></span></button><ul class="alertas"><sc-for list="{{ alertas }}" as="l"><li class="{{ l.classe }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ l.ic }}"></path></svg><span>{{ l.nome }}</span><span>{{ l.texto }}</span></li></sc-for></ul></sc-if>
+<sc-if value="{{ semLimites }}"><p class="nota convite">Defina quanto quer gastar em cada categoria. <button type="button" class="elo" onClick="{{ verOrcamento }}">Criar orçamento</button></p></sc-if>
+<sc-if value="{{ temCofre }}"><div class="titulo-acao menor"><h3>{{ guardadoTotal }}</h3><button type="button" class="elo" onClick="{{ verCaixinhas }}">Ver caixinhas</button></div><ul class="cofrinhos"><sc-for list="{{ cofrinhos }}" as="c"><li><button type="button" onClick="{{ c.abrir }}"><span class="entre"><b>{{ c.nome }}</b><span class="num">{{ c.total }}</span></span><sc-if value="{{ c.temMeta }}"><span class="trilho-ouro"><i style="width: {{ c.metaW }}"></i></span></sc-if><small>{{ c.status }}</small></button></li></sc-for></ul></sc-if>
+<sc-if value="{{ semCofre }}"><p class="nota convite">Guarde um valor por mês para uma meta. <button type="button" class="elo" onClick="{{ verCaixinhas }}">Criar caixinha</button></p></sc-if>
 </section>
 </div>
 </sc-if>

@@ -2,6 +2,15 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
+## 3.1.0 (30 de dezembro de 2026)
+
+- **Orçamento por categoria.** Um limite por mês, com o que já foi lançado, o que resta e a comparação com o mês anterior. O limite pode valer dali em diante ou só em um mês.
+- O app avisa quando uma categoria chega a 80% do limite e quando passa dele, também ao lançar uma despesa.
+- Para começar, ele sugere limites pela média dos últimos três meses.
+- **Metas nas caixinhas.** Uma caixinha pode ter o valor desejado e um prazo. O app mostra quanto falta, em que mês você chega e quanto guardar para chegar a tempo.
+- Depósitos a mais, fora do plano do mês, e caixinhas sem valor fixo.
+- No painel, o orçamento e as metas aparecem juntos, e um traço marca o limite de cada categoria.
+
 ## 3.0.0 (30 de dezembro de 2026)
 
 O app foi reorganizado em quatro áreas, cada uma com uma pergunta.

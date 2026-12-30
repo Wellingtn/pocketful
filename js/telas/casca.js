@@ -18,6 +18,7 @@ MODELOS.casca = `
 [[lancamentos]]
 [[contas]]
 [[fixas]]
+[[orcamento]]
 [[caixinhas]]
 [[mes]]
 [[evolucao]]

@@ -4,7 +4,7 @@
 const AREAS = [
   { id: 'painel', nome: 'Painel', telas: [['painel', 'Painel']] },
   { id: 'movimentos', nome: 'Movimentos', telas: [['lancamentos', 'Lançamentos'], ['contas', 'Contas'], ['cartoes', 'Cartões'], ['fixas', 'Fixas e parcelas']] },
-  { id: 'planejar', nome: 'Planejar', telas: [['caixinhas', 'Caixinhas'], ['simulacao', 'Simulação']] },
+  { id: 'planejar', nome: 'Planejar', telas: [['orcamento', 'Orçamento'], ['caixinhas', 'Caixinhas e metas'], ['simulacao', 'Simulação']] },
   { id: 'analises', nome: 'Análises', telas: [['mes', 'Mês'], ['evolucao', 'Evolução']] }
 ];
 const TELAS = [...AREAS.flatMap((a) => a.telas.map(([id]) => id)), 'configuracoes'];
@@ -110,10 +110,10 @@ class App {
     const s = this.state, { tela, sub, config: c } = s, b = this.base();
     const caixa = tela === 'caixinhas' && this.caixasAtivas().find((x) => x.id === sub), cartao = tela === 'cartoes' && this.cartoesAtivos().find((x) => x.id === sub);
     const qual = tela === 'painel' && !s.itens.length && !this.caixasAtivas().length ? 'telaInicio' : caixa ? 'caixaAberta' : cartao ? 'cartaoAberto'
-      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', contas: 'telaContas', cartoes: 'telaCarteira', fixas: 'telaFixas', caixinhas: 'telaCaixinhas', simulacao: 'telaSimulacao', mes: 'telaMes', evolucao: 'telaEvolucao', configuracoes: 'telaConfiguracoes' }[tela];
+      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', contas: 'telaContas', cartoes: 'telaCarteira', fixas: 'telaFixas', orcamento: 'telaOrcamento', caixinhas: 'telaCaixinhas', simulacao: 'telaSimulacao', mes: 'telaMes', evolucao: 'telaEvolucao', configuracoes: 'telaConfiguracoes' }[tela];
     const area = areaDe(tela), item = (a) => ({ nome: a.nome, ic: ICONES[a.id], placa: 'p-' + a.id, atual: area === a ? 'page' : undefined, ir: this.irArea(a), telas: a.telas.length > 1 ? a.telas.map(([id, nome]) => ({ nome, atual: tela === id ? 'page' : undefined, ir: this.ir(id) })) : [] });
     return {
-      em: { [qual]: true }, temCabeca: qual !== 'telaPainel' && qual !== 'telaConfiguracoes', temMes: ['telaPainel', 'telaLancamentos', 'cartaoAberto', 'telaCaixinhas', 'caixaAberta', 'telaMes'].includes(qual),
+      em: { [qual]: true }, temCabeca: qual !== 'telaPainel' && qual !== 'telaConfiguracoes', temMes: ['telaPainel', 'telaLancamentos', 'cartaoAberto', 'telaOrcamento', 'telaCaixinhas', 'caixaAberta', 'telaMes'].includes(qual),
       abasArea: area && area.telas.length > 1 && !caixa && !cartao ? { nome: 'Telas de ' + area.nome, telas: item(area).telas } : null,
       mesNome: b.N + ' ' + ano(b.m), mesCurto: b.N, mesMin: nomeMes(b.m), foraDeHoje: b.m !== mk(hoje()),
       mesAnterior: () => this.setState({ mes: b.m - 1, dia: null }), mesSeguinte: () => this.setState({ mes: b.m + 1, dia: null }), irHoje: () => this.setState({ mes: mk(hoje()), dia: null }),

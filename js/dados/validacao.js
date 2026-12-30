@@ -1,11 +1,12 @@
 'use strict';
-/* Confere dados vindos do navegador ou de um backup. O formato atual é o 5; os anteriores passam pela migração. */
-const FORMATO = 5;
+/* Confere dados vindos do navegador ou de um backup. O formato atual é o 6: o 5 mais o orçamento e as metas.
+   Do 4 para trás, os dados passam pela migração. */
+const FORMATO = 6;
 const COR = /^#[0-9a-f]{6}$/i, IMAGEM = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const ORIGEM = /^(conta|outros|caixa:.+)$/;
 const SIM_VAZIA = { lista: [], diaADia: false, guardar: true };
-const vazio = () => ({ itens: [], movimentos: [], cartoes: [], caixas: [], moeda: 'BRL', cats: CATS_PADRAO, saldo: null, pagoDesde: hoje(), sim: SIM_VAZIA, separados: [] });
-const soDados = ({ itens, movimentos, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim, separados }) => ({ itens, movimentos, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim, separados });
+const vazio = () => ({ itens: [], movimentos: [], cartoes: [], caixas: [], moeda: 'BRL', cats: CATS_PADRAO, saldo: null, pagoDesde: hoje(), sim: SIM_VAZIA, orcamento: {}, separados: [] });
+const soDados = ({ itens, movimentos, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim, orcamento, separados }) => ({ itens, movimentos, cartoes, caixas, moeda, cats, saldo, pagoDesde, sim, orcamento, separados });
 const novoId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 /* Dois registros com o mesmo id se confundiriam nos pagamentos, então o segundo ganha outro. */
 const semRepetir = (l) => { const vistos = new Set(); return l.map((x) => { const id = vistos.has(x.id) ? novoId('x') : x.id; vistos.add(id); return id === x.id ? x : { ...x, id }; }); };
@@ -16,7 +17,8 @@ function mapearValores(d, f) {
   return {
     ...d, saldo: d.saldo && parte(d.saldo, 'valor'), itens: d.itens.map((i) => ({ ...parte(i, 'valor'), pagas: todas(i.pagas, (p) => parte(p, 'valor', 'previsto')) })),
     ...(d.movimentos ? { movimentos: d.movimentos.map((v) => ({ ...parte(v, 'valor', 'previsto'), ...(v.alvos ? { alvos: v.alvos.map((a) => parte(a, 'valor', 'previsto')) } : {}) })) } : {}),
-    caixas: d.caixas.map((c) => ({ ...parte(c, 'valor'), ajustes: c.ajustes.map((a) => parte(a, 'valor')), ...(c.retiradas ? { retiradas: c.retiradas.map((x) => parte(x, 'valor')) } : {}) })), sim: { ...d.sim, lista: d.sim.lista.map((h) => parte(h, 'valor')) }
+    ...(d.orcamento ? { orcamento: todas(d.orcamento, (l) => l.map((x) => parte(x, 'valor'))) } : {}),
+    caixas: d.caixas.map((c) => ({ ...parte(c, 'valor'), ...(c.meta ? { meta: parte(c.meta, 'valor') } : {}), ajustes: c.ajustes.map((a) => parte(a, 'valor')), ...(c.retiradas ? { retiradas: c.retiradas.map((x) => parte(x, 'valor')) } : {}) })), sim: { ...d.sim, lista: d.sim.lista.map((h) => parte(h, 'valor')) }
   };
 }
 /* No navegador e no backup, todo valor é um número inteiro de centavos (ou da menor unidade da moeda). */
@@ -27,7 +29,7 @@ function conferir(d) {
   if (!d || typeof d !== 'object') throw new Error('formato');
   if ((Number.isInteger(d.formato) && d.formato > FORMATO) || (Number.isInteger(d.versao) && d.versao > FORMATO)) throw new Error('versão nova');
   usarMoeda(MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL', dinheiro.oculto);
-  const pronto = d.formato === FORMATO ? conferir5(d) : migrar(d);
+  const pronto = d.formato >= 5 ? conferir5(d) : migrar(d);
   if (pronto.separados.length && !pronto.itens.length && !pronto.cartoes.length && !pronto.caixas.length) throw new Error('formato');
   return pronto;
 }
@@ -58,16 +60,17 @@ function conferir5(d) {
       Object.assign(r, { cartao: txt(v.cartao), mes: mes(v.mes), origem: ORIGEM.test(v.origem) ? v.origem : 'conta' });
       if (v.parcial) r.parcial = true; else { r.alvos = (v.alvos || []).map((a) => ({ item: txt(a.item), chave: chave(a.chave), valor: din(a.valor, true), previsto: din(a.previsto === undefined ? a.valor : a.previsto, true) })); r.alvos.forEach((a) => unica(a.item, a.chave)); r.quita = (v.quita || []).map((x) => txt(x)); }
     }
-    if (tipo === 'deposito') Object.assign(r, { caixa: txt(v.caixa), mes: mes(v.mes) });
+    if (tipo === 'deposito') Object.assign(r, { caixa: txt(v.caixa), mes: mes(v.mes), ...(v.extra ? { extra: true } : {}) });
     if (tipo === 'retirada') Object.assign(r, { caixa: txt(v.caixa), destino: v.destino === 'conta' ? 'conta' : 'outros' });
     if (tipo === 'estorno') { Object.assign(r, { item: txt(v.item), destino: escolha(v.destino, ['conta', 'fatura', 'outros']) }); if (r.destino === 'fatura') Object.assign(r, { cartao: txt(v.cartao), mes: mes(v.mes) }); }
     return r;
   });
   const u = dinheiro.unidade, lidos = {
     itens, movimentos, cats, moeda: MOEDAS.some((x) => x[0] === d.moeda) ? d.moeda : 'BRL', pagoDesde: dataReal(d.pagoDesde) ? d.pagoDesde : hoje(), sim: conferirSim(d.sim), separados,
+    orcamento: Object.fromEntries(Object.entries(d.orcamento || {}).filter(([k]) => cats.some((c) => c.kind === 'despesa' && c.nome === k)).map(([k, l]) => [k, cada('limite', Array.isArray(l) ? l.map((x, n) => ({ ...x, id: String(n) })) : [], (x) => ({ id: x.id, de: mes(x.de), ate: talvez(x.ate), valor: din(x.valor) })).map(({ id, ...x }) => x)]).filter(([, l]) => l.length)),
     saldo: d.saldo && Number.isInteger(d.saldo.valor) && dataReal(d.saldo.data) ? { valor: d.saldo.valor, data: d.saldo.data, em: instante(d.saldo.em) } : null,
     cartoes: cada('cartão', d.cartoes, (c) => ({ id: txt(c.id), nome: txt(c.nome), cor: COR.test(c.cor) ? c.cor : erro('cor inválida'), img: !c.img || IMAGEM.test(c.img) ? c.img || '' : erro('imagem inválida'), vence: diaDoMes(c.vence), fecha: diaDoMes(c.fecha), ...(c.arquivado ? { arquivado: true } : {}) })),
-    caixas: cada('caixinha', d.caixas, (c) => ({ id: txt(c.id), nome: txt(c.nome), valor: din(c.valor), inicio: mes(c.inicio), ajustes: (c.ajustes || []).map((a) => ({ de: mes(a.de), ate: talvez(a.ate), valor: din(a.valor) })), ...(c.arquivada ? { arquivada: true } : {}) }))
+    caixas: cada('caixinha', d.caixas, (c) => ({ id: txt(c.id), nome: txt(c.nome), valor: din(c.valor, true), inicio: mes(c.inicio), meta: c.meta ? { valor: din(c.meta.valor), prazo: talvez(c.meta.prazo) } : null, ajustes: (c.ajustes || []).map((a) => ({ de: mes(a.de), ate: talvez(a.ate), valor: din(a.valor, true) })), ...(c.arquivada ? { arquivada: true } : {}) }))
   };
   return { ...mapearValores(lidos, (v) => v / u), separados };
 }

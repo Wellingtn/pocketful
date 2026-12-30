@@ -1,6 +1,6 @@
 # Formato dos dados
 
-Tudo fica no `localStorage` do navegador. Este é o **formato 5**, usado a partir da versão 2.6. Os formatos anteriores continuam sendo lidos.
+Tudo fica no `localStorage` do navegador. Este é o **formato 6**, usado a partir da versão 3.1. Ele é o 5, das versões 2.6 e 3.0, mais o orçamento e as metas. Os formatos anteriores continuam sendo lidos.
 
 A ideia central: o **item** diz o que deve acontecer, e o **movimento** diz o que aconteceu. Mudar um item nunca muda um movimento.
 
@@ -8,7 +8,7 @@ A ideia central: o **item** diz o que deve acontecer, e o **movimento** diz o qu
 
 | Chave | O que guarda |
 | --- | --- |
-| `pocketful` | Os dados, no formato 5 |
+| `pocketful` | Os dados, no formato 6 |
 | `controle-de-gastos` | Os dados até a versão 2.5. O app só lê, na primeira abertura, e nunca altera |
 | `controle-de-gastos-config` | Preferências: tema, navegação, gráfico, tela inicial, lembrete |
 | `pocketful-antes-da-conversao` | Cópia de antes da última troca de moeda, para voltar com os centavos exatos |
@@ -27,11 +27,12 @@ O backup é um arquivo JSON com os mesmos campos de `pocketful`, mais `versao`, 
 
 | Campo | Conteúdo |
 | --- | --- |
-| `formato`, `app` | `5` e `pocketful` |
+| `formato`, `app` | `6` e `pocketful` |
 | `itens` | O previsto: `id`, `kind` (`renda` ou `despesa`), `tipo` (`fixa` ou `momento`), `nome`, `valor`, `cat`, `data`, `forma`, `banco`, `parcelas`, `fim`, `criado`, `pagas` (parcelas antecipadas), `pendentes` ("ainda não paguei"), `pausas`. Opcionais: `arquivado`, `cancelada`, `segue` (o pedaço seguinte de uma conta fixa que mudou), `juros` |
 | `movimentos` | O realizado, descrito abaixo |
 | `cartoes` | `id`, `nome`, `cor`, `img`, `vence`, `fecha`, `arquivado` |
-| `caixas` | `id`, `nome`, `valor` por mês, `inicio`, `ajustes` do plano, `arquivada` |
+| `caixas` | `id`, `nome`, `valor` por mês, `inicio`, `ajustes` do plano, `meta` (`valor` e `prazo`, ou nada), `arquivada` |
+| `orcamento` | Limites por categoria. Cada uma tem uma lista de `de`, `ate` e `valor`; vale o último que cobre o mês |
 | `moeda`, `cats`, `saldo` | Moeda em uso, categorias e saldo informado (`valor`, `data`, `em`) |
 | `pagoDesde` | O que venceu antes desta data conta como pago |
 | `sim` | Hipóteses da simulação |
@@ -46,7 +47,7 @@ Todos têm `id`, `tipo`, `data`, `valor`, `em` e `nota`.
 | `receita` | `item`, `chave` | Soma |
 | `pagamento` | `item`, `chave`, `origem` | Subtrai, se `origem` é `conta` |
 | `fatura` | `cartao`, `mes`, `origem`, e `alvos` com `quita`, ou `parcial` | Subtrai, se `origem` é `conta` |
-| `deposito` | `caixa`, `mes` | Subtrai |
+| `deposito` | `caixa`, `mes`, e `extra` quando é fora do plano | Subtrai |
 | `retirada` | `caixa`, `destino` | Soma, se `destino` é `conta` |
 | `estorno` | `item`, `destino` | Soma, se `destino` é `conta` |
 
@@ -54,6 +55,10 @@ Todos têm `id`, `tipo`, `data`, `valor`, `em` e `nota`.
 - `previsto` aparece quando o valor pago foi diferente do planejado.
 - `alvos` diz quais cobranças a fatura quitou e quanto coube a cada uma. `quita` lista os pagamentos parciais que entraram nessa conta.
 - O que acontece sozinho, como o salário, é registrado no dia. O `id` sai da própria cobrança, então não se repete.
+
+## Do formato 5 para o 6
+
+Só há campos novos, então nada é convertido. Uma versão antiga que encontre o formato 6 para e avisa, em vez de gravar por cima e perder o orçamento.
 
 ## Do formato 4 para o 5
 

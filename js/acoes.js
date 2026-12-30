@@ -3,7 +3,7 @@
 Object.assign(App.prototype, {
   salvar() {
     const f = this.state.f, erro = (t) => this.setState({ erro: t });
-    const acao = { renda: 'salvarItem', despesa: 'salvarItem', cartao: 'salvarCartao', caixa: 'salvarCaixa', valor: 'salvarValor', categoria: 'salvarCategoria', antecipar: 'salvarAntecipacao', pagar: 'salvarPagamento', deposito: 'salvarDeposito', retirar: 'salvarRetirada', excluir: 'salvarExclusao', simular: 'salvarSimulacao', moeda: 'trocarMoeda', saldo: 'salvarSaldo', apagar: 'apagarTudo' }[f.k];
+    const acao = { renda: 'salvarItem', despesa: 'salvarItem', cartao: 'salvarCartao', caixa: 'salvarCaixa', valor: 'salvarValor', categoria: 'salvarCategoria', antecipar: 'salvarAntecipacao', pagar: 'salvarPagamento', deposito: 'salvarDeposito', retirar: 'salvarRetirada', excluir: 'salvarExclusao', simular: 'salvarSimulacao', moeda: 'trocarMoeda', saldo: 'salvarSaldo', limite: 'salvarLimite', apagar: 'apagarTudo' }[f.k];
     if (!acao) return;
     if ('nome' in f && !f.nome.trim()) return erro('Escreva um nome para salvar.');
     this[acao](f, lerValor(f.valor || ''), erro);
@@ -32,7 +32,8 @@ Object.assign(App.prototype, {
       if (!pago && sozinho) novo.pendentes = { [chave]: true };
       else if (pago && !(sozinho && f.origem === 'conta')) movimentos = [...movimentos, { id: novoId('m'), tipo: 'pagamento', item: novo.id, chave, valor: parte, data: f.data > hoje() ? hoje() : f.data, ...this.origemDe(f), em: Date.now() }];
     }
-    this.avisa(nome + ' adicionada', { itens: [...s.itens, novo], movimentos, cats, mes: mk(f.data) });
+    const itens = [...s.itens, novo];
+    this.avisa(nome + ' adicionada' + (f.k === 'despesa' ? this.avisoDeLimite({ ...s, itens, movimentos, cats }, cat, mk(f.data)) : ''), { itens, movimentos, cats, mes: mk(f.data) });
   },
   /* O total e o número de parcelas não podem contradizer o que já foi pago. */
   recusaDaCompra(velho, novo) {
@@ -117,7 +118,7 @@ Object.assign(App.prototype, {
     const falta = calc.faltaNaCaixa(f.origem, valor);
     if (falta) return erro(falta);
     const mov = { id: novoId('m'), tipo: 'fatura', cartao: cartao.id, mes: f.fatura.mes, valor, data: f.data, ...this.origemDe(f), em }, nome = 'fatura ' + cartao.nome + ' de ' + nomeMes(f.fatura.mes);
-    if (dif < 0 && f.resto !== 'desconto') return this.avisa('Parte da fatura paga. Faltam ' + dinheiro.formato.format(-dif) + '.', { ...base, movimentos: [...base.movimentos, { ...mov, parcial: true }] }, true);
+    if (dif < 0 && f.resto !== 'desconto') return this.avisa('Parte da fatura paga. Faltam ' + real(-dif) + '.', { ...base, movimentos: [...base.movimentos, { ...mov, parcial: true }] }, true);
     let { itens } = base;
     const pesos = t.abertas.map((x) => x.valor), partes = dif < 0 ? calc.repartir(cent(soma(pesos, (p) => p) + dif), pesos) : pesos;
     mov.alvos = t.abertas.map((x, j) => ({ item: x.i.id, chave: x.chave, valor: partes[j], previsto: x.valor }));
@@ -192,15 +193,21 @@ Object.assign(App.prototype, {
     const s = this.state, nome = f.nome.trim(), igual = (c) => c.kind === f.kind && c.nome === f.antes;
     if (nome !== f.antes && this.categorias(f.kind).some((n) => n.toLowerCase() === nome.toLowerCase() && n !== f.antes)) return erro('Já existe uma categoria com esse nome.');
     if (!f.antes) return this.avisa('Categoria criada', { cats: [...s.cats, { kind: f.kind, nome, ic: f.ic }] });
-    this.avisa('Categoria atualizada', { cats: s.cats.map((c) => (igual(c) ? { ...c, nome, ic: f.ic } : c)), itens: nome === f.antes ? s.itens : s.itens.map((i) => (i.kind === f.kind && i.cat === f.antes ? { ...i, cat: nome } : i)), cat: s.cat === f.antes ? nome : s.cat });
+    const { [f.antes]: limites, ...outros } = s.orcamento, orcamento = f.kind === 'despesa' && limites ? { ...outros, [nome]: limites } : s.orcamento;
+    this.avisa('Categoria atualizada', { orcamento, cats: s.cats.map((c) => (igual(c) ? { ...c, nome, ic: f.ic } : c)), itens: nome === f.antes ? s.itens : s.itens.map((i) => (i.kind === f.kind && i.cat === f.antes ? { ...i, cat: nome } : i)), cat: s.cat === f.antes ? nome : s.cat });
   },
 
   /* ---------- Caixinhas ---------- */
   salvarCaixa(f, valor, erro) {
     const s = this.state, nome = f.nome.trim();
-    if (f.id) return this.avisa('Caixinha atualizada', { caixas: s.caixas.map((c) => (c.id === f.id ? { ...c, nome } : c)) });
-    if (!valor) return erro('Informe um valor maior que zero.');
-    this.avisa('Caixinha criada', { caixas: [...s.caixas, { id: novoId('b'), nome, valor, inicio: s.mes, ajustes: [] }] });
+    const quer = lerValor(f.meta), prazo = f.prazo ? mk(f.prazo) : null, inicio = f.id ? s.caixas.find((c) => c.id === f.id).inicio : s.mes;
+    if (f.prazo && !dataReal(f.prazo)) return erro('Escolha uma data de prazo que exista.');
+    if (f.prazo && !quer) return erro('Para ter um prazo, informe quanto quer juntar.');
+    if (prazo !== null && prazo < Math.max(inicio, mk(hoje())) && !(f.id && (s.caixas.find((c) => c.id === f.id).meta || {}).prazo === prazo)) return erro('O prazo precisa ser deste mês em diante.');
+    const meta = quer ? { valor: quer, prazo } : null;
+    if (f.id) return this.avisa('Caixinha atualizada', { caixas: s.caixas.map((c) => (c.id === f.id ? { ...c, nome, meta } : c)) }, true);
+    if (!valor && !quer) return erro('Informe quanto guardar por mês ou quanto quer juntar.');
+    this.avisa('Caixinha criada', { caixas: [...s.caixas, { id: novoId('b'), nome, valor, inicio, ajustes: [], meta }] });
   },
   salvarValor(f, valor, erro) {
     const n = parseInt(f.n, 10);
@@ -212,15 +219,17 @@ Object.assign(App.prototype, {
   /* Do mês atual em diante, um toque basta: foi hoje, no valor do plano. Mês passado e depósito já feito abrem a janela. */
   depositar(c, m) {
     const feito = this.calc.deposito(c, m), valor = this.calc.plano(c, m);
-    if (feito || m < mk(hoje())) return this.abrir({ k: 'deposito', cx: c.id, m, mov: feito ? feito.id : '', valor: escreve(feito ? feito.valor : valor), data: feito ? feito.data : hoje() });
+    if (feito || !valor || m < mk(hoje())) return this.abrir({ k: 'deposito', cx: c.id, m, mov: feito ? feito.id : '', valor: feito || valor ? escreve(feito ? feito.valor : valor) : '', data: feito ? feito.data : hoje() });
     this.avisa('Depósito de ' + nomeMes(m) + ' feito', { movimentos: [...this.state.movimentos, { id: novoId('m'), tipo: 'deposito', caixa: c.id, mes: m, valor, data: hoje(), nota: '', em: Date.now() }] }, true);
   },
+  /* Um valor a mais, fora do plano. Soma no total e na meta, e não conta como o depósito do mês. */
+  depositarExtra(c) { this.abrir({ k: 'deposito', cx: c.id, m: mk(hoje()), mov: '', valor: '', data: hoje(), extra: true }); },
   salvarDeposito(f, valor, erro) {
     const s = this.state, c = s.caixas.find((x) => x.id === f.cx), antes = s.movimentos.find((v) => v.id === f.mov);
     if (!valor) return erro('Informe quanto você depositou.');
     if (!dataReal(f.data) || f.data > hoje()) return erro('A data do depósito não pode ser no futuro.');
     if (antes && cent(this.calc.totalCaixa(c, Infinity) - antes.valor + valor) < 0) return erro('Parte desse dinheiro já saiu da caixinha.');
-    const novo = { ...(antes || { id: novoId('m'), tipo: 'deposito', caixa: c.id, mes: f.m, nota: '', em: Date.now() }), valor, data: f.data };
+    const novo = { ...(antes || { id: novoId('m'), tipo: 'deposito', caixa: c.id, mes: f.extra ? mk(f.data) : f.m, nota: '', em: Date.now(), ...(f.extra ? { extra: true } : {}) }), valor, data: f.data };
     this.avisa('Depósito salvo', { movimentos: antes ? s.movimentos.map((v) => (v === antes ? novo : v)) : [...s.movimentos, novo] }, true);
   },
   excluirDeposito(f) {
@@ -235,7 +244,7 @@ Object.assign(App.prototype, {
     if (!dataReal(f.data) || f.data > hoje()) return erro('A data da retirada não pode ser no futuro.');
     this.avisa(f.destino === 'conta' ? 'Voltou para o saldo em conta' : 'Retirada registrada', { movimentos: [...this.state.movimentos, { id: novoId('m'), tipo: 'retirada', caixa: c.id, valor, data: f.data, destino: f.destino, nota: f.destino === 'outros' ? f.nota.trim() : '', em: Date.now() }] }, true);
   },
-  excluirRetirada(id) { this.avisa('Retirada excluída', { movimentos: this.state.movimentos.filter((v) => v.id !== id) }, true); },
+  excluirRetirada(id) { const v = this.state.movimentos.find((x) => x.id === id), c = v && this.state.caixas.find((x) => x.id === v.caixa); if (v.tipo === 'deposito' && cent(this.calc.totalCaixa(c, Infinity) - v.valor) < 0) return this.avisa('Parte desse dinheiro já saiu da caixinha.'); this.avisa(v.tipo === 'deposito' ? 'Depósito excluído' : 'Retirada excluída', { movimentos: this.state.movimentos.filter((v) => v.id !== id) }, true); },
 
   /* ---------- Simulação ---------- */
   mudarSim(x, aviso, volta) { const sim = { ...this.state.sim, ...x }; if (aviso) this.avisa(aviso, { sim }, volta); else this.setState({ sim }); },

@@ -26,7 +26,7 @@ function carregar() {
 /* ---------- Preferências ---------- */
 const OPCOES = {
   tema: ['claro', 'escuro', 'auto'], nav: ['dock', 'lateral'], grafico: ['regua', 'colunas'], texto: ['normal', 'grande'],
-  inicio: ['painel', 'lancamentos', 'contas', 'cartoes', 'caixinhas'], periodo: ['6', '3', '12'], lembrete: ['0', '15', '30'], animar: [true, false], ocultar: [false, true], converter: [true, false]
+  inicio: ['painel', 'lancamentos', 'contas', 'cartoes', 'orcamento', 'caixinhas'], periodo: ['6', '3', '12'], lembrete: ['0', '15', '30'], animar: [true, false], ocultar: [false, true], converter: [true, false]
 };
 /* A primeira opção de cada lista é a padrão, menos no lembrete. */
 function conferirConfig(c) {

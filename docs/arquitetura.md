@@ -13,6 +13,8 @@ O app é uma página estática. O `index.html` só lista os arquivos; a ordem im
 
 Cadastros são o que deve acontecer; movimentos são o que aconteceu, com valor e data próprios. O saldo soma movimentos. A previsão soma ao saldo o que ainda não tem movimento, e é a mesma no painel e na simulação. O formato está em [dados.md](dados.md).
 
+O orçamento é uma terceira coisa: um limite para comparar com as despesas lançadas. Ele nunca entra no saldo nem na previsão. Uma meta não é um cadastro à parte: é uma caixinha com valor desejado e prazo, para o mesmo dinheiro não ser contado duas vezes.
+
 ## O caminho de um toque
 
 1. O botão chama uma ação de `js/acoes.js`, que confere o que foi digitado.

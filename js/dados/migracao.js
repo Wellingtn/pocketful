@@ -22,7 +22,7 @@ function migrar(bruto) {
     c.retiradas.forEach((x) => movimentos.push({ id: 'v4:' + x.id, tipo: 'retirada', caixa: c.id, valor: x.valor, data: x.data, destino: x.destino, nota: x.nota, em: x.em }));
   });
   const novo = {
-    ...d, movimentos: semRepetir(movimentos), separados, sim: { ...d.sim, diaADia: false }, cartoes: d.cartoes.map((c) => ({ ...c, fecha: 0 })), caixas: d.caixas.map(({ feitos, retiradas, ...c }) => c),
+    ...d, movimentos: semRepetir(movimentos), separados, sim: { ...d.sim, diaADia: false }, cartoes: d.cartoes.map((c) => ({ ...c, fecha: 0 })), orcamento: {}, caixas: d.caixas.map(({ feitos, retiradas, ...c }) => ({ ...c, meta: null })),
     itens: d.itens.map(({ pagos, ...i }) => ({ ...i, pendentes: pendentes[i.id] || {}, pausas: [], pagas: Object.fromEntries(Object.entries(i.pagas).map(([k, p]) => [k, { ...p, previsto: velho.valorDaParcela(i, +k) }])) }))
   };
   const dif = diferencas(velho, new Calculo(novo));
