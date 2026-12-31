@@ -46,14 +46,14 @@ function conferir5(d) {
     return {
       id: txt(i.id), kind: escolha(i.kind, ['renda', 'despesa']), tipo: escolha(i.tipo, ['fixa', 'momento']), nome: txt(i.nome), valor: din(i.valor), cat: txt(i.cat, 'sem categoria'), data: dia(i.data), ...conferirPagamento({ ...i, forma: txt(i.forma) }), parcelas, fim: talvez(i.fim), criado: instante(i.criado), pagas,
       pendentes: Object.fromEntries(Object.entries(i.pendentes || {}).filter(([k, v]) => v && /^a?\d+$/.test(k)).map(([k]) => [k, true])), pausas: (i.pausas || []).map((p) => ({ de: mes(p.de), ate: talvez(p.ate) })),
-      ...(i.arquivado ? { arquivado: true } : {}), ...(dataReal(i.cancelada) ? { cancelada: i.cancelada } : {}), ...(typeof i.juros === 'string' ? { juros: i.juros } : {}), ...(typeof i.segue === 'string' ? { segue: i.segue } : {})
+      ...(i.arquivado ? { arquivado: true } : {}), ...(dataReal(i.cancelada) ? { cancelada: i.cancelada } : {}), ...(typeof i.juros === 'string' ? { juros: i.juros } : {}), ...(typeof i.segue === 'string' ? { segue: i.segue } : {}), ...(instante(i.lote) ? { lote: i.lote } : {})
     };
   });
   const cats = Array.isArray(d.cats) ? d.cats.filter((c) => c && typeof c.nome === 'string' && c.nome.trim()).map((c) => ({ kind: c.kind === 'renda' ? 'renda' : 'despesa', nome: c.nome, ic: Object.hasOwn(ICONES, c.ic) ? c.ic : 'etiqueta' })) : [...CATS_PADRAO];
   itens.forEach((i) => { if (!cats.some((c) => c.kind === i.kind && c.nome === i.cat)) cats.push({ kind: i.kind, nome: i.cat, ic: 'etiqueta' }); });
   const usadas = new Set();
   const movimentos = cada('movimento', d.movimentos, (v) => {
-    const tipo = escolha(v.tipo, ['receita', 'pagamento', 'fatura', 'deposito', 'retirada', 'estorno']), r = { id: txt(v.id), tipo, data: dia(v.data), valor: din(v.valor, true), em: instante(v.em), nota: nota(v.nota) }, chave = (k) => (/^a?\d+$/.test(k) ? k : erro('cobrança desconhecida'));
+    const tipo = escolha(v.tipo, ['receita', 'pagamento', 'fatura', 'deposito', 'retirada', 'estorno']), r = { id: txt(v.id), tipo, data: dia(v.data), valor: din(v.valor, true), em: instante(v.em), nota: nota(v.nota), ...(instante(v.lote) ? { lote: v.lote } : {}) }, chave = (k) => (/^a?\d+$/.test(k) ? k : erro('cobrança desconhecida'));
     const unica = (item, k) => { const u = item + '|' + k; if (usadas.has(u)) erro('pagamento repetido'); usadas.add(u); };
     if (tipo === 'receita' || tipo === 'pagamento') { Object.assign(r, { item: txt(v.item), chave: chave(v.chave), origem: ORIGEM.test(v.origem) ? v.origem : 'conta' }); if (v.previsto !== undefined) r.previsto = din(v.previsto, true); unica(r.item, r.chave); }
     if (tipo === 'fatura') {

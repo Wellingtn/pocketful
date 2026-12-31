@@ -57,6 +57,8 @@ Todos têm `id`, `tipo`, `data`, `valor`, `em` e `nota`.
 - `alvos` diz quais cobranças a fatura quitou e quanto coube a cada uma. `quita` lista os pagamentos parciais que entraram nessa conta.
 - O que acontece sozinho, como o salário, é registrado no dia. O `id` sai da própria cobrança, então não se repete.
 
+`lote` aparece em itens e movimentos que vieram de um extrato. É o instante da importação e serve para desfazer tudo de uma vez.
+
 Em um item fixo, `pausas` é uma lista de `de` e `ate`. Pular um mês é uma pausa em que os dois são iguais; `ate` vazio é uma pausa em aberto.
 
 ## Do formato 5 para o 6 e o 7

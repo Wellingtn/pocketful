@@ -3,7 +3,7 @@
 Object.assign(App.prototype, {
   salvar() {
     const f = this.state.f, erro = (t) => this.setState({ erro: t });
-    const acao = { renda: 'salvarItem', despesa: 'salvarItem', cartao: 'salvarCartao', caixa: 'salvarCaixa', valor: 'salvarValor', categoria: 'salvarCategoria', antecipar: 'salvarAntecipacao', pagar: 'salvarPagamento', deposito: 'salvarDeposito', retirar: 'salvarRetirada', excluir: 'salvarExclusao', simular: 'salvarSimulacao', moeda: 'trocarMoeda', saldo: 'salvarSaldo', limite: 'salvarLimite', apagar: 'apagarTudo' }[f.k];
+    const acao = { renda: 'salvarItem', despesa: 'salvarItem', cartao: 'salvarCartao', caixa: 'salvarCaixa', valor: 'salvarValor', categoria: 'salvarCategoria', antecipar: 'salvarAntecipacao', pagar: 'salvarPagamento', deposito: 'salvarDeposito', retirar: 'salvarRetirada', excluir: 'salvarExclusao', simular: 'salvarSimulacao', moeda: 'trocarMoeda', saldo: 'salvarSaldo', limite: 'salvarLimite', linhaImp: 'salvarLinhaDoExtrato', apagar: 'apagarTudo' }[f.k];
     if (!acao) return;
     if ('nome' in f && !f.nome.trim()) return erro('Escreva um nome para salvar.');
     this[acao](f, lerValor(f.valor || ''), erro);

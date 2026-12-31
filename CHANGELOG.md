@@ -2,6 +2,14 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
+## 3.4.0 (31 de dezembro de 2026)
+
+- **Importar extrato em CSV**, da conta ou da fatura do cartão. O app descobre as colunas, mostra como leu e só salva depois da sua revisão. O arquivo não sai do navegador.
+- Conta que o app já esperava, como o aluguel, é marcada como paga com o valor e o dia do extrato, em vez de ser criada de novo.
+- O que talvez já esteja no app, pagamento de fatura e dinheiro guardado ficam de fora, com o motivo, e você decide.
+- A categoria vem do que você já usou para o mesmo nome ou de pistas na descrição.
+- Uma importação inteira pode ser desfeita depois, em Configurações, Dados e backup.
+
 ## 3.3.0 (31 de dezembro de 2026)
 
 - **Patrimônio.** Quanto você tem somando a conta e as caixinhas, menos o que falta pagar no cartão, no fim de cada mês. O período anterior ao saldo que você informou aparece tracejado, como estimativa, e para onde os lançamentos deixam de explicar o saldo.

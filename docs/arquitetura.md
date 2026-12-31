@@ -19,6 +19,14 @@ Uma conta fixa que mudou de valor é guardada em pedaços, um para cada valor, p
 
 O patrimônio não é guardado: `js/dominio/patrimonio.js` refaz o valor de qualquer dia a partir dos movimentos. Cada saldo informado fica guardado e serve de ponto de partida para os dias seguintes. Antes do primeiro deles o resultado é uma estimativa, marcada como `estimado`, e a tela precisa dizer isso. Comparações de período ficam em `js/dominio/comparacoes.js` e só usam meses terminados.
 
+## Importar extrato
+
+1. `js/dados/extrato.js` transforma o texto em linhas com data, descrição e valor. Ele não conhece banco nenhum: descobre separador, cabeçalho e colunas pelo conteúdo. O que não consegue ler volta com o número da linha e o motivo.
+2. `js/dominio/importacao.js` compara cada linha com o que já existe e dá a ela um destino: adicionar, marcar como paga ou deixar de fora. Cada coisa do app casa com uma linha só.
+3. `js/telas/importar.js` mostra tudo e só grava no último botão. Até lá, o extrato fica em `state.imp`, na memória.
+
+Para um arquivo que não é lido direito, comece por um teste novo em `testes/extrato.test.js`, com dados inventados no mesmo formato.
+
 ## O caminho de um toque
 
 1. O botão chama uma ação de `js/acoes.js`, que confere o que foi digitado.

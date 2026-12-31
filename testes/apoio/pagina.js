@@ -62,7 +62,7 @@ function abrir({ agora = '2026-12-30T10:00:00', guardado = {}, hash = '', cheio 
   const armazem = (mapa) => ({ getItem: (k) => (mapa.has(k) ? mapa.get(k) : null), setItem: (k, v) => { if (armazem.cheio) throw new Error('QuotaExceededError'); mapa.set(k, String(v)); }, removeItem: (k) => mapa.delete(k), clear: () => mapa.clear() });
   const criar = (tag) => { const e = new Elemento(tag); if (tag === 'a') e.click = () => baixados.push({ nome: e.download, conteudo: e.href }); return e; };
   const ctx = vm.createContext({
-    console, Intl, Date: Data, URL: { createObjectURL: (b) => b.partes.join(''), revokeObjectURL() {} }, Blob: class { constructor(p) { this.partes = p; } }, AbortController,
+    console, Intl, Date: Data, URL: { createObjectURL: (b) => b.partes.join(''), revokeObjectURL() {} }, Blob: class { constructor(p) { this.partes = p; } }, AbortController, TextDecoder, Uint8Array,
     setTimeout: () => 0, clearTimeout() {}, scrollTo() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), innerWidth: 1280, innerHeight: 900,
     localStorage: armazem(memoria), sessionStorage: armazem(new Map()), location: local, history: { replaceState: (a, b, h) => { local.hash = h; } }, navigator: { userAgent: 'testes', clipboard: { writeText: async (t) => { ctx.copiado = t; } } },
     fetch: async () => { throw new Error('sem rede nos testes'); }, addEventListener: (t, f) => (janela[t] = janela[t] || []).push(f),
