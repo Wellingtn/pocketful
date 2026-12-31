@@ -2,7 +2,7 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
-## 3.3.0 (30 de dezembro de 2026)
+## 3.3.0 (31 de dezembro de 2026)
 
 - **Patrimônio.** Quanto você tem somando a conta e as caixinhas, menos o que falta pagar no cartão, no fim de cada mês. O período anterior ao saldo que você informou aparece tracejado, como estimativa, e para onde os lançamentos deixam de explicar o saldo.
 - Atualizar o saldo não descarta mais o anterior: ele fica guardado para o patrimônio ter um passado de verdade.
