@@ -35,7 +35,7 @@ O app tem quatro áreas, e cada uma responde a uma pergunta.
 
 **Planejar: o que quero fazer com o dinheiro?** O **orçamento** tem um limite por categoria e avisa quando você chega perto dele. Cada **caixinha** tem um valor por mês, os depósitos e as retiradas, e pode ter uma **meta** com prazo: o app diz em que mês você chega lá. A **simulação** responde se dá para pagar tudo neste mês e nos cinco seguintes, e mostra o que muda se entrar mais dinheiro, se surgir um gasto ou se você antecipar parcelas.
 
-**Análises: o que mudou com o tempo?** O mês comparado com o anterior, quanto sobrou em cada mês e as categorias mês a mês.
+**Análises: o que mudou com o tempo?** Um mês comparado com qualquer outro, um **ano contra o anterior**, quanto sobrou em cada mês e o que mais cresceu. O **patrimônio** soma a conta e as caixinhas e desconta o que falta pagar no cartão. Médias e comparações de período usam só meses terminados.
 
 Editar ou excluir algo não muda o que já foi pago: o histórico guarda o valor e a data de verdade.
 
@@ -55,6 +55,10 @@ Editar ou excluir algo não muda o que já foi pago: o histórico guarda o valor
   <tr>
     <td><img src="prints/parcelas.webp" alt="Janela de pagamento com duas parcelas de uma compra selecionadas"><br>Escolha de quais parcelas foram pagas</td>
     <td><img src="prints/evolucao.webp" alt="Quanto sobrou em cada mês e gastos por categoria, com a barra lateral"><br>Evolução, aqui com a barra lateral</td>
+  </tr>
+  <tr>
+    <td><img src="prints/patrimonio.webp" alt="Patrimônio no fim de cada mês, com a parte estimada tracejada"><br>Patrimônio, com a parte estimada tracejada</td>
+    <td><img src="prints/anos.webp" alt="Receitas, despesas e sobra de 2026 ao lado das de 2025"><br>Um ano contra o anterior</td>
   </tr>
   <tr>
     <td><img src="prints/simulacao.webp" alt="Simulação de janeiro, com o saldo previsto para seis meses"><br>Simulação dos próximos meses</td>
