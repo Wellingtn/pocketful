@@ -29,6 +29,7 @@ O app tem quatro áreas, e cada uma responde a uma pergunta.
 **Movimentos: o que entrou, saiu e falta pagar?**
 
 - **Lançamentos** fixos ou de momento, no Pix, débito, dinheiro ou crédito, à vista ou parcelados. A busca procura em todos os meses.
+- **Importar extrato** em CSV, da conta ou da fatura do cartão. O arquivo é lido no navegador, sem ser enviado. O app descobre as colunas, sugere categorias, marca como paga a conta que já esperava e deixa de fora o que talvez já esteja lançado. Você revisa antes de salvar e pode desfazer a importação inteira depois.
 - **Contas** a pagar, a receber e a guardar, das atrasadas às dos próximos meses. Ao marcar como paga, você diz quanto pagou e de onde saiu o dinheiro. A fatura pode ser paga em partes, e a compra parcelada, uma, algumas ou todas as parcelas. Dá para ver em lista ou em **calendário**, com cada valor no dia em que o dinheiro se move.
 - **Cartões** só para organizar: nome, cor ou foto, vencimento e fechamento da fatura. Nunca é preciso informar o número.
 - **Fixas e parcelas**, com o que já está comprometido em cada mês. Cada conta fixa tem a sua tela, com os próximos lançamentos e o que já foi pago. Dá para pular um mês, pausar, encerrar, antecipar e estornar.
@@ -55,6 +56,10 @@ Editar ou excluir algo não muda o que já foi pago: o histórico guarda o valor
   <tr>
     <td><img src="prints/parcelas.webp" alt="Janela de pagamento com duas parcelas de uma compra selecionadas"><br>Escolha de quais parcelas foram pagas</td>
     <td><img src="prints/evolucao.webp" alt="Quanto sobrou em cada mês e gastos por categoria, com a barra lateral"><br>Evolução, aqui com a barra lateral</td>
+  </tr>
+  <tr>
+    <td><img src="prints/colunas.webp" alt="Arquivo do banco lido, com o resultado ao lado das colunas escolhidas"><br>Extrato: como o arquivo foi lido</td>
+    <td><img src="prints/revisao.webp" alt="Revisão do extrato, com contas já esperadas e gastos novos"><br>Extrato: revisão antes de salvar</td>
   </tr>
   <tr>
     <td><img src="prints/patrimonio.webp" alt="Patrimônio no fim de cada mês, com a parte estimada tracejada"><br>Patrimônio, com a parte estimada tracejada</td>
