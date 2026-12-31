@@ -190,7 +190,9 @@ Object.assign(App.prototype, {
   salvarSaldo(f, valor, erro) {
     const t = f.valor.trim();
     if (!/\d/.test(t)) return erro('Digite quanto tem na conta. Pode ser zero.');
-    this.avisa(this.state.saldo ? 'Saldo atualizado' : 'Saldo cadastrado', { saldo: { valor: /^[-\u2212]/.test(t) ? -valor : valor, data: hoje(), em: Date.now() } });
+    /* O saldo anterior continua valendo para o dia dele: é o que dá um passado de verdade ao patrimônio. No mesmo dia, é uma correção. */
+    const { saldo: velho, saldosAntigos } = this.state;
+    this.avisa(velho ? 'Saldo atualizado' : 'Saldo cadastrado', { saldosAntigos: velho && velho.data < hoje() ? [...saldosAntigos, velho] : saldosAntigos, saldo: { valor: /^[-\u2212]/.test(t) ? -valor : valor, data: hoje(), em: Date.now() } });
   },
   salvarCategoria(f, _, erro) {
     const s = this.state, nome = f.nome.trim(), igual = (c) => c.kind === f.kind && c.nome === f.antes;

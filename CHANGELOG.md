@@ -5,6 +5,7 @@ O número segue o padrão `maior.menor.correção`. Os dados salvos em versões 
 ## 3.3.0 (30 de dezembro de 2026)
 
 - **Patrimônio.** Quanto você tem somando a conta e as caixinhas, menos o que falta pagar no cartão, no fim de cada mês. O período anterior ao saldo que você informou aparece tracejado, como estimativa, e para onde os lançamentos deixam de explicar o saldo.
+- Atualizar o saldo não descarta mais o anterior: ele fica guardado para o patrimônio ter um passado de verdade.
 - **Ano contra ano.** Receitas, despesas, sobra e valor guardado nos mesmos meses de dois anos, mês a mês e por categoria.
 - **Comparar um mês com qualquer outro**, e não só com o anterior, categoria por categoria.
 - A Evolução diz qual foi o mês de maior economia, se os gastos estão subindo ou caindo e o que mais cresceu.

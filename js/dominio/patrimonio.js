@@ -2,9 +2,11 @@
 /* Patrimônio: o que está na conta e nas caixinhas, menos o que já foi comprado no cartão e ainda não foi pago.
    Cada valor é o do fim de um dia, então dá para refazer qualquer data a partir dos movimentos. */
 Object.assign(Calculo.prototype, {
-  /* O saldo informado vale para um momento. Depois dele, somam os movimentos seguintes; antes dele, saem os que ele já incluía. */
+  saldosInformados() { return [...this.dados.saldosAntigos, this.dados.saldo]; },
+  /* Cada saldo informado vale para um momento. Um dia parte do último saldo até ele e soma os movimentos seguintes.
+     Antes do primeiro saldo, a conta anda para trás: saem os movimentos que ele já incluía. */
   contaEm(d) {
-    const { valor, data, em } = this.dados.saldo, depois = (v) => v.data > data || (v.data === data && v.em > em);
+    const l = this.saldosInformados(), { valor, data, em } = l.filter((x) => x.data <= d).pop() || l[0], depois = (v) => v.data > data || (v.data === data && v.em > em);
     return cent(valor + soma(this.dados.movimentos, (v) => (depois(v) ? (v.data <= d ? this.efeito(v) : 0) : v.data > d ? -this.efeito(v) : 0)));
   },
   /* Aqui o depósito conta no dia em que saiu da conta, e não no mês a que se refere, para o dinheiro não sumir nem aparecer em dobro no caminho. */
@@ -24,10 +26,10 @@ Object.assign(Calculo.prototype, {
   },
   patrimonioEm(d) {
     const conta = this.contaEm(d), caixas = cent(soma(this.dados.caixas, (c) => this.caixaEm(c, d))), cartao = this.cartaoEm(d);
-    return { d, conta, caixas, cartao, total: cent(conta + caixas - cartao), estimado: d < this.dados.saldo.data };
+    return { d, conta, caixas, cartao, total: cent(conta + caixas - cartao), estimado: d < this.saldosInformados()[0].data };
   },
-  inicioDoPatrimonio(n) { const m0 = mk(hoje()); return Math.max(m0 - n + 1, Math.min(m0, mk(this.dados.saldo.data), ...this.dados.movimentos.map((v) => mk(v.data)))); },
-  /* O fim de cada mês, e hoje por último. Antes do saldo informado, o valor é refeito pelos lançamentos.
+  inicioDoPatrimonio(n) { const m0 = mk(hoje()); return Math.max(m0 - n + 1, Math.min(m0, mk(this.saldosInformados()[0].data), ...this.dados.movimentos.map((v) => mk(v.data)))); },
+  /* O fim de cada mês, e hoje por último. Antes do primeiro saldo informado, o valor é refeito pelos lançamentos.
      Se nessa volta a conta ficaria negativa, faltam lançamentos: dali para trás o número seria inventado, então a lista começa depois. */
   patrimonio(n) {
     const m0 = mk(hoje()), de = this.inicioDoPatrimonio(n), l = Array.from({ length: m0 - de + 1 }, (_, k) => ({ m: de + k, ...this.patrimonioEm(de + k === m0 ? hoje() : iso(de + k, 31)) }));
