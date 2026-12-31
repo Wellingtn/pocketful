@@ -17,6 +17,8 @@ O orçamento é uma terceira coisa: um limite para comparar com as despesas lan�
 
 Uma conta fixa que mudou de valor é guardada em pedaços, um para cada valor, para o passado não mudar. Só `js/dominio/recorrentes.js` lida com isso: `recorrentes()` devolve cada conta inteira, e pausar, pular, encerrar e retomar passam por ele. O calendário (`noMes`), a lista de contas e a previsão usam o mesmo `abertos()` e a mesma `diaDe()`, por isso mostram as mesmas datas e valores.
 
+O patrimônio não é guardado: `js/dominio/patrimonio.js` refaz o valor de qualquer dia a partir dos movimentos. Antes do dia do saldo informado o resultado é uma estimativa, marcada como `estimado`, e a tela precisa dizer isso. Comparações de período ficam em `js/dominio/comparacoes.js` e só usam meses terminados.
+
 ## O caminho de um toque
 
 1. O botão chama uma ação de `js/acoes.js`, que confere o que foi digitado.

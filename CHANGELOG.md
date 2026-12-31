@@ -2,6 +2,15 @@
 
 O número segue o padrão `maior.menor.correção`. Os dados salvos em versões anteriores continuam sendo lidos.
 
+## 3.3.0 (30 de dezembro de 2026)
+
+- **Patrimônio.** Quanto você tem somando a conta e as caixinhas, menos o que falta pagar no cartão, no fim de cada mês. O período anterior ao saldo que você informou aparece tracejado, como estimativa, e para onde os lançamentos deixam de explicar o saldo.
+- **Ano contra ano.** Receitas, despesas, sobra e valor guardado nos mesmos meses de dois anos, mês a mês e por categoria.
+- **Comparar um mês com qualquer outro**, e não só com o anterior, categoria por categoria.
+- A Evolução diz qual foi o mês de maior economia, se os gastos estão subindo ou caindo e o que mais cresceu.
+- Médias e tendências agora usam só meses terminados. Antes, o mês em andamento entrava na média e a melhorava.
+- Corrigido: no celular, a Evolução de 12 meses fazia a página inteira rolar para o lado.
+
 ## 3.2.0 (30 de dezembro de 2026)
 
 - **Calendário em Contas.** O mês inteiro com vencimentos, recebimentos, parcelas, faturas, depósitos e o que já foi pago, cada um no dia em que o dinheiro se move. Tocar em um dia mostra tudo dele e deixa pagar dali mesmo. A lista continua, e o app lembra qual você prefere.

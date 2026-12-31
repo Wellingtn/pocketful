@@ -5,7 +5,7 @@ const AREAS = [
   { id: 'painel', nome: 'Painel', telas: [['painel', 'Painel']] },
   { id: 'movimentos', nome: 'Movimentos', telas: [['lancamentos', 'Lançamentos'], ['contas', 'Contas'], ['cartoes', 'Cartões'], ['fixas', 'Fixas e parcelas']] },
   { id: 'planejar', nome: 'Planejar', telas: [['orcamento', 'Orçamento'], ['caixinhas', 'Caixinhas e metas'], ['simulacao', 'Simulação']] },
-  { id: 'analises', nome: 'Análises', telas: [['mes', 'Mês'], ['evolucao', 'Evolução']] }
+  { id: 'analises', nome: 'Análises', telas: [['mes', 'Mês'], ['evolucao', 'Evolução'], ['patrimonio', 'Patrimônio']] }
 ];
 const TELAS = [...AREAS.flatMap((a) => a.telas.map(([id]) => id)), 'configuracoes'];
 const areaDe = (tela) => AREAS.find((a) => a.telas.some(([id]) => id === tela));
@@ -28,7 +28,7 @@ class App {
     const config = carregarConfig(), dados = carregar();
     /* Quem começa agora não precisa saber onde as telas ficavam antes. */
     if (!dados.itens.length) config.novidade = '3.0';
-    this.state = { ...dados, config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '', todasContas: false, simMes: 0, explica: false, contasMeses: 1, contasTipo: 'tudo', contasDia: '', fixasAba: 'fixas', fixaMeses: 6, fixaTudo: false, achados: 60, ultimas: {} };
+    this.state = { ...dados, config, ...lerRota(config.inicio), mes: mk(hoje()), f: null, menu: false, filtro: 'tudo', cat: '', busca: '', dia: null, aviso: avisoInicial, erro: '', volta: null, todas: false, aba: 'despesas', lista: '', listaQ: '', todasContas: false, simMes: 0, explica: false, contasMeses: 1, contasTipo: 'tudo', contasDia: '', comparar: 'anterior', emAnos: false, anoVisto: null, anoLado: 'desp', patMes: null, fixasAba: 'fixas', fixaMeses: 6, fixaTudo: false, achados: 60, ultimas: {} };
     this.registrarDia();
   }
   /* As contas sobre os dados de agora. */
@@ -113,7 +113,7 @@ class App {
     const s = this.state, { tela, sub, config: c } = s, b = this.base();
     const caixa = tela === 'caixinhas' && this.caixasAtivas().find((x) => x.id === sub), cartao = tela === 'cartoes' && this.cartoesAtivos().find((x) => x.id === sub), fixa = tela === 'fixas' && sub && this.calc.recorrentes().find((l) => l.some((i) => i.id === sub));
     const qual = tela === 'painel' && !s.itens.length && !this.caixasAtivas().length ? 'telaInicio' : caixa ? 'caixaAberta' : cartao ? 'cartaoAberto' : fixa ? 'fixaAberta'
-      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', contas: 'telaContas', cartoes: 'telaCarteira', fixas: 'telaFixas', orcamento: 'telaOrcamento', caixinhas: 'telaCaixinhas', simulacao: 'telaSimulacao', mes: 'telaMes', evolucao: 'telaEvolucao', configuracoes: 'telaConfiguracoes' }[tela];
+      : { painel: 'telaPainel', lancamentos: 'telaLancamentos', contas: 'telaContas', cartoes: 'telaCarteira', fixas: 'telaFixas', orcamento: 'telaOrcamento', caixinhas: 'telaCaixinhas', simulacao: 'telaSimulacao', mes: 'telaMes', evolucao: 'telaEvolucao', patrimonio: 'telaPatrimonio', configuracoes: 'telaConfiguracoes' }[tela];
     const area = areaDe(tela), item = (a) => ({ nome: a.nome, ic: ICONES[a.id], placa: 'p-' + a.id, atual: area === a ? 'page' : undefined, ir: this.irArea(a), telas: a.telas.length > 1 ? a.telas.map(([id, nome]) => ({ nome, atual: tela === id ? 'page' : undefined, ir: this.ir(id) })) : [] });
     return {
       em: { [qual]: true }, temCabeca: qual !== 'telaPainel' && qual !== 'telaConfiguracoes', temMes: ['telaPainel', 'telaLancamentos', 'cartaoAberto', 'telaOrcamento', 'telaCaixinhas', 'caixaAberta', 'telaMes'].includes(qual) || (qual === 'telaContas' && c.contas === 'calendario'),

@@ -22,6 +22,7 @@ MODELOS.casca = `
 [[caixinhas]]
 [[mes]]
 [[evolucao]]
+[[patrimonio]]
 [[cartoes]]
 [[simulacao]]
 [[configuracoes]]
